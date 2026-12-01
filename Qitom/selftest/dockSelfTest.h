@@ -79,6 +79,7 @@ private:
     void testSplit();
     void testUndockDock();
     void testClose();
+    void testDropFile();
     void testNewDockIgnoresOldPlaceholder();
     void testMinimumWidth();
     void testEqualSizes();

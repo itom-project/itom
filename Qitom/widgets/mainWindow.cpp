@@ -56,6 +56,9 @@
 
 #ifdef ITOM_USE_ADS
 #include "adsScriptDockHost.h"
+
+//! default width of the toolbox columns left and right of the console in pixels
+static const int AdsToolColumnWidth = 300;
 #endif
 #include "../languageServer/languageServerManager.h"
 
@@ -161,11 +164,11 @@ MainWindow::MainWindow() :
     m_contentLayout->addWidget(m_contentSplitter);
 
 #ifdef ITOM_USE_ADS
-    // experimental: the script editors are docked in an own dock manager above the console
+    // experimental: the console, the toolboxes and the script editors are docked by one dock
+    // manager of the Qt Advanced Docking System. The console is its fixed central widget.
     m_adsScriptDockHost = new AdsScriptDockHost(this);
     m_contentSplitter->addWidget(m_adsScriptDockHost->widget());
     m_contentSplitter->setCollapsible(0, false);
-    m_contentSplitter->setStretchFactor(0, 3); // the script editors get more space than the console
 #endif
 
     // user
@@ -189,7 +192,12 @@ MainWindow::MainWindow() :
                         // the console.
         // setCentralWidget(m_console);
         qDebug(".. console widget loaded");
+
+#ifdef ITOM_USE_ADS
+        m_adsScriptDockHost->setCentralWidget(m_console, "itomConsoleDock");
+#else
         m_contentSplitter->addWidget(m_console);
+#endif
     }
 
     m_contentLayout->setContentsMargins(0, 0, 0, 0);
@@ -212,7 +220,7 @@ MainWindow::MainWindow() :
         m_lastCommandDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_lastCommandDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_lastCommandDock);
     }
 
     if (uOrg && uOrg->currentUserHasFeature(featFileSystem))
@@ -230,7 +238,7 @@ MainWindow::MainWindow() :
             Qt::TopDockWidgetArea);
         connect(
             m_fileSystemDock, SIGNAL(currentDirChanged()), this, SLOT(currentDirectoryChanged()));
-        addDockWidget(Qt::LeftDockWidgetArea, m_fileSystemDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_fileSystemDock);
     }
 
     if (uOrg && uOrg->currentUserHasFeature(featDeveloper))
@@ -246,7 +254,7 @@ MainWindow::MainWindow() :
         m_breakPointDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_breakPointDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_breakPointDock);
 
         // breakPointDock
         m_bookmarkDock = new BookmarkDockWidget(
@@ -259,7 +267,7 @@ MainWindow::MainWindow() :
         m_bookmarkDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_bookmarkDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_bookmarkDock);
 
         // helpDock
         m_helpDock = new HelpDockWidget(
@@ -272,7 +280,7 @@ MainWindow::MainWindow() :
         m_helpDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::RightDockWidgetArea, m_helpDock);
+        addToolDock(Qt::RightDockWidgetArea, m_helpDock);
 
         // CallStack-Dock
         m_callStackDock = new CallStackDockWidget(
@@ -285,22 +293,22 @@ MainWindow::MainWindow() :
         m_callStackDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_callStackDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_callStackDock);
 
         if (m_fileSystemDock)
         {
             // tabify file-directory and breakpoints
-            tabifyDockWidget(m_fileSystemDock, m_callStackDock);
-            tabifyDockWidget(m_callStackDock, m_breakPointDock);
+            tabifyToolDocks(m_fileSystemDock, m_callStackDock);
+            tabifyToolDocks(m_callStackDock, m_breakPointDock);
         }
         else
         {
-            tabifyDockWidget(m_callStackDock, m_breakPointDock);
+            tabifyToolDocks(m_callStackDock, m_breakPointDock);
         }
 
         if (m_breakPointDock && m_bookmarkDock)
         {
-            tabifyDockWidget(m_breakPointDock, m_bookmarkDock);
+            tabifyToolDocks(m_breakPointDock, m_bookmarkDock);
         }
 
         if (m_fileSystemDock)
@@ -318,7 +326,7 @@ MainWindow::MainWindow() :
             true,
             AbstractDockWidget::floatingStandard);
         m_globalWorkspaceDock->setAllowedAreas(Qt::AllDockWidgetAreas);
-        addDockWidget(Qt::RightDockWidgetArea, m_globalWorkspaceDock);
+        addToolDock(Qt::RightDockWidgetArea, m_globalWorkspaceDock);
         connect(
             m_globalWorkspaceDock,
             SIGNAL(setStatusInformation(QString, int)),
@@ -335,7 +343,7 @@ MainWindow::MainWindow() :
             true,
             AbstractDockWidget::floatingStandard);
         m_localWorkspaceDock->setAllowedAreas(Qt::AllDockWidgetAreas);
-        addDockWidget(Qt::RightDockWidgetArea, m_localWorkspaceDock);
+        addToolDock(Qt::RightDockWidgetArea, m_localWorkspaceDock);
         connect(
             m_localWorkspaceDock,
             SIGNAL(setStatusInformation(QString, int)),
@@ -343,7 +351,7 @@ MainWindow::MainWindow() :
             SLOT(setStatusText(QString, int)));
 
         // tabify global and local workspace
-        tabifyDockWidget(m_globalWorkspaceDock, m_localWorkspaceDock);
+        tabifyToolDocks(m_globalWorkspaceDock, m_localWorkspaceDock);
         // splitDockWidget(m_globalWorkspaceDock, m_localWorkspaceDock, Qt::Horizontal);
         m_globalWorkspaceDock->raise();
     }
@@ -361,11 +369,11 @@ MainWindow::MainWindow() :
             AbstractDockWidget::movingEnabled);
         qDebug(".. plugin manager widget loaded");
 
-        addDockWidget(Qt::RightDockWidgetArea, m_pAIManagerWidget);
+        addToolDock(Qt::RightDockWidgetArea, m_pAIManagerWidget);
 
         if (m_helpDock)
         {
-            tabifyDockWidget(m_pAIManagerWidget, m_helpDock);
+            tabifyToolDocks(m_pAIManagerWidget, m_helpDock);
             m_pAIManagerWidget->raise();
         }
     }
@@ -533,6 +541,11 @@ MainWindow::MainWindow() :
     // the layout after the creation of all built-in docks is the default layout (see mnuResetLayout)
     m_defaultLayoutState = saveState(LayoutStateVersion);
 
+#ifdef ITOM_USE_ADS
+    m_defaultAdsState = m_adsScriptDockHost->saveState();
+    m_adsScriptDockHost->setSideWidths(AdsToolColumnWidth);
+#endif
+
     AbstractDockWidget::setLayoutRestoring(true);
     const bool layoutRestored =
         restoreState(settings.value("state", "").toByteArray(), LayoutStateVersion);
@@ -626,7 +639,7 @@ MainWindow::~MainWindow()
     if (m_adsScriptDockHost)
     {
         settings->setValue(
-            "adsScriptDockState",
+            "adsDockState",
             m_keptAdsState.isEmpty() ? m_adsScriptDockHost->saveState() : m_keptAdsState);
     }
 #endif
@@ -953,6 +966,36 @@ void MainWindow::removeAbstractDock(AbstractDockWidget* dockWidget)
     }
 }
 
+//-------------------------------------------------------------------------------------
+//! adds a built-in toolbox to the given docking area
+void MainWindow::addToolDock(Qt::DockWidgetArea area, AbstractDockWidget* dock)
+{
+#ifdef ITOM_USE_ADS
+    if (m_adsScriptDockHost)
+    {
+        m_adsScriptDockHost->addDock(dock, area, AdsScriptDockHost::Tool);
+        return;
+    }
+#endif
+
+    addDockWidget(area, dock);
+}
+
+//-------------------------------------------------------------------------------------
+//! moves the built-in toolbox second as tab to the toolbox first
+void MainWindow::tabifyToolDocks(AbstractDockWidget* first, AbstractDockWidget* second)
+{
+#ifdef ITOM_USE_ADS
+    if (m_adsScriptDockHost)
+    {
+        m_adsScriptDockHost->tabify(first, second);
+        return;
+    }
+#endif
+
+    tabifyDockWidget(first, second);
+}
+
 #ifdef ITOM_USE_ADS
 //-------------------------------------------------------------------------------------
 //! restores the layout of the script editors, that are docked by the Qt Advanced Docking System.
@@ -968,7 +1011,7 @@ void MainWindow::restoreAdsScriptDockState()
 
     QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
     settings.beginGroup("MainWindow");
-    const QByteArray state = settings.value("adsScriptDockState").toByteArray();
+    const QByteArray state = settings.value("adsDockState").toByteArray();
     settings.endGroup();
 
     if (!state.isEmpty())
@@ -1022,6 +1065,25 @@ void MainWindow::mnuResetLayout()
             dock->dockWidget();
         }
     }
+
+#ifdef ITOM_USE_ADS
+    if (m_adsScriptDockHost)
+    {
+        // the default layout contains the toolboxes only. The script editors are added again.
+        m_adsScriptDockHost->restoreState(m_defaultAdsState);
+        m_adsScriptDockHost->setSideWidths(AdsToolColumnWidth);
+
+        foreach (QWidget* w, QApplication::allWidgets())
+        {
+            ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(w);
+
+            if (sdw && m_adsScriptDockHost->contains(sdw))
+            {
+                m_adsScriptDockHost->moveToDocumentArea(sdw);
+            }
+        }
+    }
+#endif
 
     AbstractDockWidget::setLayoutRestoring(true);
     const bool defaultLayoutRestored = restoreState(m_defaultLayoutState, LayoutStateVersion);
@@ -1605,6 +1667,27 @@ void MainWindow::mnuViewAboutToShow()
         m_pMenuView->clear();
 
         QMenu* dockWidgets = createPopupMenu();
+
+#ifdef ITOM_USE_ADS
+        if (m_adsScriptDockHost && !m_adsScriptDockHost->toolViewActions().isEmpty())
+        {
+            // the toolboxes of the docking system are not known by the main window
+            if (!dockWidgets)
+            {
+                dockWidgets = new QMenu(this);
+                dockWidgets->setAttribute(Qt::WA_DeleteOnClose);
+            }
+
+            QAction* firstAction = dockWidgets->actions().value(0, nullptr);
+            dockWidgets->insertActions(firstAction, m_adsScriptDockHost->toolViewActions());
+
+            if (firstAction && !firstAction->isSeparator())
+            {
+                dockWidgets->insertSeparator(firstAction);
+            }
+        }
+#endif
+
         if (dockWidgets)
         {
             dockWidgets->menuAction()->setIcon(

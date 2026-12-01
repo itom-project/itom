@@ -24,12 +24,15 @@
 
 #include <qbytearray.h>
 #include <qhash.h>
+#include <qlist.h>
 #include <qobject.h>
 #include <qpointer.h>
 
+class QAction;
 class QWidget;
 
 namespace ads {
+class CDockAreaWidget;
 class CDockManager;
 class CDockWidget;
 } // namespace ads
@@ -59,9 +62,36 @@ public:
     //! the widget of the dock manager. Put it into a layout or splitter.
     QWidget* widget() const;
 
-    //! adds a dock. If the area is the top area (default of new script windows), the dock is
-    //! added as tab to the existing docks, else to the given outer area.
-    void addDock(AbstractDockWidget* dock, Qt::DockWidgetArea area);
+    //! kind of a dock
+    enum DockKind
+    {
+        Document, /*!< e.g. a script window. New documents are tabs next to the other documents. A document is closed by its close button. */
+        Tool      /*!< a toolbox at the sides of the dock manager. A tool is only hidden by its close button and is listed in toolViewActions. */
+    };
+
+    //! sets the fixed widget in the center of the dock manager (e.g. the console). It has no
+    //! title bar and cannot be moved or closed. Call this before the first dock is added.
+    void setCentralWidget(QWidget* widget, const QString& objectName);
+
+    //! adds a dock.
+    /*!
+        Document: if the area is the top area (default of new script windows), the dock is added
+        as tab to the other documents (or above the central widget), else at this side of the
+        central widget.
+
+        Tool: the dock is added to the given side of the dock manager, below (or right of) the
+        tool, that has been added to this side before.
+    */
+    void addDock(AbstractDockWidget* dock, Qt::DockWidgetArea area, DockKind kind = Document);
+
+    //! sets the width of the tool columns left and right of the central widget in pixels
+    void setSideWidths(int pixels);
+
+    //! the actions to show or hide the tools (in the order of their creation)
+    QList<QAction*> toolViewActions() const;
+
+    //! moves an existing document to the place of a new document (see addDock, top area)
+    void moveToDocumentArea(AbstractDockWidget* dock);
     void removeDock(AbstractDockWidget* dock);
     bool contains(const AbstractDockWidget* dock) const;
 
@@ -85,17 +115,28 @@ private:
     {
         ads::CDockWidget* adsDock = nullptr;
         QWidget* holder = nullptr;
+        DockKind kind = Document;
     };
+
+    void placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetArea area);
+    void placeTool(ads::CDockWidget* adsDock, Qt::DockWidgetArea area);
+    ads::CDockAreaWidget* documentTabArea(const ads::CDockWidget* exclude) const;
 
     ads::CDockWidget* adsDockOf(const AbstractDockWidget* dock) const;
     void updateTitle(AbstractDockWidget* dock);
     void equalizeSplitterOf(ads::CDockWidget* adsDock);
+    void forgetDock(AbstractDockWidget* dock, bool dockIsAlive);
+    void applySideWidths();
     void syncViews();
     void updateManagerVisibility();
 
     QPointer<ads::CDockManager> m_manager;
     QHash<AbstractDockWidget*, Entry> m_entries;
+    QList<AbstractDockWidget*> m_order;                       //!< docks in the order of their creation
+    QPointer<ads::CDockWidget> m_centralDock;                 //!< dock of the central widget or nullptr
+    QHash<int, QPointer<ads::CDockWidget>> m_lastToolOfSide;  //!< last tool, that has been added to a side (Qt::DockWidgetArea)
     bool m_updating;
+    int m_pendingSideWidth = 0; //!< width of the tool columns, that has to be applied (0: nothing to do)
 };
 
 } // end namespace ito

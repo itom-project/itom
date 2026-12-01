@@ -29,13 +29,15 @@
 #include <DockSplitter.h>
 #include <DockWidget.h>
 
+#include <qaction.h>
 #include <qdockwidget.h>
 #include <qevent.h>
 #include <qlayout.h>
 
 namespace ito {
 
-static const int AdsStateVersion = 1;
+// increase this number, if the kind of docks, that are hosted, changes (old layouts are ignored then)
+static const int AdsStateVersion = 2;
 
 //-------------------------------------------------------------------------------------
 static ads::DockWidgetArea toAdsArea(Qt::DockWidgetArea area)
@@ -78,13 +80,13 @@ AdsScriptDockHost::AdsScriptDockHost(QWidget* parent /*= nullptr*/) :
     // the configuration has to be set before the dock manager is created
     ads::CDockManager::setConfigFlag(ads::CDockManager::OpaqueSplitterResize, true);
     ads::CDockManager::setConfigFlag(ads::CDockManager::FocusHighlighting, true);
-    ads::CDockManager::setConfigFlag(ads::CDockManager::AlwaysShowTabs, true);
     ads::CDockManager::setConfigFlag(ads::CDockManager::FloatingContainerHasWidgetTitle, true);
     // a new dock shares the space equally with the existing docks of the same splitter
     ads::CDockManager::setConfigFlag(ads::CDockManager::EqualSplitOnInsertion, true);
 
     m_manager = new ads::CDockManager(parent);
     m_manager->setObjectName("itomAdsScriptDockManager");
+    m_manager->installEventFilter(this);
     m_manager->hide(); // shown with the first docked widget
 }
 
@@ -112,7 +114,210 @@ ads::CDockWidget* AdsScriptDockHost::adsDockOf(const AbstractDockWidget* dock) c
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::addDock(AbstractDockWidget* dock, Qt::DockWidgetArea area)
+void AdsScriptDockHost::setCentralWidget(QWidget* widget, const QString& objectName)
+{
+    if (!m_manager || !widget || m_centralDock)
+    {
+        return;
+    }
+
+    m_centralDock = new ads::CDockWidget(m_manager, objectName);
+    m_centralDock->setObjectName(objectName);
+    m_centralDock->setWidget(widget, ads::CDockWidget::ForceNoScrollArea);
+    m_centralDock->setFeature(ads::CDockWidget::NoTab, true);
+    ads::CDockAreaWidget* centralArea = m_manager->setCentralWidget(m_centralDock);
+
+    if (centralArea)
+    {
+        // no title bar with buttons above the central widget
+        centralArea->setDockAreaFlag(ads::CDockAreaWidget::HideSingleWidgetTitleBar, true);
+    }
+
+    m_manager->show();
+}
+
+//-------------------------------------------------------------------------------------
+//! the dock area of the documents, where a new document is added as tab
+ads::CDockAreaWidget* AdsScriptDockHost::documentTabArea(const ads::CDockWidget* exclude) const
+{
+    ads::CDockAreaWidget* area = nullptr;
+    const ads::CDockWidget* focused = m_manager->focusedDockWidget();
+
+    foreach (AbstractDockWidget* dock, m_order)
+    {
+        const Entry entry = m_entries.value(dock);
+
+        if (entry.kind != Document || !entry.adsDock || entry.adsDock == exclude ||
+            entry.adsDock->isClosed() || entry.adsDock->isFloating() ||
+            !entry.adsDock->dockAreaWidget())
+        {
+            continue;
+        }
+
+        if (entry.adsDock == focused)
+        {
+            return entry.adsDock->dockAreaWidget(); // the area of the active document
+        }
+
+        if (!area)
+        {
+            area = entry.adsDock->dockAreaWidget();
+        }
+    }
+
+    return area;
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetArea area)
+{
+    ads::CDockAreaWidget* centralArea = m_centralDock ? m_centralDock->dockAreaWidget() : nullptr;
+
+    if (area == Qt::TopDockWidgetArea || area == Qt::NoDockWidgetArea)
+    {
+        ads::CDockAreaWidget* tabArea = documentTabArea(adsDock);
+
+        if (tabArea)
+        {
+            m_manager->addDockWidget(ads::CenterDockWidgetArea, adsDock, tabArea);
+            return;
+        }
+    }
+
+    if (centralArea)
+    {
+        // at the given side of the central widget (the first document is above it)
+        m_manager->addDockWidget(toAdsArea(area), adsDock, centralArea);
+    }
+    else
+    {
+        m_manager->addDockWidget(toAdsArea(area), adsDock);
+        equalizeSplitterOf(adsDock);
+    }
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::placeTool(ads::CDockWidget* adsDock, Qt::DockWidgetArea area)
+{
+    ads::CDockWidget* last = m_lastToolOfSide.value(area);
+
+    if (last && last != adsDock && last->dockAreaWidget() && !last->isFloating())
+    {
+        // like the docking areas of a main window: tools of the left and right side are placed
+        // one below the other, tools of the top and bottom side are placed side by side.
+        const bool vertical = (area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea);
+        m_manager->addDockWidget(
+            vertical ? ads::BottomDockWidgetArea : ads::RightDockWidgetArea,
+            adsDock,
+            last->dockAreaWidget());
+    }
+    else
+    {
+        m_manager->addDockWidget(toAdsArea(area), adsDock);
+    }
+
+    m_lastToolOfSide[area] = adsDock;
+}
+
+//-------------------------------------------------------------------------------------
+//! sets the width of the tool columns left and right of the central widget in pixels.
+/*!
+    The sizes of a splitter are pixel values. Therefore, the width is applied, as soon as the dock
+    manager is visible and wide enough. A layout, that is restored afterwards, wins.
+*/
+void AdsScriptDockHost::setSideWidths(int pixels)
+{
+    m_pendingSideWidth = pixels;
+    applySideWidths();
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::applySideWidths()
+{
+    if (m_pendingSideWidth <= 0 || !m_manager || !m_manager->isVisible())
+    {
+        return;
+    }
+
+    // the outermost splitter, that contains the central widget
+    ads::CDockAreaWidget* centralArea = m_centralDock ? m_centralDock->dockAreaWidget() : nullptr;
+    QSplitter* root = centralArea ? centralArea->parentSplitter() : nullptr;
+
+    while (root && qobject_cast<QSplitter*>(root->parentWidget()))
+    {
+        root = qobject_cast<QSplitter*>(root->parentWidget());
+    }
+
+    if (!root || root->orientation() != Qt::Horizontal || root->count() < 2)
+    {
+        m_pendingSideWidth = 0;
+        return;
+    }
+
+    const int sideCount = root->count() - 1;
+
+    if (root->width() < sideCount * m_pendingSideWidth + 200)
+    {
+        return; // not yet wide enough, try again with the next resize event
+    }
+
+    QList<int> sizes;
+    int centerIndex = -1;
+
+    for (int i = 0; i < root->count(); ++i)
+    {
+        if (root->widget(i) == centralArea || root->widget(i)->isAncestorOf(centralArea))
+        {
+            centerIndex = i;
+        }
+
+        sizes << m_pendingSideWidth;
+    }
+
+    if (centerIndex >= 0)
+    {
+        sizes[centerIndex] = root->width() - sideCount * m_pendingSideWidth;
+        root->setSizes(sizes);
+    }
+
+    m_pendingSideWidth = 0;
+}
+
+//-------------------------------------------------------------------------------------
+QList<QAction*> AdsScriptDockHost::toolViewActions() const
+{
+    QList<QAction*> actions;
+
+    foreach (AbstractDockWidget* dock, m_order)
+    {
+        const Entry entry = m_entries.value(dock);
+
+        if (entry.kind == Tool && entry.adsDock)
+        {
+            // the action of the docking system: it is also checked, if the tool is a tab in
+            // the background (the action of the QDockWidget is unchecked then)
+            actions << entry.adsDock->toggleViewAction();
+        }
+    }
+
+    return actions;
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::moveToDocumentArea(AbstractDockWidget* dock)
+{
+    ads::CDockWidget* adsDock = adsDockOf(dock);
+
+    if (adsDock && m_manager)
+    {
+        placeDocument(adsDock, Qt::TopDockWidgetArea);
+        syncViews();
+    }
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::addDock(
+    AbstractDockWidget* dock, Qt::DockWidgetArea area, DockKind kind /*= Document*/)
 {
     if (!dock || !m_manager || m_entries.contains(dock))
     {
@@ -129,55 +334,77 @@ void AdsScriptDockHost::addDock(AbstractDockWidget* dock, Qt::DockWidgetArea are
 
     entry.adsDock = new ads::CDockWidget(m_manager, tabTitle(qdock));
     entry.adsDock->setObjectName(dock->objectName());
-    entry.adsDock->setIcon(qdock->windowIcon());
     entry.adsDock->setWidget(entry.holder, ads::CDockWidget::ForceNoScrollArea);
     // the minimum size of the content (tool bars, editor) has to be respected by the dock areas
     entry.adsDock->setMinimumSizeHintMode(ads::CDockWidget::MinimumSizeHintFromContent);
     entry.adsDock->setFeature(ads::CDockWidget::CustomCloseHandling, true);
     entry.adsDock->setFeature(ads::CDockWidget::DockWidgetFocusable, true);
 
-    // an existing dock area, where the new dock can be added as tab
-    ads::CDockAreaWidget* tabArea = nullptr;
+    entry.kind = kind;
 
-    if (area == Qt::TopDockWidgetArea || area == Qt::NoDockWidgetArea)
+    if (kind == Document)
     {
-        ads::CDockWidget* focused = m_manager->focusedDockWidget();
-
-        if (focused && !focused->isClosed() && !focused->isFloating())
-        {
-            tabArea = focused->dockAreaWidget();
-        }
-
-        if (!tabArea && m_manager->openedDockAreas().size() > 0)
-        {
-            tabArea = m_manager->openedDockAreas().first();
-        }
-    }
-
-    if (tabArea)
-    {
-        m_manager->addDockWidget(ads::CenterDockWidgetArea, entry.adsDock, tabArea);
+        placeDocument(entry.adsDock, area);
     }
     else
     {
-        m_manager->addDockWidget(toAdsArea(area), entry.adsDock);
-        equalizeSplitterOf(entry.adsDock);
+        placeTool(entry.adsDock, area);
     }
 
+    m_order << dock;
     m_entries[dock] = entry;
 
     ads::CDockWidget* adsDock = entry.adsDock;
 
-    // the close button of ADS has to ask for saving modified scripts...
-    connect(adsDock, &ads::CDockWidget::closeRequested, dock, [dock]() {
-        QMetaObject::invokeMethod(dock, "close", Qt::QueuedConnection);
-    });
+    if (kind == Document)
+    {
+        // the close button of ADS has to ask for saving modified scripts...
+        connect(adsDock, &ads::CDockWidget::closeRequested, dock, [dock]() {
+            QMetaObject::invokeMethod(dock, "close", Qt::QueuedConnection);
+        });
+    }
+    else
+    {
+        // a tool is only hidden. It can be shown again by its view action.
+        connect(adsDock, &ads::CDockWidget::closeRequested, dock, [dock]() {
+            static_cast<QWidget*>(dock)->hide();
+        });
+
+        // the tool is shown or hidden by the view action of the docking system: the dock
+        // widget of itom has to know this (else syncViews would revert it)
+        connect(adsDock, &ads::CDockWidget::viewToggled, this, [this, dock](bool open) {
+            if (!m_updating && m_entries.contains(dock) && dock->docked())
+            {
+                m_updating = true;
+                static_cast<QWidget*>(dock)->setVisible(open);
+                m_updating = false;
+            }
+        });
+    }
 
     connect(qdock, &QWidget::windowTitleChanged, this, [this, dock]() { updateTitle(dock); });
 
     connect(dock, &AbstractDockWidget::dockStateChanged, this, [this]() { syncViews(); });
 
-    connect(dock, &QObject::destroyed, this, [this, dock]() { removeDock(dock); });
+    // raiseAndActivate of the dock: show its tab
+    connect(dock, &AbstractDockWidget::activationRequested, this, [this, dock]() {
+        ads::CDockWidget* a = adsDockOf(dock);
+
+        if (a && !m_updating)
+        {
+            syncViews();
+
+            if (!a->isClosed())
+            {
+                m_updating = true;
+                a->setAsCurrentTab();
+                m_updating = false;
+            }
+        }
+    });
+
+    // in destroyed, the dock is not a widget any more: only forget it and remove its ADS dock
+    connect(dock, &QObject::destroyed, this, [this, dock]() { forgetDock(dock, false); });
 
     dock->installEventFilter(this);
     dock->setDockContainer(entry.holder);
@@ -187,31 +414,50 @@ void AdsScriptDockHost::addDock(AbstractDockWidget* dock, Qt::DockWidgetArea are
 //-------------------------------------------------------------------------------------
 void AdsScriptDockHost::removeDock(AbstractDockWidget* dock)
 {
+    forgetDock(dock, true);
+}
+
+//-------------------------------------------------------------------------------------
+//! removes the ADS dock widget of the given dock.
+/*!
+    \param dockIsAlive must be false, if this is called while dock is destroyed. Then, dock is
+        only used as key and none of its methods is called.
+*/
+void AdsScriptDockHost::forgetDock(AbstractDockWidget* dock, bool dockIsAlive)
+{
     if (!m_entries.contains(dock))
     {
         return;
     }
 
     const Entry entry = m_entries.take(dock);
+    m_order.removeAll(dock);
 
-    if (m_manager && entry.adsDock)
+    if (dockIsAlive)
     {
-        // the dock might already be in its destructor. Then, only the pointer value is used.
+        // the content must not be deleted together with the ADS dock widget
+        dock->removeEventFilter(this);
+        dock->disconnect(this);
+
+        if (entry.adsDock)
+        {
+            entry.adsDock->disconnect(dock);
+        }
+
         if (entry.holder && entry.holder->layout())
         {
             const int idx = entry.holder->layout()->indexOf(static_cast<QWidget*>(dock));
 
             if (idx >= 0)
             {
-                // the content must not be deleted together with the ADS dock widget
                 delete entry.holder->layout()->takeAt(idx);
                 static_cast<QWidget*>(dock)->setParent(nullptr);
-                dock->removeEventFilter(this);
-                dock->disconnect(this);
-                dock->disconnect(entry.adsDock);
             }
         }
+    }
 
+    if (m_manager && entry.adsDock)
+    {
         entry.adsDock->disconnect();
         m_manager->removeDockWidget(entry.adsDock);
         entry.adsDock->deleteLater();
@@ -227,8 +473,24 @@ void AdsScriptDockHost::moveToArea(AbstractDockWidget* dock, Qt::DockWidgetArea 
 
     if (adsDock && m_manager)
     {
-        m_manager->addDockWidget(toAdsArea(area), adsDock);
-        equalizeSplitterOf(adsDock);
+        ads::CDockAreaWidget* centralArea =
+            m_centralDock ? m_centralDock->dockAreaWidget() : nullptr;
+
+        if (m_entries.value(dock).kind == Tool)
+        {
+            m_manager->addDockWidget(toAdsArea(area), adsDock);
+        }
+        else if (centralArea)
+        {
+            // at the given side of the central widget
+            m_manager->addDockWidget(toAdsArea(area), adsDock, centralArea);
+        }
+        else
+        {
+            m_manager->addDockWidget(toAdsArea(area), adsDock);
+            equalizeSplitterOf(adsDock);
+        }
+
         syncViews();
     }
 }
@@ -307,8 +569,16 @@ void AdsScriptDockHost::tabify(AbstractDockWidget* target, AbstractDockWidget* d
 
     if (adsDock && adsTarget && adsTarget != adsDock && adsTarget->dockAreaWidget() && m_manager)
     {
+        ads::CDockWidget* currentBefore = adsTarget->dockAreaWidget()->currentDockWidget();
         m_manager->addDockWidget(
             ads::CenterDockWidgetArea, adsDock, adsTarget->dockAreaWidget());
+
+        if (m_entries.value(dock).kind == Tool && currentBefore)
+        {
+            // like QMainWindow::tabifyDockWidget: the visible tab of the tools does not change
+            currentBefore->setAsCurrentTab();
+        }
+
         syncViews();
     }
 }
@@ -358,6 +628,12 @@ void AdsScriptDockHost::updateManagerVisibility()
         return;
     }
 
+    if (m_centralDock)
+    {
+        m_manager->setVisible(true); // the central widget is always visible
+        return;
+    }
+
     bool anyDocked = false;
 
     for (auto it = m_entries.constBegin(); it != m_entries.constEnd(); ++it)
@@ -375,6 +651,18 @@ void AdsScriptDockHost::updateManagerVisibility()
 //-------------------------------------------------------------------------------------
 bool AdsScriptDockHost::eventFilter(QObject* watched, QEvent* event)
 {
+    if (watched == m_manager)
+    {
+        if (m_pendingSideWidth > 0 &&
+            (event->type() == QEvent::Resize || event->type() == QEvent::Show))
+        {
+            // queued: the splitters have their new size after this event
+            QMetaObject::invokeMethod(this, [this]() { applySideWidths(); }, Qt::QueuedConnection);
+        }
+
+        return QObject::eventFilter(watched, event);
+    }
+
     if (!m_updating)
     {
         switch (event->type())
@@ -425,6 +713,21 @@ bool AdsScriptDockHost::restoreState(const QByteArray& state)
 
     m_updating = true;
     const bool ok = m_manager->restoreState(state, AdsStateVersion);
+
+    if (ok)
+    {
+        m_pendingSideWidth = 0; // the sizes are part of the layout
+
+        // the visibility of the tools is part of the layout
+        for (auto it = m_entries.constBegin(); it != m_entries.constEnd(); ++it)
+        {
+            if (it.value().kind == Tool && it.key()->docked())
+            {
+                static_cast<QWidget*>(it.key())->setVisible(!it.value().adsDock->isClosed());
+            }
+        }
+    }
+
     m_updating = false;
 
     // docks, that are not part of the state, are closed by ADS: show them again
