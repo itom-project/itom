@@ -844,6 +844,31 @@ void MainWindow::addAbstractDock(
     }
 #endif
 
+#ifdef ITOM_USE_ADS
+    if (dockWidget && m_adsScriptDockHost)
+    {
+        // other dock widgets (e.g. figures) are docked by the Qt Advanced Docking System, too.
+        // They keep their own undocked window mode.
+        const bool hadParent = dockWidget->parent();
+        dockWidget->setParent(this);
+        m_adsScriptDockHost->addDock(dockWidget, area, AdsScriptDockHost::Document, false);
+
+        if (!hadParent)
+        {
+            if (dockWidget->docked())
+            {
+                dockWidget->dockWidget();
+            }
+            else
+            {
+                dockWidget->undockWidget();
+            }
+        }
+
+        return;
+    }
+#endif
+
     if (dockWidget)
     {
         bool hadParent = dockWidget->parent();
@@ -964,6 +989,44 @@ void MainWindow::removeAbstractDock(AbstractDockWidget* dockWidget)
         dockWidget->setParent(nullptr);
         removeDockWidget(dockWidget);
     }
+}
+
+//-------------------------------------------------------------------------------------
+void MainWindow::addExternalDockWidget(int area, QDockWidget* dockWidget)
+{
+    if (!dockWidget)
+    {
+        return;
+    }
+
+#ifdef ITOM_USE_ADS
+    if (m_adsScriptDockHost)
+    {
+        m_adsScriptDockHost->addPlainDock(dockWidget, (Qt::DockWidgetArea)area);
+        return;
+    }
+#endif
+
+    addDockWidget((Qt::DockWidgetArea)area, dockWidget);
+}
+
+//-------------------------------------------------------------------------------------
+void MainWindow::removeExternalDockWidget(QDockWidget* dockWidget)
+{
+    if (!dockWidget)
+    {
+        return;
+    }
+
+#ifdef ITOM_USE_ADS
+    if (m_adsScriptDockHost && m_adsScriptDockHost->containsPlain(dockWidget))
+    {
+        m_adsScriptDockHost->removePlainDock(dockWidget);
+        return;
+    }
+#endif
+
+    removeDockWidget(dockWidget);
 }
 
 //-------------------------------------------------------------------------------------

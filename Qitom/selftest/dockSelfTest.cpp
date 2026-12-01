@@ -38,7 +38,10 @@
 #include <qdir.h>
 #include <qelapsedtimer.h>
 #include <qfile.h>
+#include <qaction.h>
+#include <qdockwidget.h>
 #include <qfileinfo.h>
+#include <qlabel.h>
 #include <qtabbar.h>
 #include <qtextstream.h>
 #include <qthread.h>
@@ -268,6 +271,8 @@ void DockSelfTest::run()
 
         testDropFile();
         cleanup();
+
+        testExternalDockWidget();
 
         testNewDockIgnoresOldPlaceholder();
         cleanup();
@@ -582,6 +587,73 @@ void DockSelfTest::testClose()
     }
 
     check("close: the script window is removed", closeDock(docks.last()));
+}
+
+//-------------------------------------------------------------------------------------
+//! a dock widget, that is no AbstractDockWidget (dock widget of a plugin or of a user interface,
+//! that is created by python), can be added, hidden, shown and removed
+void DockSelfTest::testExternalDockWidget()
+{
+    QDockWidget* dock = new QDockWidget("self test dock");
+    dock->setObjectName("itomDockSelfTestExternalDock");
+    dock->setWidget(new QLabel("content", dock));
+
+    m_mainWin->addExternalDockWidget((int)Qt::RightDockWidgetArea, dock);
+    wait();
+    check("external dock widget: it is visible after it has been added", dock->isVisible());
+
+#ifdef ITOM_USE_ADS
+    AdsScriptDockHost* host = m_mainWin->adsScriptDockHost();
+    check("external dock widget: it is hosted by the docking system", host && host->containsPlain(dock));
+
+    QAction* viewAction = nullptr;
+
+    if (host)
+    {
+        foreach (QAction* a, host->toolViewActions())
+        {
+            if (a->text() == dock->windowTitle())
+            {
+                viewAction = a;
+            }
+        }
+    }
+
+    check("external dock widget: it has a view action", viewAction != nullptr);
+#else
+    check(
+        "external dock widget: it is in the right area of the main window",
+        m_mainWin->dockWidgetArea(dock) == Qt::RightDockWidgetArea);
+#endif
+
+    dock->hide();
+    wait();
+    check("external dock widget: it can be hidden", !dock->isVisible());
+
+#ifdef ITOM_USE_ADS
+    check("external dock widget: its view action is unchecked then", viewAction && !viewAction->isChecked());
+
+    if (viewAction)
+    {
+        viewAction->trigger(); // show it again by the view action
+        wait();
+        check("external dock widget: the view action shows it again", dock->isVisible());
+    }
+#else
+    dock->show();
+    wait();
+    check("external dock widget: it can be shown again", dock->isVisible());
+#endif
+
+    m_mainWin->removeExternalDockWidget(dock);
+    wait();
+
+#ifdef ITOM_USE_ADS
+    check("external dock widget: it is not hosted any more after its removal", host && !host->containsPlain(dock));
+#endif
+
+    delete dock;
+    wait();
 }
 
 //-------------------------------------------------------------------------------------

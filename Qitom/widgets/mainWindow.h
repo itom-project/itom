@@ -194,6 +194,12 @@ signals:
 
 public slots:
     void addAbstractDock(AbstractDockWidget* dockWidget, Qt::DockWidgetArea area = Qt::TopDockWidgetArea);
+
+    //! adds or removes a dock widget, that is not an AbstractDockWidget (dock widget of a plugin or
+    //! of a user interface, that is created by python). The area is a Qt::DockWidgetArea. These
+    //! slots are also invoked by name from the AddInManager library.
+    void addExternalDockWidget(int area, QDockWidget* dockWidget);
+    void removeExternalDockWidget(QDockWidget* dockWidget);
     void removeAbstractDock(AbstractDockWidget* dockWidget);
 
     void pythonStateChanged(tPythonTransitions pyTransition);
