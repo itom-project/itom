@@ -80,6 +80,7 @@ private:
     void testUndockDock();
     void testClose();
     void testDropFile();
+    void testExternalDockWidget();
     void testNewDockIgnoresOldPlaceholder();
     void testMinimumWidth();
     void testEqualSizes();

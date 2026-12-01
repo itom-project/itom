@@ -29,6 +29,7 @@
 #include <qpointer.h>
 
 class QAction;
+class QDockWidget;
 class QWidget;
 
 namespace ads {
@@ -82,7 +83,20 @@ public:
         Tool: the dock is added to the given side of the dock manager, below (or right of) the
         tool, that has been added to this side before.
     */
-    void addDock(AbstractDockWidget* dock, Qt::DockWidgetArea area, DockKind kind = Document);
+    /*!
+        \param hostHandlesFloating if false, the dock keeps its own undocked window mode (figures)
+    */
+    void addDock(
+        AbstractDockWidget* dock,
+        Qt::DockWidgetArea area,
+        DockKind kind = Document,
+        bool hostHandlesFloating = true);
+
+    //! adds a dock widget, that is not an AbstractDockWidget (e.g. the dock widget of a plugin or
+    //! of a user interface, that is created by python), as tool to the given side.
+    void addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area);
+    void removePlainDock(QDockWidget* dock);
+    bool containsPlain(const QDockWidget* dock) const;
 
     //! sets the width of the tool columns left and right of the central widget in pixels
     void setSideWidths(int pixels);
@@ -127,11 +141,14 @@ private:
     void equalizeSplitterOf(ads::CDockWidget* adsDock);
     void forgetDock(AbstractDockWidget* dock, bool dockIsAlive);
     void applySideWidths();
+    void forgetPlainDock(QDockWidget* dock, bool dockIsAlive);
     void syncViews();
     void updateManagerVisibility();
 
     QPointer<ads::CDockManager> m_manager;
     QHash<AbstractDockWidget*, Entry> m_entries;
+    QHash<QDockWidget*, Entry> m_plainEntries;                //!< dock widgets, that are no AbstractDockWidget
+    QList<QDockWidget*> m_plainOrder;
     QList<AbstractDockWidget*> m_order;                       //!< docks in the order of their creation
     QPointer<ads::CDockWidget> m_centralDock;                 //!< dock of the central widget or nullptr
     QHash<int, QPointer<ads::CDockWidget>> m_lastToolOfSide;  //!< last tool, that has been added to a side (Qt::DockWidgetArea)

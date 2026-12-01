@@ -239,7 +239,13 @@ namespace ito
                 responsible for floating windows.
                 The container must have a layout. Pass nullptr to use the main window again.
             */
-            void setDockContainer(QWidget* container);
+            /*!
+                \param containerHandlesFloating if true (default), this widget is always docked,
+                    while a container is set: its own dock / undock buttons are hidden, undockWidget
+                    does nothing and the container is responsible for floating windows. If false
+                    (e.g. figures), this widget can still be undocked to its own window.
+            */
+            void setDockContainer(QWidget* container, bool containerHandlesFloating = true);
             inline QWidget* dockContainer() const { return m_dockContainer; }
 
             virtual QSize sizeHint() const;
@@ -356,6 +362,7 @@ namespace ito
             bool m_dragDockingEnabled = false;
             QTimer* m_undockDragTimer = nullptr; //!< polls the mouse button while the dock widget is dragged out of the main window
             static int s_layoutRestoring;
+            bool m_containerHandlesFloating = true; /*!< see setDockContainer */
             QPointer<QWidget> m_dockContainer;  /*!< optional external container for the docked state (see setDockContainer) */
             QByteArray m_pendingGeometryState; //if the window has a loaded geometry state from the settings file, but has been hidden at startup, the geometry is saved here and applied once the window becomes visible. Then, this variable is cleared.
 

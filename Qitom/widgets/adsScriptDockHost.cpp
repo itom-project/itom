@@ -314,6 +314,16 @@ QList<QAction*> AdsScriptDockHost::toolViewActions() const
         }
     }
 
+    foreach (QDockWidget* dock, m_plainOrder)
+    {
+        const Entry entry = m_plainEntries.value(dock);
+
+        if (entry.adsDock)
+        {
+            actions << entry.adsDock->toggleViewAction();
+        }
+    }
+
     return actions;
 }
 
@@ -331,7 +341,10 @@ void AdsScriptDockHost::moveToDocumentArea(AbstractDockWidget* dock)
 
 //-------------------------------------------------------------------------------------
 void AdsScriptDockHost::addDock(
-    AbstractDockWidget* dock, Qt::DockWidgetArea area, DockKind kind /*= Document*/)
+    AbstractDockWidget* dock,
+    Qt::DockWidgetArea area,
+    DockKind kind /*= Document*/,
+    bool hostHandlesFloating /*= true*/)
 {
     if (!dock || !m_manager || m_entries.contains(dock))
     {
@@ -421,8 +434,131 @@ void AdsScriptDockHost::addDock(
     connect(dock, &QObject::destroyed, this, [this, dock]() { forgetDock(dock, false); });
 
     dock->installEventFilter(this);
-    dock->setDockContainer(entry.holder);
+    dock->setDockContainer(entry.holder, hostHandlesFloating);
     syncViews();
+}
+
+//-------------------------------------------------------------------------------------
+bool AdsScriptDockHost::containsPlain(const QDockWidget* dock) const
+{
+    return m_plainEntries.contains(const_cast<QDockWidget*>(dock));
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area)
+{
+    if (!dock || !m_manager || m_plainEntries.contains(dock))
+    {
+        return;
+    }
+
+    static int counter = 0;
+
+    if (dock->objectName().isEmpty())
+    {
+        // ADS needs a unique object name
+        dock->setObjectName(QString("itomExternalDockWidget%1").arg(++counter));
+    }
+
+    const bool hidden = dock->isHidden() && dock->parentWidget();
+
+    Entry entry;
+    entry.kind = Tool;
+    entry.holder = new QWidget();
+    QVBoxLayout* layout = new QVBoxLayout(entry.holder);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+
+    entry.adsDock = new ads::CDockWidget(m_manager, dock->windowTitle());
+    entry.adsDock->setObjectName(dock->objectName());
+    entry.adsDock->setWidget(entry.holder, ads::CDockWidget::ForceNoScrollArea);
+    entry.adsDock->setMinimumSizeHintMode(ads::CDockWidget::MinimumSizeHintFromContent);
+    entry.adsDock->setFeature(ads::CDockWidget::CustomCloseHandling, true);
+    placeTool(entry.adsDock, area);
+
+    // the dock widget itself is the content. Its title bar and docking features are not used.
+    dock->setParent(entry.holder);
+    layout->addWidget(dock);
+    dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+    dock->setTitleBarWidget(new QWidget(dock));
+
+    m_plainEntries[dock] = entry;
+    m_plainOrder << dock;
+
+    ads::CDockWidget* adsDock = entry.adsDock;
+
+    connect(adsDock, &ads::CDockWidget::closeRequested, dock, [dock]() { dock->hide(); });
+
+    connect(adsDock, &ads::CDockWidget::viewToggled, this, [this, dock](bool open) {
+        if (!m_updating && m_plainEntries.contains(dock))
+        {
+            m_updating = true;
+            dock->setVisible(open);
+            m_updating = false;
+        }
+    });
+
+    connect(dock, &QWidget::windowTitleChanged, adsDock, [adsDock](const QString& title) {
+        adsDock->setWindowTitle(title);
+    });
+
+    connect(dock, &QObject::destroyed, this, [this, dock]() { forgetPlainDock(dock, false); });
+
+    dock->installEventFilter(this);
+
+    m_updating = true;
+    dock->setVisible(!hidden);
+    adsDock->toggleView(!hidden);
+    m_updating = false;
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::removePlainDock(QDockWidget* dock)
+{
+    forgetPlainDock(dock, true);
+}
+
+//-------------------------------------------------------------------------------------
+void AdsScriptDockHost::forgetPlainDock(QDockWidget* dock, bool dockIsAlive)
+{
+    if (!m_plainEntries.contains(dock))
+    {
+        return;
+    }
+
+    const Entry entry = m_plainEntries.take(dock);
+    m_plainOrder.removeAll(dock);
+
+    if (dockIsAlive)
+    {
+        dock->removeEventFilter(this);
+        dock->disconnect(this);
+
+        if (entry.adsDock)
+        {
+            entry.adsDock->disconnect(dock);
+            dock->disconnect(entry.adsDock);
+        }
+
+        if (entry.holder && entry.holder->layout())
+        {
+            const int idx = entry.holder->layout()->indexOf(dock);
+
+            if (idx >= 0)
+            {
+                // the content must not be deleted together with the ADS dock widget
+                delete entry.holder->layout()->takeAt(idx);
+                dock->setParent(nullptr);
+            }
+        }
+    }
+
+    if (m_manager && entry.adsDock)
+    {
+        entry.adsDock->disconnect();
+        m_manager->removeDockWidget(entry.adsDock);
+        entry.adsDock->deleteLater();
+    }
 }
 
 //-------------------------------------------------------------------------------------
@@ -675,6 +811,25 @@ bool AdsScriptDockHost::eventFilter(QObject* watched, QEvent* event)
         }
 
         return QObject::eventFilter(watched, event);
+    }
+
+    if (!m_plainEntries.isEmpty())
+    {
+        QDockWidget* plainDock = qobject_cast<QDockWidget*>(watched);
+
+        if (plainDock && m_plainEntries.contains(plainDock))
+        {
+            if (!m_updating &&
+                (event->type() == QEvent::ShowToParent || event->type() == QEvent::HideToParent))
+            {
+                // shown or hidden by its owner (e.g. the plugin or its view action)
+                m_updating = true;
+                m_plainEntries.value(plainDock).adsDock->toggleView(!plainDock->isHidden());
+                m_updating = false;
+            }
+
+            return QObject::eventFilter(watched, event);
+        }
     }
 
     if (!m_updating)

@@ -841,7 +841,8 @@ void AbstractDockWidget::setDragDockingEnabled(bool enabled)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-void AbstractDockWidget::setDockContainer(QWidget* container)
+void AbstractDockWidget::setDockContainer(
+    QWidget* container, bool containerHandlesFloating /*= true*/)
 {
     if (container == m_dockContainer)
     {
@@ -849,6 +850,7 @@ void AbstractDockWidget::setDockContainer(QWidget* container)
     }
 
     m_dockContainer = container;
+    m_containerHandlesFloating = containerHandlesFloating;
 
     if (container)
     {
@@ -857,7 +859,7 @@ void AbstractDockWidget::setDockContainer(QWidget* container)
         setFeatures(QDockWidget::NoDockWidgetFeatures);
         setTitleBarWidget(new QWidget(this));
 
-        if (m_dockToolbar)
+        if (m_dockToolbar && m_containerHandlesFloating)
         {
             // docking and floating is done by the container only
             m_dockToolbar->setVisible(false);
@@ -869,9 +871,9 @@ void AbstractDockWidget::setDockContainer(QWidget* container)
             attachToDockContainer();
             QDockWidget::setVisible(!hidden);
         }
-        else
+        else if (m_containerHandlesFloating)
         {
-            // the undocked state is not available, if a container is set
+            // the undocked state is not available then
             dockWidget();
         }
     }
@@ -1077,7 +1079,7 @@ void AbstractDockWidget::dockWidget()
 */
 void AbstractDockWidget::undockWidget(bool show_it /*= true*/)
 {
-    if (m_dockContainer)
+    if (m_dockContainer && m_containerHandlesFloating)
     {
         // the external container is responsible for floating windows (see setDockContainer)
         return;
