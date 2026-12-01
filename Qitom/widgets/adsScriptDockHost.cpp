@@ -86,6 +86,20 @@ AdsScriptDockHost::AdsScriptDockHost(QWidget* parent /*= nullptr*/) :
 
     m_manager = new ads::CDockManager(parent);
     m_manager->setObjectName("itomAdsScriptDockManager");
+
+    // The default style sheet of ADS takes the colors of its backgrounds and splitter handles
+    // from the palette. They do not follow the style sheets of itom (e.g. the dark styles) and
+    // are quite dominant then. Therefore, the backgrounds are transparent (the background of
+    // the main window is visible) and the splitter handles are thin.
+    m_manager->setStyleSheet(
+        m_manager->styleSheet() +
+        "\nads--CDockContainerWidget { background: transparent; }"
+        "\nads--CDockContainerWidget > QSplitter { padding: 0; }"
+        "\nads--CDockAreaWidget { background: transparent; }"
+        "\nads--CDockWidget { background: transparent; border: none; }"
+        "\nads--CDockContainerWidget ads--CDockSplitter::handle { background: transparent; }"
+        "\nads--CDockContainerWidget ads--CDockSplitter::handle:horizontal { width: 3px; }"
+        "\nads--CDockContainerWidget ads--CDockSplitter::handle:vertical { height: 3px; }");
     m_manager->installEventFilter(this);
     m_manager->hide(); // shown with the first docked widget
 }
