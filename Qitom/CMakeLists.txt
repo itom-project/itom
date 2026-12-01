@@ -42,6 +42,7 @@ itom_init_core_common_vars()
 option(BUILD_WITH_PYMATLAB "Build itom with integrated python module 'matlab' to control and use Matlab within itom." OFF)
 option(BUILD_WITH_HELPVIEWER "Build itom with help viewer for the itom documentation (only >= Qt 5.6.0)." ON)
 option(BUILD_WITH_GIMMICKS "Build itom with gimmicks." ON)
+option(BUILD_WITH_ADS "Experimental: use the Qt Advanced Docking System (LGPL 2.1) for the docking of the script editors. The sources are downloaded during the configuration (or set FETCHCONTENT_SOURCE_DIR_QTADS to a local copy)." OFF)
 option(CONSIDER_GIT_SVN "If ON GIT version history will be considered." ON)
 
 set(CMAKE_MODULE_PATH
@@ -73,6 +74,46 @@ if(${BUILD_WITH_HELPVIEWER})
 else()
     #uses the old QtAssistant as help viewer.
     itom_find_package_qt(ON Core Widgets UiTools PrintSupport Network Sql Xml OpenGL Svg Designer LinguistTools)
+endif()
+
+if(BUILD_WITH_ADS)
+    # Qt Advanced Docking System (https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System),
+    # LGPL 2.1, pinned to the release v5.1.1. It is built as static library and is not installed.
+    include(FetchContent)
+
+    if(BUILD_QTVERSION STREQUAL "Qt6")
+        set(QT_VERSION_MAJOR 6)
+    else()
+        set(QT_VERSION_MAJOR 5)
+    endif()
+
+    set(BUILD_STATIC ON CACHE BOOL "Build the static library of ADS" FORCE)
+    set(BUILD_EXAMPLES OFF CACHE BOOL "Build the examples of ADS" FORCE)
+
+    FetchContent_Declare(
+        QtADS
+        GIT_REPOSITORY https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
+        GIT_TAG 023ce95934fecfd4cf5c672c9c404fabe0f54923 # v5.1.1
+    )
+    FetchContent_GetProperties(QtADS)
+
+    if(NOT qtads_POPULATED)
+        if(POLICY CMP0169)
+            cmake_policy(PUSH)
+            cmake_policy(SET CMP0169 OLD)
+        endif()
+
+        FetchContent_Populate(QtADS)
+
+        if(POLICY CMP0169)
+            cmake_policy(POP)
+        endif()
+
+        # EXCLUDE_FROM_ALL: do not add the install rules of ADS to the itom installation
+        add_subdirectory(${qtads_SOURCE_DIR} ${qtads_BINARY_DIR} EXCLUDE_FROM_ALL)
+    endif()
+
+    add_definitions(-DITOM_USE_ADS)
 endif()
 
 find_package(Python 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
@@ -779,6 +820,11 @@ itom_add_source_group(textdiff)
 #Define Version in global.h
 configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/global.h.in ${CMAKE_CURRENT_BINARY_DIR}/global.h)
 
+if(BUILD_WITH_ADS)
+    list(APPEND qitom_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsScriptDockHost.h)
+    list(APPEND qitom_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsScriptDockHost.cpp)
+endif()
+
 if(APPLE)
     # Set meta data for OS X bundle
     set(MACOSX_BUNDLE TRUE)
@@ -930,6 +976,10 @@ else()
         qpropertyeditor
         itomShapeLib
         ${PYMATLAB_LIBRARIES})
+endif()
+
+if(BUILD_WITH_ADS)
+    target_link_libraries(${target_name} ads::qtadvanceddocking)
 endif()
 
 #translation

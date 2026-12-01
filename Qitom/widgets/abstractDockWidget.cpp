@@ -841,6 +841,54 @@ void AbstractDockWidget::setDragDockingEnabled(bool enabled)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+void AbstractDockWidget::setDockContainer(QWidget* container)
+{
+    if (container == m_dockContainer)
+    {
+        return;
+    }
+
+    m_dockContainer = container;
+
+    if (container)
+    {
+        // the container is responsible for moving, floating and closing
+        setDragDockingEnabled(false);
+        setFeatures(QDockWidget::NoDockWidgetFeatures);
+        setTitleBarWidget(new QWidget(this));
+
+        if (m_docked)
+        {
+            attachToDockContainer();
+            QDockWidget::setVisible(true);
+        }
+    }
+    else
+    {
+        QWidget* emptyTitleBar = titleBarWidget();
+        setTitleBarWidget(nullptr);
+        delete emptyTitleBar;
+    }
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+//! puts this dock widget into the layout of the external container
+void AbstractDockWidget::attachToDockContainer()
+{
+    if (!m_dockContainer)
+    {
+        return;
+    }
+
+    setParent(m_dockContainer);
+
+    if (m_dockContainer->layout() && m_dockContainer->layout()->indexOf(this) < 0)
+    {
+        m_dockContainer->layout()->addWidget(this);
+    }
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 //! slot, invoked if Qt detaches this dock widget from the main window (drag out or float button)
 void AbstractDockWidget::onTopLevelChanged(bool floating)
 {
@@ -954,8 +1002,17 @@ void AbstractDockWidget::dockWidget()
     m_pWindow->setWindowFlags(flags);
     m_pWindow->setParent(this);
     setWidget(m_pWindow);
-    setParent(m_overallParent);
-    setFloating(false);
+
+    if (m_dockContainer)
+    {
+        attachToDockContainer();
+    }
+    else
+    {
+        setParent(m_overallParent);
+        setFloating(false);
+    }
+
     QDockWidget::setVisible(true);
     raiseAndActivate();
 
@@ -1058,7 +1115,11 @@ void AbstractDockWidget::undockWidget(bool show_it /*= true*/)
 
         setTopLevel(m_recentTopLevelStyle, show_it);
 
-        setFloating(true);
+        if (!m_dockContainer)
+        {
+            setFloating(true);
+        }
+
         QDockWidget::hide();
 
         if (show_it)

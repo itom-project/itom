@@ -53,6 +53,10 @@
 #include <qstatusbar.h>
 
 #include "../organizer/scriptEditorOrganizer.h"
+
+#ifdef ITOM_USE_ADS
+#include "adsScriptDockHost.h"
+#endif
 #include "../languageServer/languageServerManager.h"
 
 
@@ -155,6 +159,14 @@ MainWindow::MainWindow() :
     m_contentSplitter = new QSplitter(this);
     m_contentSplitter->setOrientation(Qt::Vertical);
     m_contentLayout->addWidget(m_contentSplitter);
+
+#ifdef ITOM_USE_ADS
+    // experimental: the script editors are docked in an own dock manager above the console
+    m_adsScriptDockHost = new AdsScriptDockHost(this);
+    m_contentSplitter->addWidget(m_adsScriptDockHost->widget());
+    m_contentSplitter->setCollapsible(0, false);
+    m_contentSplitter->setStretchFactor(0, 3); // the script editors get more space than the console
+#endif
 
     // user
     ito::UserOrganizer* uOrg = (UserOrganizer*)AppManagement::getUserOrganizer();
@@ -609,6 +621,16 @@ MainWindow::~MainWindow()
     QByteArray state =
         m_keptLayoutState.isEmpty() ? saveState(LayoutStateVersion) : m_keptLayoutState;
     settings->setValue("state", state);
+
+#ifdef ITOM_USE_ADS
+    if (m_adsScriptDockHost)
+    {
+        settings->setValue(
+            "adsScriptDockState",
+            m_keptAdsState.isEmpty() ? m_adsScriptDockHost->saveState() : m_keptAdsState);
+    }
+#endif
+
     settings->endGroup();
 
     delete settings;
@@ -757,6 +779,57 @@ void MainWindow::scriptEditorOrganizerAvailable()
 void MainWindow::addAbstractDock(
     AbstractDockWidget* dockWidget, Qt::DockWidgetArea area /*= Qt::TopDockWidgetArea*/)
 {
+#ifdef ITOM_USE_ADS
+    if (dockWidget && m_adsScriptDockHost && qobject_cast<ScriptDockWidget*>(dockWidget))
+    {
+        // script editors are docked by the Qt Advanced Docking System
+        ScriptDockWidget* scriptDock = qobject_cast<ScriptDockWidget*>(dockWidget);
+        const bool hadParent = dockWidget->parent();
+        dockWidget->setParent(this);
+        m_adsScriptDockHost->addDock(dockWidget, area);
+
+        if (!hadParent)
+        {
+            if (dockWidget->docked())
+            {
+                dockWidget->dockWidget();
+            }
+            else
+            {
+                dockWidget->undockWidget();
+            }
+        }
+
+        connect(scriptDock, &ScriptDockWidget::dockStateChanged, [=](bool docked) {
+            if (docked)
+            {
+                connect(
+                    scriptDock,
+                    &ScriptDockWidget::statusBarInformationChanged,
+                    this,
+                    &MainWindow::scriptStatusBarInformationChanged,
+                    Qt::UniqueConnection);
+            }
+            else
+            {
+                disconnect(scriptDock, &ScriptDockWidget::statusBarInformationChanged, this, 0);
+            }
+        });
+
+        if (dockWidget->docked())
+        {
+            connect(
+                scriptDock,
+                &ScriptDockWidget::statusBarInformationChanged,
+                this,
+                &MainWindow::scriptStatusBarInformationChanged,
+                Qt::UniqueConnection);
+        }
+
+        return;
+    }
+#endif
+
     if (dockWidget)
     {
         bool hadParent = dockWidget->parent();
@@ -864,21 +937,67 @@ void MainWindow::removeAbstractDock(AbstractDockWidget* dockWidget)
             disconnect(sdw, &ScriptDockWidget::statusBarInformationChanged, this, 0);
         }
 
+#ifdef ITOM_USE_ADS
+        if (m_adsScriptDockHost && m_adsScriptDockHost->contains(dockWidget))
+        {
+            m_adsScriptDockHost->removeDock(dockWidget);
+            dockWidget->setDockContainer(nullptr);
+            dockWidget->setParent(nullptr);
+            return;
+        }
+#endif
+
         dockWidget->setParent(nullptr);
         removeDockWidget(dockWidget);
     }
 }
 
+#ifdef ITOM_USE_ADS
+//-------------------------------------------------------------------------------------
+//! restores the layout of the script editors, that are docked by the Qt Advanced Docking System.
+/*!
+    Call this method after the script editors of the last session have been loaded.
+*/
+void MainWindow::restoreAdsScriptDockState()
+{
+    if (!m_adsScriptDockHost)
+    {
+        return;
+    }
+
+    QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
+    settings.beginGroup("MainWindow");
+    const QByteArray state = settings.value("adsScriptDockState").toByteArray();
+    settings.endGroup();
+
+    if (!state.isEmpty())
+    {
+        m_adsScriptDockHost->restoreState(state);
+    }
+}
+#endif
+
 //-------------------------------------------------------------------------------------
 void MainWindow::keepLayoutStateForNextSession()
 {
     m_keptLayoutState = saveState(LayoutStateVersion);
+
+#ifdef ITOM_USE_ADS
+    if (m_adsScriptDockHost)
+    {
+        m_keptAdsState = m_adsScriptDockHost->saveState();
+    }
+#endif
 }
 
 //-------------------------------------------------------------------------------------
 void MainWindow::discardKeptLayoutState()
 {
     m_keptLayoutState.clear();
+
+#ifdef ITOM_USE_ADS
+    m_keptAdsState.clear();
+#endif
 }
 
 //-------------------------------------------------------------------------------------
@@ -918,6 +1037,26 @@ void MainWindow::mnuResetLayout()
 
     foreach (ScriptDockWidget* sdw, findChildren<ScriptDockWidget*>())
     {
+#ifdef ITOM_USE_ADS
+        if (m_adsScriptDockHost && m_adsScriptDockHost->contains(sdw))
+        {
+            if (sdw->docked())
+            {
+                if (firstScriptDock)
+                {
+                    m_adsScriptDockHost->tabify(firstScriptDock, sdw);
+                }
+                else
+                {
+                    m_adsScriptDockHost->moveToArea(sdw, Qt::TopDockWidgetArea);
+                    firstScriptDock = sdw;
+                }
+            }
+
+            continue;
+        }
+#endif
+
         if (sdw->docked())
         {
             removeDockWidget(sdw);

@@ -27,6 +27,7 @@
 #include "../common/sharedStructures.h"
 #include "shortcutAction.h"
 
+#include <qpointer.h>
 #include <qmainwindow.h>
 #include <qdockwidget.h>
 #include <qmenubar.h>
@@ -229,6 +230,16 @@ namespace ito
             //! undocking by drag and drop must be detected.
             static void setLayoutRestoring(bool restoring);
 
+            //! sets an external container, that hosts this widget whenever it is docked.
+            /*!
+                By default, a docked widget is a dock widget of the main window. If a container is
+                given (e.g. the content of a dock widget of another docking system), the docked
+                widget is put into the layout of this container instead and has no title bar.
+                The container must have a layout. Pass nullptr to use the main window again.
+            */
+            void setDockContainer(QWidget* container);
+            inline QWidget* dockContainer() const { return m_dockContainer; }
+
             virtual QSize sizeHint() const;
             virtual QSize minimumSizeHint() const;
 
@@ -306,6 +317,7 @@ namespace ito
 
             void windowMoved();
             void undockToFloatingGeometry();
+            void attachToDockContainer();
 
             void contextMenuEvent(QContextMenuEvent *e)
             {
@@ -342,6 +354,7 @@ namespace ito
             bool m_dragDockingEnabled = false;
             QTimer* m_undockDragTimer = nullptr; //!< polls the mouse button while the dock widget is dragged out of the main window
             static int s_layoutRestoring;
+            QPointer<QWidget> m_dockContainer;  /*!< optional external container for the docked state (see setDockContainer) */
             QByteArray m_pendingGeometryState; //if the window has a loaded geometry state from the settings file, but has been hidden at startup, the geometry is saved here and applied once the window becomes visible. Then, this variable is cleared.
 
         public Q_SLOTS:

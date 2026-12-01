@@ -24,6 +24,11 @@
 #include "global.h"
 
 #include "scriptEditorOrganizer.h"
+
+#ifdef ITOM_USE_ADS
+#include "../widgets/adsScriptDockHost.h"
+#include "../widgets/mainWindow.h"
+#endif
 #include "../widgets/scriptEditorWidget.h"
 #include "../AppManagement.h"
 #include "userOrganizer.h"
@@ -916,6 +921,16 @@ ScriptDockWidget* ScriptEditorOrganizer::moveScriptEditorToNewDock(
             (area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea) ? Qt::Horizontal
                                                                                  : Qt::Vertical;
 
+#ifdef ITOM_USE_ADS
+        MainWindow* itomMainWin = qobject_cast<MainWindow*>(mainWin);
+        AdsScriptDockHost* adsHost = itomMainWin ? itomMainWin->adsScriptDockHost() : nullptr;
+
+        if (adsHost && adsHost->contains(splitTarget))
+        {
+            adsHost->split(splitTarget, newDock, area);
+        }
+        else
+#endif
         if (area == Qt::RightDockWidgetArea || area == Qt::BottomDockWidgetArea)
         {
             mainWin->splitDockWidget(splitTarget, newDock, orientation);

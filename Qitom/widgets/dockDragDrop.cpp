@@ -28,6 +28,11 @@
 #include "scriptDockWidget.h"
 #include "scriptEditorWidget.h"
 
+#ifdef ITOM_USE_ADS
+#include "adsScriptDockHost.h"
+#include "mainWindow.h"
+#endif
+
 #include <qapplication.h>
 #include <qcursor.h>
 #include <qdrag.h>
@@ -671,6 +676,26 @@ void DockDragDropController::applyWindowDrop(
     // dockWidget() transforms the window into a dock widget and docks it at its last
     // position in the main window. Afterwards, it is moved to the selected position.
     window->dockWidget();
+
+#ifdef ITOM_USE_ADS
+    MainWindow* itomMainWin = qobject_cast<MainWindow*>(mw);
+    AdsScriptDockHost* adsHost = itomMainWin ? itomMainWin->adsScriptDockHost() : nullptr;
+
+    if (adsHost && adsHost->contains(window))
+    {
+        if (target.kind == DockDropTarget::Tab && target.dock && target.dock != window)
+        {
+            adsHost->tabify(target.dock, window);
+        }
+        else if (target.kind == DockDropTarget::Area)
+        {
+            adsHost->moveToArea(window, target.area);
+        }
+
+        window->raiseAndActivate();
+        return;
+    }
+#endif
 
     switch (target.kind)
     {
