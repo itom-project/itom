@@ -1032,6 +1032,28 @@ ito::RetVal ScriptEditorOrganizer::openNewScriptWindow(bool docked, ItomSharedSe
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+//! creates a new docked script window. If a docking system shows one tab per script window, the
+//! new window becomes a tab next to the given neighbor (single editor mode).
+ScriptDockWidget* ScriptEditorOrganizer::createScriptDockNextTo(ScriptDockWidget* neighbor)
+{
+    ScriptDockWidget* newDock = createEmptyScriptDock(true);
+
+#ifdef ITOM_USE_ADS
+    MainWindow* mainWin = qobject_cast<MainWindow*>(AppManagement::getMainWindow());
+    AdsScriptDockHost* adsHost = mainWin ? mainWin->adsScriptDockHost() : nullptr;
+
+    if (newDock && neighbor && neighbor->docked() && adsHost && adsHost->contains(neighbor))
+    {
+        adsHost->tabify(neighbor, newDock);
+    }
+#else
+    Q_UNUSED(neighbor);
+#endif
+
+    return newDock;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 //! returns the script window, where a new or opened script should be added as tab.
 /*!
     This is the active script window. If it is in the single editor mode and already contains a
@@ -1045,7 +1067,7 @@ ScriptDockWidget* ScriptEditorOrganizer::dockForNewEditor()
 
     if (activeWidget && activeWidget->singleEditorMode() && activeWidget->getTabCount() > 0)
     {
-        return createEmptyScriptDock(true);
+        return createScriptDockNextTo(activeWidget);
     }
 
     if (!activeWidget)
@@ -1222,8 +1244,8 @@ ScriptDockWidget* ScriptEditorOrganizer::openScriptRequested(const QString &file
     {
         if (widget && widget->singleEditorMode() && widget->getTabCount() > 0)
         {
-            // the given window already contains its script: use a new window
-            widget = createEmptyScriptDock(true);
+            // the given window already contains its script: use a new window next to it
+            widget = createScriptDockNextTo(widget);
         }
 
         if (widget == NULL)

@@ -171,9 +171,13 @@ private:
     QByteArray m_defaultLayoutState; /*!< layout after the creation of all built-in docks, used to reset the layout */
     QByteArray m_keptLayoutState;    /*!< layout kept for the next session, see keepLayoutStateForNextSession */
 
+    void addToolDock(Qt::DockWidgetArea area, AbstractDockWidget* dock);
+    void tabifyToolDocks(AbstractDockWidget* first, AbstractDockWidget* second);
+
 #ifdef ITOM_USE_ADS
     AdsScriptDockHost* m_adsScriptDockHost = nullptr; /*!< hosts the script editors in the Qt Advanced Docking System (experimental) */
     QByteArray m_keptAdsState;              /*!< like m_keptLayoutState for the layout of the script editors */
+    QByteArray m_defaultAdsState;           /*!< like m_defaultLayoutState for the layout of the docking system */
 
 public:
     //! host of the script editors or nullptr, if not available

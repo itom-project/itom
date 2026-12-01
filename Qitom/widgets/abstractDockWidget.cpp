@@ -865,8 +865,14 @@ void AbstractDockWidget::setDockContainer(QWidget* container)
 
         if (m_docked)
         {
+            const bool hidden = QDockWidget::isHidden();
             attachToDockContainer();
-            QDockWidget::setVisible(true);
+            QDockWidget::setVisible(!hidden);
+        }
+        else
+        {
+            // the undocked state is not available, if a container is set
+            dockWidget();
         }
     }
     else
@@ -1071,6 +1077,12 @@ void AbstractDockWidget::dockWidget()
 */
 void AbstractDockWidget::undockWidget(bool show_it /*= true*/)
 {
+    if (m_dockContainer)
+    {
+        // the external container is responsible for floating windows (see setDockContainer)
+        return;
+    }
+
     bool m_docked_old = m_docked;
     m_docked = false;
     float dpiFactor = GuiHelper::screenDpiFactor();
@@ -1279,6 +1291,7 @@ void AbstractDockWidget::raiseAndActivate()
         activateWindow();
         QDockWidget::show();
         QDockWidget::raise();
+        emit activationRequested();
     }
     else if (m_floatingStyle == floatingWindow)
     {

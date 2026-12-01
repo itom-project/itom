@@ -94,6 +94,7 @@ protected:
 private:
     ScriptDockWidget* getFirstDockedElement() const;
     ScriptDockWidget* dockForNewEditor();
+    ScriptDockWidget* createScriptDockNextTo(ScriptDockWidget* neighbor);
     ScriptDockWidget* getFirstUndockedElement() const;
 
     BookmarkModel* m_pBookmarkModel;

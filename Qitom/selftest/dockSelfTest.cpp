@@ -26,6 +26,7 @@
 #include "../organizer/scriptEditorOrganizer.h"
 #include "../widgets/mainWindow.h"
 #include "../widgets/scriptDockWidget.h"
+#include "../widgets/scriptEditorWidget.h"
 
 #ifdef ITOM_USE_ADS
 #include "../widgets/adsScriptDockHost.h"
@@ -263,6 +264,9 @@ void DockSelfTest::run()
         testSplit();
         testUndockDock();
         testClose();
+        cleanup();
+
+        testDropFile();
         cleanup();
 
         testNewDockIgnoresOldPlaceholder();
@@ -519,13 +523,45 @@ void DockSelfTest::testUndockDock()
 
     dock->undockWidget();
     wait();
+
+#ifdef ITOM_USE_ADS
+    // floating windows are done by the docking system only
+    check("undock: the request is ignored, the script window is still docked", dock->docked());
+#else
     check("undock: the script window is undocked", !dock->docked());
+#endif
+
     check("undock: no script window is lost", scriptDocks().size() == count);
 
     dock->dockWidget();
     wait();
     check("dock again: the script window is docked", dock->docked());
-    check("dock again: the script window is visible", static_cast<QWidget*>(dock)->isVisible());
+
+    // a script window, that is a hidden tab, becomes visible, if it is activated
+    // (e.g. if an already opened file is opened again)
+    ScriptDockWidget* hiddenDock = nullptr;
+
+    foreach (ScriptDockWidget* d, docks)
+    {
+        if (d->docked() && !static_cast<QWidget*>(d)->isVisible())
+        {
+            hiddenDock = d;
+            break;
+        }
+    }
+
+    if (hiddenDock)
+    {
+        hiddenDock->raiseAndActivate();
+        wait();
+        check(
+            "activate: a script window, that was a hidden tab, is visible",
+            static_cast<QWidget*>(hiddenDock)->isVisible());
+    }
+
+    dock->raiseAndActivate();
+    wait();
+    check("activate: the script window is visible", static_cast<QWidget*>(dock)->isVisible());
 
 #ifdef ITOM_USE_ADS
     check(
@@ -546,6 +582,96 @@ void DockSelfTest::testClose()
     }
 
     check("close: the script window is removed", closeDock(docks.last()));
+}
+
+//-------------------------------------------------------------------------------------
+//! regression test: a file, that is dropped on a script, is opened next to this script and not
+//! next to the script, that had the focus before.
+void DockSelfTest::testDropFile()
+{
+    const QString filename = QDir::temp().absoluteFilePath("itom_dockselftest_drop.py");
+    QFile file(filename);
+
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        skip("drop file", "the temporary file could not be written");
+        return;
+    }
+
+    file.write("x = 1\n");
+    file.close();
+
+    for (int i = 0; i < 2; ++i)
+    {
+        m_seo->newScript();
+    }
+
+    wait();
+
+    // two script windows side by side. The right one is the active one.
+    ScriptDockWidget* left = originDock();
+    ScriptDockWidget* right = left ? moveFirstTabToNewDock(Qt::RightDockWidgetArea, left) : nullptr;
+
+    if (!left || !right || left->getTabCount() < 1)
+    {
+        check("drop file: preparation", false);
+        QFile::remove(filename);
+        return;
+    }
+
+    QMetaObject::invokeMethod(
+        m_seo, "widgetFocusChanged", Q_ARG(QWidget*, nullptr), Q_ARG(QWidget*, right));
+    wait();
+
+    const QRect leftRect = globalRect(left);
+    const bool singleEditorMode = left->singleEditorMode();
+    ScriptEditorWidget* editor = left->editorAtIndex(left->getCurrentIndex());
+
+    // ScriptEditorWidget::dropEvent tells the organizer, that its script window is the active one
+    // and opens the files then. (A synthetic drop event does not reach the editor in this test.)
+    QMetaObject::invokeMethod(
+        m_seo, "widgetFocusChanged", Q_ARG(QWidget*, nullptr), Q_ARG(QWidget*, editor));
+    m_seo->openScript(filename, nullptr);
+    wait(800);
+
+    ScriptDockWidget* dock = dockOfFile(filename);
+    QStringList openFiles;
+
+    foreach (ScriptDockWidget* d, scriptDocks())
+    {
+        openFiles << d->property("dockTabToolTip").toString();
+    }
+
+    check(
+        "drop file: the dropped file is opened",
+        dock != nullptr,
+        QString("open scripts: %1").arg(openFiles.join(", ")));
+
+    if (dock)
+    {
+        if (singleEditorMode)
+        {
+            const QRect r = globalRect(dock);
+            check(
+                "drop file: the file is a new tab at the place of the script, where it was dropped",
+                dock != right && qAbs(r.left() - leftRect.left()) <= 4 &&
+                    qAbs(r.width() - leftRect.width()) <= 4,
+                QString("left %1, width %2 instead of left %3, width %4")
+                    .arg(r.left())
+                    .arg(r.width())
+                    .arg(leftRect.left())
+                    .arg(leftRect.width()));
+        }
+        else
+        {
+            check(
+                "drop file: the file is a new tab of the script window, where it was dropped",
+                dock == left);
+        }
+    }
+
+    cleanup();
+    QFile::remove(filename);
 }
 
 //-------------------------------------------------------------------------------------
@@ -731,7 +857,7 @@ void DockSelfTest::testEqualSizes()
     wait();
 
     ScriptDockWidget* origin = originDock();
-    ScriptDockWidget* right1 = moveFirstTabToNewDock(Qt::RightDockWidgetArea, nullptr);
+    ScriptDockWidget* right1 = moveFirstTabToNewDock(Qt::RightDockWidgetArea, origin);
 
     if (!origin || !right1)
     {
@@ -744,7 +870,7 @@ void DockSelfTest::testEqualSizes()
         qAbs(globalRect(origin).width() - globalRect(right1).width()) <= 4,
         QString("%1 and %2 px").arg(globalRect(origin).width()).arg(globalRect(right1).width()));
 
-    ScriptDockWidget* right2 = moveFirstTabToNewDock(Qt::RightDockWidgetArea, nullptr);
+    ScriptDockWidget* right2 = moveFirstTabToNewDock(Qt::RightDockWidgetArea, right1);
 
     if (right2)
     {

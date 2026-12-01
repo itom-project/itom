@@ -235,6 +235,8 @@ namespace ito
                 By default, a docked widget is a dock widget of the main window. If a container is
                 given (e.g. the content of a dock widget of another docking system), the docked
                 widget is put into the layout of this container instead and has no title bar.
+                Then, the widget is always docked: undockWidget does nothing and the container is
+                responsible for floating windows.
                 The container must have a layout. Pass nullptr to use the main window again.
             */
             void setDockContainer(QWidget* container);
@@ -383,6 +385,7 @@ namespace ito
 
         Q_SIGNALS:
             void dockStateChanged(bool docked); //!< emitted if the widget is either docked or undocked from the main window
+            void activationRequested(); //!< emitted by raiseAndActivate, if this widget is docked. A container (see setDockContainer) has to show it then.
     };
 
 } //end namespace ito

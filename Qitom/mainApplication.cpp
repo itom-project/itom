@@ -979,6 +979,13 @@ void MainApplication::setupApplication(
             this,
             &MainApplication::mainWindowCloseRequest);
 
+#ifdef ITOM_USE_ADS
+        if (!m_scriptEditorOrganizer && m_mainWin)
+        {
+            m_mainWin->restoreAdsScriptDockState();
+        }
+#endif
+
         if (m_scriptEditorOrganizer)
         {
             m_scriptEditorOrganizer->restoreScriptState();
