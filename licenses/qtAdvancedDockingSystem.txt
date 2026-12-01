@@ -1,0 +1,8 @@
+Qt Advanced Docking System (ADS)
+https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System
+
+Only used, if itom is built with the CMake option BUILD_WITH_ADS (experimental).
+The sources are not part of the itom repository. They are downloaded during the
+CMake configuration (release v5.1.1) and linked as static library.
+
+License: GNU Lesser General Public License, version 2.1 (see lgpl2.1.txt)

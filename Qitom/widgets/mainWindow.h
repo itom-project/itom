@@ -47,6 +47,9 @@
 namespace ito {
 
 class WidgetInfoBox; //forward declaration
+#ifdef ITOM_USE_ADS
+class AdsScriptDockHost; //forward declaration
+#endif
 
 #ifdef ITOM_USEHELPVIEWER
 class HelpViewer; //forward declaration
@@ -167,6 +170,18 @@ private:
 
     QByteArray m_defaultLayoutState; /*!< layout after the creation of all built-in docks, used to reset the layout */
     QByteArray m_keptLayoutState;    /*!< layout kept for the next session, see keepLayoutStateForNextSession */
+
+#ifdef ITOM_USE_ADS
+    AdsScriptDockHost* m_adsScriptDockHost = nullptr; /*!< hosts the script editors in the Qt Advanced Docking System (experimental) */
+    QByteArray m_keptAdsState;              /*!< like m_keptLayoutState for the layout of the script editors */
+
+public:
+    //! host of the script editors or nullptr, if not available
+    inline AdsScriptDockHost* adsScriptDockHost() const { return m_adsScriptDockHost; }
+    void restoreAdsScriptDockState();
+
+private:
+#endif
 
 signals:
     void mainWindowCloseRequest(bool considerPythonBusy);  /*!<  signal emitted if user would like to close the main window and therefore the entire application */

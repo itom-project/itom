@@ -983,6 +983,14 @@ void MainApplication::setupApplication(
         {
             m_scriptEditorOrganizer->restoreScriptState();
 
+#ifdef ITOM_USE_ADS
+            if (m_mainWin)
+            {
+                // the positions of the script editors are restored after they have been loaded
+                m_mainWin->restoreAdsScriptDockState();
+            }
+#endif
+
             foreach (const QString& script, scriptsToOpen)
             {
                 QFileInfo info(script);
