@@ -22,7 +22,9 @@
 
 #pragma once
 
+#include <qlist.h>
 #include <qobject.h>
+#include <qpointer.h>
 #include <qstring.h>
 #include <qstringlist.h>
 
@@ -66,6 +68,8 @@ private:
 
     QList<ScriptDockWidget*> scriptDocks() const;
     ScriptDockWidget* dockWithMoreThanOneTab() const;
+    ScriptDockWidget* originDock();
+    ScriptDockWidget* dockOfFile(const QString& filename) const;
     ScriptDockWidget* moveFirstTabToNewDock(Qt::DockWidgetArea area, ScriptDockWidget* splitTarget);
     static QRect globalRect(const QWidget* w);
     bool closeDock(ScriptDockWidget* dock);
@@ -84,6 +88,7 @@ private:
     MainWindow* m_mainWin;
     ScriptEditorOrganizer* m_seo;
     QString m_logFile;
+    QList<QPointer<ScriptDockWidget>> m_keep; //!< script windows, that are part of the layout of the current test
     QStringList m_lines;
     int m_passed;
     int m_failed;

@@ -58,6 +58,14 @@ static ads::DockWidgetArea toAdsArea(Qt::DockWidgetArea area)
 //! title of the tab: the window title, where the placeholder [*] is replaced by the modified state
 static QString tabTitle(const QDockWidget* dock)
 {
+    // a dock can provide a short title for its tab (e.g. the filename of a script)
+    const QString shortTitle = dock->property("dockTabTitle").toString();
+
+    if (!shortTitle.isEmpty())
+    {
+        return shortTitle;
+    }
+
     QString title = dock->windowTitle();
     title.replace("[*]", dock->isWindowModified() ? "*" : "");
     return title;
@@ -313,6 +321,7 @@ void AdsScriptDockHost::updateTitle(AbstractDockWidget* dock)
     if (adsDock)
     {
         adsDock->setWindowTitle(tabTitle(dock));
+        adsDock->setTabToolTip(dock->property("dockTabToolTip").toString());
     }
 }
 
@@ -376,6 +385,7 @@ bool AdsScriptDockHost::eventFilter(QObject* watched, QEvent* event)
             syncViews();
             break;
         case QEvent::ModifiedChange:
+        case QEvent::DynamicPropertyChange:
             updateTitle(static_cast<AbstractDockWidget*>(watched));
             break;
         case QEvent::ZOrderChange: {

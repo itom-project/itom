@@ -407,7 +407,13 @@ void ScriptEditorOrganizer::fileOpenedOrSaved(const QString &filename)
 */
 ScriptDockWidget* ScriptEditorOrganizer::createEmptyScriptDock(bool docked, Qt::DockWidgetArea area /*=Qt::TopDockWidgetArea*/, const QString &objectName /*= QString()*/)
 {
+#ifdef ITOM_USE_ADS
+    // the Qt Advanced Docking System is responsible for floating script windows. The own
+    // undocked window mode of the script windows is not used.
+    docked = m_dockAvailable;
+#else
     docked = docked && m_dockAvailable;
+#endif
 
     auto newWidget = new ScriptDockWidget(tr("Script Editor"), "",
                                     docked, m_dockAvailable,
@@ -1026,6 +1032,31 @@ ito::RetVal ScriptEditorOrganizer::openNewScriptWindow(bool docked, ItomSharedSe
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+//! returns the script window, where a new or opened script should be added as tab.
+/*!
+    This is the active script window. If it is in the single editor mode and already contains a
+    script, or if there is no script window, a new script window is created.
+
+    \return script window or nullptr, if no window could be created
+*/
+ScriptDockWidget* ScriptEditorOrganizer::dockForNewEditor()
+{
+    ScriptDockWidget* activeWidget = getActiveDockWidget();
+
+    if (activeWidget && activeWidget->singleEditorMode() && activeWidget->getTabCount() > 0)
+    {
+        return createEmptyScriptDock(true);
+    }
+
+    if (!activeWidget)
+    {
+        activeWidget = createEmptyScriptDock(m_dockedNewWidget);
+    }
+
+    return activeWidget;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 //! slot, invoked if new script should be opened
 /*!
     \param waitCond ItomSharedSemaphore which will be waked up if process is finished. Use NULL if nothing should happen
@@ -1039,7 +1070,8 @@ RetVal ScriptEditorOrganizer::newScript(ItomSharedSemaphore *semaphore)
 
     if (userOrg->currentUserHasFeature(featDeveloper))
     {
-        ScriptDockWidget* activeWidget = getActiveDockWidget();
+        ScriptDockWidget* activeWidget = dockForNewEditor();
+
         if (activeWidget != NULL)
         {
             retValue = activeWidget->newScript();
@@ -1047,16 +1079,7 @@ RetVal ScriptEditorOrganizer::newScript(ItomSharedSemaphore *semaphore)
         }
         else
         {
-            activeWidget = createEmptyScriptDock(m_dockedNewWidget);
-            if (activeWidget != NULL)
-            {
-                retValue = activeWidget->newScript();
-                activeWidget->raiseAndActivate();
-            }
-            else
-            {
-                retValue = ito::RetVal(ito::retError, 0, "Could not open a new script");
-            }
+            retValue = ito::RetVal(ito::retError, 0, "Could not open a new script");
         }
     }
     else
@@ -1116,7 +1139,10 @@ RetVal ScriptEditorOrganizer::openScript(const QString &filename, ItomSharedSema
 
         if (!exist)
         {
-            ScriptDockWidget* activeWidget = getActiveDockWidget();
+            // without filename, a file dialog is shown by the active window. The selected file
+            // is then opened via openScriptRequested.
+            ScriptDockWidget* activeWidget =
+                filename.isNull() ? getActiveDockWidget() : dockForNewEditor();
 
             if (activeWidget == NULL)
             {
@@ -1194,6 +1220,12 @@ ScriptDockWidget* ScriptEditorOrganizer::openScriptRequested(const QString &file
 
     if (!exist)
     {
+        if (widget && widget->singleEditorMode() && widget->getTabCount() > 0)
+        {
+            // the given window already contains its script: use a new window
+            widget = createEmptyScriptDock(true);
+        }
+
         if (widget == NULL)
         {
             widget = createEmptyScriptDock(m_dockedNewWidget);
@@ -1582,12 +1614,7 @@ RetVal ScriptEditorOrganizer::applyGoBackNavigationItem(const GoBackNavigationIt
         {
             if (QFileInfo(item.filename).exists())
             {
-                ScriptDockWidget* activeWidget = getActiveDockWidget();
-
-                if (activeWidget == NULL)
-                {
-                    activeWidget = createEmptyScriptDock(m_dockedNewWidget);
-                }
+                ScriptDockWidget* activeWidget = dockForNewEditor();
 
                 if (activeWidget != NULL)
                 {

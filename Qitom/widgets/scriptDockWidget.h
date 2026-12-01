@@ -91,6 +91,13 @@ public:
     {
         return (tabIndex >= 0 && tabIndex < m_tab->count());
     } /*!<  checks whether given tab-index is valid (true) or not (false) */
+    //! In the single editor mode, this window should only contain one script. Then, its tab bar
+    //! is hidden, as long as it has one tab only, and new scripts are opened in new windows
+    //! (see ScriptEditorOrganizer). This mode is used, if another docking system shows one tab
+    //! per script window.
+    void setSingleEditorMode(bool enabled);
+    inline bool singleEditorMode() const { return m_singleEditorMode; }
+
     inline int getTabCount() const
     {
         return m_tab->count();
@@ -162,6 +169,7 @@ private:
     QWidget* m_pCenterWidget;
     QVBoxLayout* m_pVBox;
     QTabWidgetItom* m_tab; /*!<  reference to QTabWidgetItom instance */
+    bool m_singleEditorMode = false; /*!< see setSingleEditorMode */
     WidgetFindWord* m_pWidgetFindWord;
     DialogReplace* m_pDialogReplace;
     BookmarkModel* m_pBookmarkModel; //! borrowed reference to the bookmark model. This model is

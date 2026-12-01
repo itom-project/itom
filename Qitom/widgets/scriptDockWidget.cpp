@@ -1370,11 +1370,37 @@ bool ScriptDockWidget::containsNewScripts() const //!< new means unsaved (withou
 }
 
 //-------------------------------------------------------------------------------------
+void ScriptDockWidget::setSingleEditorMode(bool enabled)
+{
+    m_singleEditorMode = enabled;
+    m_tab->setTabBarAutoHide(enabled);
+}
+
+//-------------------------------------------------------------------------------------
 void ScriptDockWidget::tabFilenameOrModificationChanged(int index)
 {
     if (index >= 0)
     {
         ScriptEditorWidget *editorWidget = static_cast<ScriptEditorWidget*>(m_tab->widget(index));
+
+        if (index == m_actTabIndex)
+        {
+            // short title and tooltip of the current script. They can be used by a docking
+            // system, that shows a tab for this window (see AdsScriptDockHost).
+            const bool noFilename = editorWidget->hasNoFilename();
+            QString shortTitle =
+                noFilename ? editorWidget->getUntitledName()
+                           : QFileInfo(editorWidget->getFilename()).fileName();
+
+            if (editorWidget->isModified())
+            {
+                shortTitle.append("*");
+            }
+
+            setProperty("dockTabToolTip", noFilename ? shortTitle : editorWidget->getFilename());
+            setProperty("dockTabTitle", shortTitle);
+        }
+
         setWindowModified(editorWidget->isModified());
         m_tab->setTabIcon(index, EditorFileType::icon(editorWidget->fileType()));
 
@@ -2583,6 +2609,18 @@ void ScriptDockWidget::mnuTabUndock()
 //! slot invoked by action to open a new script
 void ScriptDockWidget::mnuNewScript()
 {
+    if (m_singleEditorMode && m_tab->count() > 0)
+    {
+        // the organizer opens the new script in a new window
+        QObject* seo = AppManagement::getScriptEditorOrganizer();
+
+        if (seo)
+        {
+            QMetaObject::invokeMethod(seo, "newScript", Q_ARG(ItomSharedSemaphore*, nullptr));
+            return;
+        }
+    }
+
     newScript();
 }
 
