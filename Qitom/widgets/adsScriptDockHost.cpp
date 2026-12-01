@@ -81,6 +81,10 @@ AdsScriptDockHost::AdsScriptDockHost(QWidget* parent /*= nullptr*/) :
     ads::CDockManager::setConfigFlag(ads::CDockManager::OpaqueSplitterResize, true);
     ads::CDockManager::setConfigFlag(ads::CDockManager::FocusHighlighting, true);
     ads::CDockManager::setConfigFlag(ads::CDockManager::FloatingContainerHasWidgetTitle, true);
+    // like the dock widgets of the main window: the title of the current dock is shown in the
+    // title bar above its content. The tabs are below the content and are only visible, if a
+    // dock area contains more than one dock.
+    ads::CDockManager::setConfigFlag(ads::CDockManager::TabsAtBottom, true);
     // a new dock shares the space equally with the existing docks of the same splitter
     ads::CDockManager::setConfigFlag(ads::CDockManager::EqualSplitOnInsertion, true);
 

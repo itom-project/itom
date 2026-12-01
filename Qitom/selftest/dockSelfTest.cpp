@@ -508,7 +508,9 @@ void DockSelfTest::testSplit()
         QString("new center x %1, target center x %2").arg(d.center().x()).arg(t.center().x()));
     check(
         "split: both script windows are in the same row",
-        qAbs(d.top() - t.top()) <= 4 && qAbs(d.height() - t.height()) <= 4,
+        // a dock area with several docks has a tab bar below its content. Therefore, the
+        // heights can differ by the height of a tab bar.
+        qAbs(d.top() - t.top()) <= 4 && qAbs(d.height() - t.height()) <= 40,
         QString("new %1+%2, target %3+%4").arg(d.top()).arg(d.height()).arg(t.top()).arg(t.height()));
 }
 
