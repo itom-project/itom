@@ -29,6 +29,7 @@
 
 #ifdef ITOM_USE_ADS
 #include "../widgets/adsScriptDockHost.h"
+#include <DockWidget.h>
 #endif
 
 #include <qapplication.h>
@@ -36,6 +37,8 @@
 #include <qdir.h>
 #include <qelapsedtimer.h>
 #include <qfile.h>
+#include <qfileinfo.h>
+#include <qtabbar.h>
 #include <qtextstream.h>
 #include <qthread.h>
 
@@ -122,11 +125,77 @@ ScriptDockWidget* DockSelfTest::dockWithMoreThanOneTab() const
 }
 
 //-------------------------------------------------------------------------------------
-//! moves the first tab of the script window with more than one tab into a new script window
+//! the reference script window of a test: the first window of the layout of this test. If there
+//! is none yet, it is the window with several tabs or (single editor mode) the visible window.
+ScriptDockWidget* DockSelfTest::originDock()
+{
+    foreach (const QPointer<ScriptDockWidget>& dock, m_keep)
+    {
+        if (dock)
+        {
+            return dock;
+        }
+    }
+
+    ScriptDockWidget* origin = dockWithMoreThanOneTab();
+
+    if (!origin)
+    {
+        foreach (ScriptDockWidget* dock, scriptDocks())
+        {
+            if (dock->docked() && static_cast<QWidget*>(dock)->isVisible())
+            {
+                origin = dock;
+                break;
+            }
+        }
+    }
+
+    if (origin)
+    {
+        m_keep << origin;
+    }
+
+    return origin;
+}
+
+//-------------------------------------------------------------------------------------
+//! the script window, whose current script is the given file
+ScriptDockWidget* DockSelfTest::dockOfFile(const QString& filename) const
+{
+    foreach (ScriptDockWidget* dock, scriptDocks())
+    {
+        if (QFileInfo(dock->property("dockTabToolTip").toString()) == QFileInfo(filename))
+        {
+            return dock;
+        }
+    }
+
+    return nullptr;
+}
+
+//-------------------------------------------------------------------------------------
+//! moves one script into a new script window at the given area or next to splitTarget.
+/*!
+    The script is the first tab of a script window with several tabs. In the single editor mode,
+    it is the script of a window, that is not yet part of the layout of this test.
+*/
 ScriptDockWidget* DockSelfTest::moveFirstTabToNewDock(
     Qt::DockWidgetArea area, ScriptDockWidget* splitTarget)
 {
     ScriptDockWidget* source = dockWithMoreThanOneTab();
+
+    if (!source)
+    {
+        foreach (ScriptDockWidget* dock, scriptDocks())
+        {
+            if (dock->docked() && dock->getTabCount() == 1 && !m_keep.contains(dock))
+            {
+                source = dock;
+                break;
+            }
+        }
+    }
 
     if (!source)
     {
@@ -136,6 +205,12 @@ ScriptDockWidget* DockSelfTest::moveFirstTabToNewDock(
     ScriptDockWidget* newDock =
         m_seo->moveScriptEditorToNewDock(source->editorAtIndex(0), area, splitTarget);
     wait();
+
+    if (newDock)
+    {
+        m_keep << newDock;
+    }
+
     return newDock;
 }
 
@@ -231,6 +306,8 @@ void DockSelfTest::run()
 //! closes all script windows (the scripts of this test are unmodified or saved)
 void DockSelfTest::cleanup()
 {
+    m_keep.clear();
+
     foreach (ScriptDockWidget* dock, scriptDocks())
     {
         static_cast<QWidget*>(dock)->close();
@@ -256,22 +333,71 @@ void DockSelfTest::testNewScript()
     wait();
 
     const QList<ScriptDockWidget*> docks = scriptDocks();
-    check("newScript: one script window is created", docks.size() == 1);
+    int tabCount = 0;
+    bool allDocked = !docks.isEmpty();
 
-    if (docks.size() == 1)
+    foreach (ScriptDockWidget* dock, docks)
     {
-        ScriptDockWidget* dock = docks[0];
-        check("newScript: the script window is docked", dock->docked());
-        check("newScript: the script window is visible", static_cast<QWidget*>(dock)->isVisible());
-        check("newScript: all scripts are tabs of this window", dock->getTabCount() == 6);
+        tabCount += dock->getTabCount();
+        allDocked = allDocked && dock->docked();
     }
+
+    check("newScript: six scripts are open", tabCount == 6, QString::number(tabCount));
+    check("newScript: all script windows are docked", allDocked);
+
+    if (!docks.isEmpty() && docks[0]->singleEditorMode())
+    {
+        check(
+            "newScript: every script has its own script window (single editor mode)",
+            docks.size() == 6,
+            QString("%1 windows").arg(docks.size()));
+    }
+    else
+    {
+        check(
+            "newScript: all scripts are tabs of one script window",
+            docks.size() == 1,
+            QString("%1 windows").arg(docks.size()));
+    }
+
+    ScriptDockWidget* origin = originDock();
+    check("newScript: a script window is visible", origin && static_cast<QWidget*>(origin)->isVisible());
+
+    if (origin && origin->singleEditorMode())
+    {
+        const QTabBar* tabBar = origin->findChild<QTabBar*>();
+        check(
+            "newScript: the tab bar of a script window with one script is hidden (single editor mode)",
+            tabBar && !tabBar->isVisible());
+    }
+
+#ifdef ITOM_USE_ADS
+    if (origin)
+    {
+        const QString shortTitle = origin->property("dockTabTitle").toString();
+        QString adsTitle;
+
+        foreach (QWidget* w, QApplication::allWidgets())
+        {
+            if (qobject_cast<ads::CDockWidget*>(w) && w->objectName() == origin->objectName())
+            {
+                adsTitle = w->windowTitle();
+            }
+        }
+
+        check(
+            "newScript: the tab of the docking system shows the short name of the script",
+            !shortTitle.isEmpty() && adsTitle == shortTitle,
+            QString("tab title '%1', short name '%2'").arg(adsTitle, shortTitle));
+    }
+#endif
 }
 
 //-------------------------------------------------------------------------------------
 //! a tab, that is moved to a docking area, becomes a new script window at this side
 void DockSelfTest::testMoveToAreas()
 {
-    ScriptDockWidget* origin = dockWithMoreThanOneTab();
+    ScriptDockWidget* origin = originDock();
 
     if (!origin)
     {
@@ -292,11 +418,13 @@ void DockSelfTest::testMoveToAreas()
 
     for (const Case& c : cases)
     {
+        // in the single editor mode, the source window is closed, since it is empty then
         const int countBefore = scriptDocks().size();
         ScriptDockWidget* dock = moveFirstTabToNewDock(c.area, nullptr);
         const QString name = QString("move tab to the %1 area").arg(c.name);
+        const int expectedCount = origin->singleEditorMode() ? countBefore : countBefore + 1;
 
-        if (!dock || scriptDocks().size() != countBefore + 1)
+        if (!dock || scriptDocks().size() != expectedCount)
         {
             check(name + ": a new script window is created", false);
             continue;
@@ -345,7 +473,7 @@ void DockSelfTest::testMoveToAreas()
 //! a tab, that is dropped at the right side of a script window, splits this window
 void DockSelfTest::testSplit()
 {
-    ScriptDockWidget* target = dockWithMoreThanOneTab();
+    ScriptDockWidget* target = originDock();
 
     if (!target)
     {
@@ -539,13 +667,12 @@ void DockSelfTest::testMinimumWidth()
 
     // the script is moved to a new window: its combo boxes are shown for the first time,
     // while the long names are already known.
-    ScriptDockWidget* source = dockWithMoreThanOneTab();
-    ScriptDockWidget* dock = nullptr;
+    ScriptDockWidget* dock = dockOfFile(filename);
 
-    if (source)
+    if (dock && dock->getTabCount() > 1)
     {
         dock = m_seo->moveScriptEditorToNewDock(
-            source->editorAtIndex(source->getTabCount() - 1), Qt::RightDockWidgetArea, nullptr);
+            dock->editorAtIndex(dock->getCurrentIndex()), Qt::RightDockWidgetArea, nullptr);
         wait(1500);
     }
 
@@ -603,7 +730,7 @@ void DockSelfTest::testEqualSizes()
 
     wait();
 
-    ScriptDockWidget* origin = dockWithMoreThanOneTab();
+    ScriptDockWidget* origin = originDock();
     ScriptDockWidget* right1 = moveFirstTabToNewDock(Qt::RightDockWidgetArea, nullptr);
 
     if (!origin || !right1)
@@ -662,7 +789,7 @@ void DockSelfTest::testLayoutRoundTrip()
 
     wait();
 
-    ScriptDockWidget* origin = dockWithMoreThanOneTab();
+    ScriptDockWidget* origin = originDock();
     ScriptDockWidget* left = moveFirstTabToNewDock(Qt::LeftDockWidgetArea, nullptr);
     ScriptDockWidget* bottom = moveFirstTabToNewDock(Qt::BottomDockWidgetArea, nullptr);
 

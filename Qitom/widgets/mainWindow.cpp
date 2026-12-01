@@ -786,6 +786,7 @@ void MainWindow::addAbstractDock(
         ScriptDockWidget* scriptDock = qobject_cast<ScriptDockWidget*>(dockWidget);
         const bool hadParent = dockWidget->parent();
         dockWidget->setParent(this);
+        scriptDock->setSingleEditorMode(true); // one tab of the docking system per script
         m_adsScriptDockHost->addDock(dockWidget, area);
 
         if (!hadParent)

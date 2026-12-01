@@ -857,6 +857,12 @@ void AbstractDockWidget::setDockContainer(QWidget* container)
         setFeatures(QDockWidget::NoDockWidgetFeatures);
         setTitleBarWidget(new QWidget(this));
 
+        if (m_dockToolbar)
+        {
+            // docking and floating is done by the container only
+            m_dockToolbar->setVisible(false);
+        }
+
         if (m_docked)
         {
             attachToDockContainer();
@@ -868,6 +874,11 @@ void AbstractDockWidget::setDockContainer(QWidget* container)
         QWidget* emptyTitleBar = titleBarWidget();
         setTitleBarWidget(nullptr);
         delete emptyTitleBar;
+
+        if (m_dockToolbar)
+        {
+            m_dockToolbar->setVisible(true);
+        }
     }
 }
 

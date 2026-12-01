@@ -93,6 +93,7 @@ protected:
 
 private:
     ScriptDockWidget* getFirstDockedElement() const;
+    ScriptDockWidget* dockForNewEditor();
     ScriptDockWidget* getFirstUndockedElement() const;
 
     BookmarkModel* m_pBookmarkModel;
