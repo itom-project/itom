@@ -162,12 +162,20 @@ ScriptDockWidget::ScriptDockWidget(const QString &title, const QString &objName,
     // These two comboboxes go inside
     m_classBox = new QComboBox(m_classMenuBar);
     m_classBox->setMinimumHeight(20);
+    // the minimum width must not depend on the (possibly very long) class or method names,
+    // else the script window cannot be made smaller than its longest entry
+    m_classBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_classBox->setMinimumContentsLength(8);
     m_classBox->setMaxCount(500000);
     m_classBox->setContentsMargins(2, 0, 2, 0);
     m_classBox->setStyleSheet("QComboBox {border: 0px; border-radius: 0px; padding: 0px 18px 0px 3px;}");
 
     m_methodBox = new QComboBox(m_classMenuBar);
     m_methodBox->setMinimumHeight(20);
+    // the minimum width must not depend on the (possibly very long) class or method names,
+    // else the script window cannot be made smaller than its longest entry
+    m_methodBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_methodBox->setMinimumContentsLength(8);
     m_methodBox->setMaxCount(500000);
     m_methodBox->setContentsMargins(2, 0, 2, 0);
     m_methodBox->setStyleSheet("QComboBox {border: 0px; border-radius: 0px; padding: 0px 18px 0px 3px;}");
