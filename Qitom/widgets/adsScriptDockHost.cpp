@@ -26,6 +26,7 @@
 
 #include <DockAreaWidget.h>
 #include <DockManager.h>
+#include <DockSplitter.h>
 #include <DockWidget.h>
 
 #include <qdockwidget.h>
@@ -71,6 +72,8 @@ AdsScriptDockHost::AdsScriptDockHost(QWidget* parent /*= nullptr*/) :
     ads::CDockManager::setConfigFlag(ads::CDockManager::FocusHighlighting, true);
     ads::CDockManager::setConfigFlag(ads::CDockManager::AlwaysShowTabs, true);
     ads::CDockManager::setConfigFlag(ads::CDockManager::FloatingContainerHasWidgetTitle, true);
+    // a new dock shares the space equally with the existing docks of the same splitter
+    ads::CDockManager::setConfigFlag(ads::CDockManager::EqualSplitOnInsertion, true);
 
     m_manager = new ads::CDockManager(parent);
     m_manager->setObjectName("itomAdsScriptDockManager");
@@ -150,6 +153,7 @@ void AdsScriptDockHost::addDock(AbstractDockWidget* dock, Qt::DockWidgetArea are
     else
     {
         m_manager->addDockWidget(toAdsArea(area), entry.adsDock);
+        equalizeSplitterOf(entry.adsDock);
     }
 
     m_entries[dock] = entry;
@@ -216,8 +220,52 @@ void AdsScriptDockHost::moveToArea(AbstractDockWidget* dock, Qt::DockWidgetArea 
     if (adsDock && m_manager)
     {
         m_manager->addDockWidget(toAdsArea(area), adsDock);
+        equalizeSplitterOf(adsDock);
         syncViews();
     }
+}
+
+//-------------------------------------------------------------------------------------
+//! distributes the space of the splitter, that contains the given dock, equally to its widgets.
+/*!
+    ADS does this for a dock, that is inserted next to another dock (EqualSplitOnInsertion),
+    but not for a dock, that is added to an outer area of the dock manager.
+*/
+void AdsScriptDockHost::equalizeSplitterOf(ads::CDockWidget* adsDock)
+{
+    ads::CDockAreaWidget* area = adsDock ? adsDock->dockAreaWidget() : nullptr;
+    QSplitter* splitter = area ? area->parentSplitter() : nullptr;
+
+    if (!splitter)
+    {
+        return;
+    }
+
+    int visibleCount = 0;
+
+    for (int i = 0; i < splitter->count(); ++i)
+    {
+        if (!splitter->widget(i)->isHidden())
+        {
+            visibleCount++;
+        }
+    }
+
+    if (visibleCount < 2)
+    {
+        return;
+    }
+
+    const int total =
+        (splitter->orientation() == Qt::Horizontal) ? splitter->width() : splitter->height();
+    QList<int> sizes;
+
+    for (int i = 0; i < splitter->count(); ++i)
+    {
+        sizes << (splitter->widget(i)->isHidden() ? 0 : total / visibleCount);
+    }
+
+    splitter->setSizes(sizes);
 }
 
 //-------------------------------------------------------------------------------------
