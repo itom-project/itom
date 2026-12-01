@@ -26,6 +26,11 @@
 #include "organizer/userOrganizer.h"
 #include "common/itomLog.h"
 
+#ifdef ITOM_SELFTEST
+#include "selftest/dockSelfTest.h"
+#include <qtimer.h>
+#endif
+
 #define VISUAL_LEAK_DETECTOR 0 //1 if you want to active the Visual Leak Detector (MSVC and Debug only), else type 0, if build with CMake always set it to 0.
 #if defined _DEBUG  && defined(_MSC_VER) && (VISUAL_LEAK_DETECTOR > 0 || defined(VISUAL_LEAK_DETECTOR_CMAKE))
     #include "vld.h"
@@ -243,6 +248,8 @@ int main(int argc, char *argv[])
     //      name=anyUsername : tries to start itom with the given username (different setting file)
     //      run=pathToPythonFile : runs the given script (if it exists) after possible autostart scripts added to the selected user role, put
     //                             'pathToPythonFile' in "..." if it contains spaces or other special characters. You can stack multiple run= items to execute multiple scripts.
+    //      selftest=dock : (only if built with BUILD_UNITTEST) runs the self test of the docking of the script editors and quits itom.
+    //                      The exit code is the number of failed test cases. Add selftestLog=<file> to write the report to a file.
     //      pipManager : only opens the Python Pip Manager to update packages like Numpy. Numpy cannot be updated if itom is running since Numpy is used and files are blocked.
 
     QStringList args;
@@ -479,6 +486,28 @@ int main(int argc, char *argv[])
         }
 
         mainApp.setupApplication(scriptsToOpen, scriptsToExecute);
+
+#ifdef ITOM_SELFTEST
+        // selftest=dock [selftestLog=<file>]: runs the self test of the docking of the script
+        // editors and quits itom. The exit code is the number of failed test cases.
+        ito::DockSelfTest* dockSelfTest = nullptr;
+
+        if (args.contains("selftest=dock"))
+        {
+            QString selfTestLog;
+
+            foreach (const QString& a, args)
+            {
+                if (a.startsWith("selftestLog="))
+                {
+                    selfTestLog = a.mid(QString("selftestLog=").size());
+                }
+            }
+
+            dockSelfTest = new ito::DockSelfTest(selfTestLog, &itomApplication);
+            QTimer::singleShot(2000, dockSelfTest, &ito::DockSelfTest::run);
+        }
+#endif
 
         qDebug("starting main event loop");
 

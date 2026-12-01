@@ -825,6 +825,13 @@ if(BUILD_WITH_ADS)
     list(APPEND qitom_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsScriptDockHost.cpp)
 endif()
 
+if(BUILD_UNITTEST)
+    # self tests, that need the whole application (start them with: qitom selftest=dock)
+    set_property(SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp APPEND PROPERTY COMPILE_DEFINITIONS ITOM_SELFTEST)
+    list(APPEND qitom_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/selftest/dockSelfTest.h)
+    list(APPEND qitom_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/selftest/dockSelfTest.cpp)
+endif()
+
 if(APPLE)
     # Set meta data for OS X bundle
     set(MACOSX_BUNDLE TRUE)
@@ -980,6 +987,14 @@ endif()
 
 if(BUILD_WITH_ADS)
     target_link_libraries(${target_name} ads::qtadvanceddocking)
+endif()
+
+if(BUILD_UNITTEST)
+    # register with ctest (only effective if enable_testing() is called in a parent directory)
+    add_test(
+        NAME qitom_dock_selftest
+        COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen $<TARGET_FILE:${target_name}> nolog selftest=dock
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 endif()
 
 #translation
