@@ -89,6 +89,7 @@ private:
 
     ads::CDockWidget* adsDockOf(const AbstractDockWidget* dock) const;
     void updateTitle(AbstractDockWidget* dock);
+    void equalizeSplitterOf(ads::CDockWidget* adsDock);
     void syncViews();
     void updateManagerVisibility();
 
