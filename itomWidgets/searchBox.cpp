@@ -61,9 +61,6 @@ public:
   bool alwaysShowClearIcon;
   bool hideClearIcon;
 
-#if QT_VERSION < 0x040700
-  QString placeholderText;
-#endif
 };
 
 // --------------------------------------------------
@@ -133,25 +130,6 @@ SearchBox::~SearchBox()
 {
 }
 
-#if QT_VERSION < 0x040700
-// --------------------------------------------------
-QString SearchBox::placeholderText()const
-{
-  Q_D(const SearchBox);
-  return d->placeholderText;
-}
-
-// --------------------------------------------------
-void SearchBox::setPlaceholderText(const QString &defaultText)
-{
-  Q_D(SearchBox);
-  d->placeholderText = defaultText;
-  if (!this->hasFocus())
-    {
-    this->update();
-    }
-}
-#endif
 
 // --------------------------------------------------
 void SearchBox::setShowSearchIcon(bool show)

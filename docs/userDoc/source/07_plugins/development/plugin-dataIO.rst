@@ -94,9 +94,7 @@ A sample header file of the DataIO's plugin class might look like the following 
     class MyCameraInterface : public ito::AddInInterfaceBase
     {
         Q_OBJECT
-    #if QT_VERSION >=  QT_VERSION_CHECK(5, 0, 0)
         Q_PLUGIN_METADATA(IID "ito.AddInInterfaceBase" )
-    #endif
         Q_INTERFACES(ito::AddInInterfaceBase)
         PLUGIN_ITOM_API
 
@@ -217,9 +215,7 @@ A sample header file of the DataIO's plugin class for AD-converters might look l
     class MyADConverterInterface : public ito::AddInInterfaceBase
     {
         Q_OBJECT
-    #if QT_VERSION >=  QT_VERSION_CHECK(5, 0, 0)
         Q_PLUGIN_METADATA(IID "ito.AddInInterfaceBase" )
-    #endif
         Q_INTERFACES(ito::AddInInterfaceBase)
         PLUGIN_ITOM_API
 

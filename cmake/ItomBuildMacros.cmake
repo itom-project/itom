@@ -567,8 +567,7 @@ macro(itom_fetch_git_commit_hash)
     endif()
 endmacro()
 
-# - call this macro to find one of the supported Qt packages (currently only Qt6 and Qt5 is supported, the support
-# of Qt4 has been removed.
+# - call this macro to find one of the supported Qt packages (Qt6 or Qt5).
 #
 # example:
 #
@@ -578,7 +577,7 @@ endmacro()
 # and automoc for Qt5 is set to ON.
 #
 # The Qt version is given by BUILD_QTVERSION, which is fixed to 'Qt6' for this release
-# (see Setup_Core_Itom.cmake; support for Qt4 has been removed).
+# (see Setup_Core_Itom.cmake).
 #
 # For Qt5.0 a specific load mechanism is used, since find_package(Qt5 COMPONENTS...) is only available for Qt5 > 5.0.
 macro(itom_find_package_qt SET_AUTOMOC)
@@ -587,9 +586,7 @@ macro(itom_find_package_qt SET_AUTOMOC)
     set(QT_COMPONENTS ${ARGN})
     set(QT_LIBRARIES "")
 
-    if("${BUILD_QTVERSION}" STREQUAL "Qt4")
-        message(SEND_ERROR "The support for Qt4 has been removed for itom > 3.2.1")
-    elseif("${BUILD_QTVERSION}" STREQUAL "Qt5")
+    if("${BUILD_QTVERSION}" STREQUAL "Qt5")
         if(POLICY CMP0020)
             cmake_policy(SET CMP0020 NEW)
         endif(POLICY CMP0020)

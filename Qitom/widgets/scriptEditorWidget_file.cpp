@@ -228,8 +228,8 @@ RetVal ScriptEditorWidget::openFile(
     }
     else
     {
-        // in Qt4, QString(QByteArray) created the string with fromAscii(byteArray), in Qt5 it is
-        // fromUtf8(byteArray) therefore there is a setting property telling the encoding of saved
+        // QString(QByteArray) creates the string with fromUtf8(byteArray). Therefore, there is a
+        // setting property telling the encoding of saved
         // python files and the files are loaded assuming this special encoding. If no encoding is
         // given, latin1 is always assumed.
         QByteArray content = file.readAll();

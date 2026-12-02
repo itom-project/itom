@@ -40,7 +40,6 @@
 //  includes
 #include "collapsibleGroupBox.h"
 
-#if QT_VERSION >= 0x040600
 #include "proxyStyle.h"
 
 //-----------------------------------------------------------------------------
@@ -78,7 +77,6 @@ public:
     return this->Superclass::pixelMetric(metric, option, widget);
   }
 };
-#endif
 
 //-----------------------------------------------------------------------------
 class CollapsibleGroupBoxPrivate
@@ -107,10 +105,8 @@ public:
   /// setVisible, we track its created state with the variable
   bool     IsStateCreated;
 
-#if QT_VERSION >= 0x040600
   /// Pointer to keep track of the proxy style
   CollapsibleGroupBoxStyle* GroupBoxStyle;
-#endif
 };
 
 //-----------------------------------------------------------------------------
@@ -122,9 +118,7 @@ CollapsibleGroupBoxPrivate::CollapsibleGroupBoxPrivate(
   this->IsStateCreated = false;
   this->MaxHeight = 0;
   this->CollapsedHeight = 14;
-#if QT_VERSION >= 0x040600
   this->GroupBoxStyle = 0;
-#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -135,19 +129,11 @@ void CollapsibleGroupBoxPrivate::init()
   QObject::connect(q, SIGNAL(toggled(bool)), q, SLOT(expand(bool)));
 
   this->MaxHeight = q->maximumHeight();
-#if QT_VERSION >= 0x040600
   QWidget* parent = q->parentWidget();
   QStyle* parentStyle = (parent) ? parent->style() : qApp->style();
   this->GroupBoxStyle = new CollapsibleGroupBoxStyle(parentStyle, qApp);
   q->setStyle(this->GroupBoxStyle);
   this->GroupBoxStyle->ensureBaseStyle();
-#else
-  this->setStyleSheet(
-    "CollapsibleGroupBox::indicator:checked{"
-    "image: url(:/Icons/expand-up.png);}"
-    "CollapsibleGroupBox::indicator:unchecked{"
-    "image: url(:/Icons/expand-down.png);}");
-#endif
 }
 //-----------------------------------------------------------------------------
 void CollapsibleGroupBoxPrivate::setChildVisibility(QWidget* childWidget)
@@ -265,52 +251,6 @@ void CollapsibleGroupBox::expand(bool _expand)
     }
 }
 
-#if QT_VERSION < 0x040600
-//-----------------------------------------------------------------------------
-void CollapsibleGroupBox::paintEvent(QPaintEvent* e)
-{
-  this->QGroupBox::paintEvent(e);
-
-  QStylePainter paint(this);
-  QStyleOptionGroupBox option;
-  initStyleOption(&option);
-  option.activeSubControls &= ~QStyle::SC_GroupBoxCheckBox;
-  paint.drawComplexControl(QStyle::CC_GroupBox, option);
-
-}
-
-//-----------------------------------------------------------------------------
-void CollapsibleGroupBox::mousePressEvent(QMouseEvent *event)
-{
-    if (event->button() != Qt::LeftButton) {
-        event->ignore();
-        return;
-    }
-    // no animation
-}
-
-//-----------------------------------------------------------------------------
-void CollapsibleGroupBox::mouseReleaseEvent(QMouseEvent *event)
-{
-    if (event->button() != Qt::LeftButton) {
-        event->ignore();
-        return;
-    }
-
-    QStyleOptionGroupBox box;
-    initStyleOption(&box);
-    box.activeSubControls &= !QStyle::SC_GroupBoxCheckBox;
-    QStyle::SubControl released = style()->hitTestComplexControl(QStyle::CC_GroupBox, &box,
-                                                                 event->pos(), this);
-    bool toggle = this->isCheckable() && (released == QStyle::SC_GroupBoxLabel
-                                   || released == QStyle::SC_GroupBoxCheckBox);
-    if (toggle)
-      {
-      this->setChecked(!this->isChecked());
-      }
-}
-
-#endif
 
 //-----------------------------------------------------------------------------
 void CollapsibleGroupBox::childEvent(QChildEvent* c)

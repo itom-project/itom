@@ -66,9 +66,6 @@ AlgoPluginInterface::~AlgoPluginInterface()
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-#if QT_VERSION < 0x050000
-    Q_EXPORT_PLUGIN2(algoplugininterface, AlgoPluginInterface) //the second parameter must correspond to the class-name of the interface class, the first parameter is arbitrary (usually the same with small letters only)
-#endif
 
 //----------------------------------------------------------------------------------------------------------------------------------
 AlgoPlugin::AlgoPlugin() : AddInAlgo()

@@ -144,10 +144,8 @@ QString ITOMWIDGETS_EXPORT qtHandleToString(Qt::HANDLE handle);
 ///
 /// This function can be used to correctly compute the amount of milli
 /// seconds from <code>t1</code> to <code>t2</code>. The QDateTime objects
-/// are converted to Qt::UTC to take daylight saving time into account. This is for
-/// back-wards compatibility with Qt 4.6. Since Qt 4.7 there exists
-/// a QDateTime::msecsTo() method which should be used instead, after
-/// bumping the minimum required Qt version for CTK.
+/// are converted to Qt::UTC to take daylight saving time into account. The function
+/// is kept for compatibility: new code should use QDateTime::msecsTo() instead.
 qint64 ITOMWIDGETS_EXPORT msecsTo(const QDateTime& t1, const QDateTime& t2);
 
 }

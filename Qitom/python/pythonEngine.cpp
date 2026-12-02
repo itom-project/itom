@@ -1468,7 +1468,7 @@ ito::RetVal PythonEngine::stringEncodingChanged()
 #ifdef WIN32
         if (codec->name() == "System" || codec->name() == "system")
         {
-            aliases << "ISO-8859-1"; //with Qt4 and Windows, the default codec is called System and is then mapped to ISO-8859-1
+            aliases << "ISO-8859-1"; //on Windows, the default codec can be called System and is then mapped to ISO-8859-1
         }
 #endif
         aliases << codec->name() << codec->aliases();

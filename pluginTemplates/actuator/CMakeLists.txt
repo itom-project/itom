@@ -215,7 +215,7 @@ set_target_properties(${target_name} PROPERTIES AUTOMOC ON AUTORCC ON AUTOUIC ON
 # append all libraries this plugin should be linked to at the end of the target_link_libraries command
 # Important variables are:
 # ${ITOM_SDK_LIBRARIES} -> all necessary libraries from find_package(ITOM_SDK)
-# -> all necessary libraries from FIND_PACKAGE_QT (Qt4 or Qt5)
+# -> all necessary libraries from itom_find_package_qt
 # ${OpenCV_LIBS} -> all necessary libraries opencv libraries from find_package(OpenCV)
 #
 # if you want to link against one library whose directory is already added to link_directories above

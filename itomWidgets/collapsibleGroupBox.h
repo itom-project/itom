@@ -89,11 +89,6 @@ protected:
   /// reimplemented for internal reasons
   virtual void childEvent(QChildEvent*);
 
-#if QT_VERSION < 0x040600
-  virtual void paintEvent(QPaintEvent*);
-  virtual void mousePressEvent(QMouseEvent*);
-  virtual void mouseReleaseEvent(QMouseEvent*);
-#endif
 
 private:
   Q_DECLARE_PRIVATE(CollapsibleGroupBox);

@@ -31,7 +31,6 @@
     #include "vld.h"
 #endif
 
-//#include <QtGui/QApplication>
 #include <qapplication.h>
 #include <qmap.h>
 #include <qhash.h>

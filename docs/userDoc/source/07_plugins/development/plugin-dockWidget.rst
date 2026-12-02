@@ -55,21 +55,18 @@ The **ui**-file can only be used and interpreted in your plugin source code if i
 
     #... somewhere in the area where the header and source files are inserted
 
-    set(plugin_UI
+    set(PLUGIN_UI
         #add absolute paths to any *.ui files
         ${CMAKE_CURRENT_SOURCE_DIR}/dockWidgetMSMediaFoundation.ui
     )
 
-    #parses the ui-file and generates the corresponding C++ moc-file
-    if (QT5_FOUND)
-        QT5_WRAP_UI(plugin_UI_MOC ${plugin_UI})
-    else (QT5_FOUND)
-        QT4_WRAP_UI_ITOM(plugin_UI_MOC ${plugin_UI})
-    endif (QT5_FOUND)
-
     #...
 
-    ADD_LIBRARY(${target_name} ... ${plugin_UI_MOC} ...)
+    #the ui-files are part of the sources of the plugin
+    add_library(${target_name} SHARED ... ${PLUGIN_UI} ...)
+
+    #Qt's uic parses the ui-files and generates the corresponding C++ header files (ui_*.h)
+    set_target_properties(${target_name} PROPERTIES AUTOMOC ON AUTORCC ON AUTOUIC ON)
 
 Necessary Source Code
 ======================================
