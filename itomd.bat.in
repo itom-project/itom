@@ -1,4 +1,4 @@
 @echo off
-PATH=@QT_BINARY_DIR@;@ITOM_OPENCV_BIN_DIR@;@PCL_DIR@/../bin;@Python_ROOT_DIR@;@Boost_LIBRARY_DIR_DEBUG@;@VTK_DIR@/../../../bin;%PATH%
+PATH=@ITOM_LAUNCHER_PATH_DEBUG@;%PATH%
 start qitomd.exe
 exit
