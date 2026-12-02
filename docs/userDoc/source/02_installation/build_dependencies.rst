@@ -20,6 +20,7 @@ Software packages
 - CMake (recommended 3.12 or higher)
 - Qt5-framework or Qt6-framework (>= 5.5 required, >= 5.6 recommended)
 - OpenCV 3.2 or higher (4.x recommended)
+- Qt Advanced Docking System 5.1 or higher (major version 5), see :ref:`install-depend-qtads`
 - Python 3.5 or higher, 3.7 or higher recommended
 - Git (git-scm.com) + GUI (e.g. TortoiseGit or GitExtensions) for accessing the remote repository
 - Python-Package: Numpy (up to itom 4.3.0, Numpy < 2.0 is supported only, Numpy 2.0 support will be added afterwards)
@@ -196,6 +197,25 @@ Changes to the environment variable only become active after a re-login to windo
     There is a known linker problem with OpenCV 2.4.7 (only this version). Please avoid to use this special version.
 
 :ref:`build_dependencies_opencv`
+
+.. _install-depend-qtads:
+
+**Qt Advanced Docking System** (mandatory, 5.1 or higher of the major version 5)
+''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+The `Qt Advanced Docking System <https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System>`_ (ADS, LGPL 2.1)
+is the docking system of the main window of |itom|. It has to be built with the same Qt version and the same
+compiler as |itom|.
+
+1. If you build |itom| as part of *itomProject*, ADS is built by the *external* project together with Qt,
+   OpenCV and Python (``<build>/external/Install/qtads-host``). Nothing else has to be done.
+2. Else, build and install ADS by yourself (see :ref:`build_dependencies_qtads`). Then set the CMake variable
+   **qtadvanceddocking-qt6_DIR** to the folder ``lib/cmake/qtadvanceddocking-qt6`` of the installation, or add the
+   install folder to **CMAKE_PREFIX_PATH** or set the environment variable **QTADS_ROOT** to it.
+
+ADS is linked as shared library. Windows: add the folder ``bin`` of the installation to the path variable
+(the *external* project writes ``itom_external_env.bat`` for this). Linux: ADS requires the private headers of
+QtGui (e.g. package ``qt6-base-private-dev``) and the development package of xcb (``libxcb1-dev``).
 
 
 **PointCloudLibrary** (optional, >= 1.6, 1.9 or higher recommended)
