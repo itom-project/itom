@@ -114,6 +114,7 @@ private:
     AIManagerWidget* m_pAIManagerWidget;
 
     QMap<QString, QToolBar*> m_userDefinedToolBars;
+    QList<QToolBar*> m_sharedScriptToolBars; /*!< toolbars of the main window that show the toolbar actions of the current script */
     QMap<QString, QMenu* > m_userDefinedRootMenus;
     unsigned int m_userDefinedActionCounter;
 
@@ -193,6 +194,7 @@ signals:
 
 public slots:
     void addAbstractDock(AbstractDockWidget* dockWidget, Qt::DockWidgetArea area = Qt::TopDockWidgetArea);
+    void sharedToolBarSourceChanged(ito::AbstractDockWidget* dock);
 
     //! adds or removes a dock widget, that is not an AbstractDockWidget (dock widget of a plugin or
     //! of a user interface, that is created by python). The area is a Qt::DockWidgetArea. These

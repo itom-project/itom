@@ -48,4 +48,5 @@ itom
 * Fix: the class and method navigation boxes of the script editor defined the minimum width of a script window by their longest entry, if the script was loaded before the window was shown (e.g. scripts of the last session). The boxes have a small minimum width now, their popup lists are as wide as the longest entry.
 * New self tests of the docking system, that run in the real application (only if itom is built with ``BUILD_UNITTEST``): ``qitom nolog selftest=dock``. See :ref:`contributing-selftests`. The GitHub workflow *Build and unit tests* runs them in a new job.
 * A file, that is dragged over a script (e.g. from the file system toolbox), shows a preview of the place where it will be opened: as new tab or in a new group at the left, right, top or bottom side of the script.
+* The toolbars of the script editors are shown once in the toolbar area of the main window. They always belong to the current script (the script that was activated at last). A floating script window still has its own toolbars.
 * A floating script window shows its own menu bar. The tabs of the docking system take their colors from the application style (bright and dark styles).

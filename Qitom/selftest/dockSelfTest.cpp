@@ -36,6 +36,7 @@
 #include <qapplication.h>
 #include <qevent.h>
 #include <qmenubar.h>
+#include <qtoolbar.h>
 #include <qmimedata.h>
 #include <qurl.h>
 #include <qcombobox.h>
@@ -327,6 +328,8 @@ void DockSelfTest::runDockTests()
     testDropFilePreview();
     cleanup();
 
+    testSharedToolBars();
+
     testFloating();
     cleanup();
 
@@ -512,6 +515,81 @@ void DockSelfTest::testDropFilePreview()
 
     cleanup();
     QFile::remove(filename);
+}
+
+//-------------------------------------------------------------------------------------
+//! the toolbars of the scripts are shown once in the main window, for the current script
+void DockSelfTest::testSharedToolBars()
+{
+    AdsDockHost* host = m_mainWin->dockHost();
+
+    for (int i = 0; i < 2; ++i)
+    {
+        m_seo->newScript();
+    }
+
+    wait(400);
+
+    const QList<ScriptDockWidget*> docks = scriptDocks();
+    QToolBar* shared = m_mainWin->findChild<QToolBar*>("sharedScriptToolBar0");
+
+    if (docks.size() != 2 || !shared)
+    {
+        check("shared toolbars: two scripts and the shared toolbar exist", false);
+        cleanup();
+        return;
+    }
+
+    auto ownToolBarsVisible = [](const ScriptDockWidget* dock) {
+        int visible = 0;
+
+        foreach (const QToolBar* tb, dock->toolBars())
+        {
+            visible += tb->isVisible() ? 1 : 0;
+        }
+
+        return visible;
+    };
+
+    auto sharedShows = [&shared](const ScriptDockWidget* dock) {
+        return dock && !dock->toolBars().isEmpty() && shared->isVisible() &&
+            !shared->actions().isEmpty() && shared->actions() == dock->toolBars()[0]->actions();
+    };
+
+    check(
+        "shared toolbars: docked scripts do not show their own toolbars",
+        ownToolBarsVisible(docks[0]) == 0 && ownToolBarsVisible(docks[1]) == 0);
+
+    for (int i = 0; i < 2; ++i)
+    {
+        docks[i]->raiseAndActivate();
+        wait(300);
+        check(
+            QString("shared toolbars: the main window shows the toolbar actions of the activated script %1").arg(i + 1),
+            host->sharedToolBarSource() == docks[i] && sharedShows(docks[i]));
+    }
+
+    // a floating script has its own toolbars, the main window shows the other script
+    host->floatDock(docks[1]);
+    wait(400);
+    check(
+        "shared toolbars: a floating script shows its own toolbars",
+        host->isFloating(docks[1]) && ownToolBarsVisible(docks[1]) > 0);
+    check(
+        "shared toolbars: the main window shows the actions of the remaining docked script",
+        host->sharedToolBarSource() == docks[0] && sharedShows(docks[0]));
+
+    host->moveToDocumentArea(docks[1]);
+    wait(400);
+    check(
+        "shared toolbars: docked again, the script hides its own toolbars",
+        !host->isFloating(docks[1]) && ownToolBarsVisible(docks[1]) == 0);
+
+    cleanup();
+    wait(300);
+    check(
+        "shared toolbars: without scripts, the shared toolbars are hidden",
+        host->sharedToolBarSource() == nullptr && !shared->isVisible());
 }
 
 //-------------------------------------------------------------------------------------

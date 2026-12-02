@@ -1777,12 +1777,12 @@ void ScriptDockWidget::setPythonActionsVisible(bool visible)
         if (!visible)
         {
             // remember if the user has hidden the toolbar by himself
-            m_scriptToolBarHiddenByUser = m_scriptToolBar->isHidden();
-            m_scriptToolBar->hide();
+            m_scriptToolBarHiddenByUser = !isToolBarEnabled(m_scriptToolBar);
+            setToolBarEnabled(m_scriptToolBar, false);
         }
         else if (!m_scriptToolBarHiddenByUser)
         {
-            m_scriptToolBar->show();
+            setToolBarEnabled(m_scriptToolBar, true);
         }
     }
 

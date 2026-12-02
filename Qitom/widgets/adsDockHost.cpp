@@ -179,9 +179,22 @@ AdsDockHost::AdsDockHost(QWidget* parent /*= nullptr*/) :
     connect(m_manager, &ads::CDockManager::floatingWidgetCreated, this, [this]() {
         QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
     });
-    connect(m_manager, &ads::CDockManager::focusedDockWidgetChanged, this, [this]() {
-        QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
-    });
+    connect(
+        m_manager,
+        &ads::CDockManager::focusedDockWidgetChanged,
+        this,
+        [this](ads::CDockWidget* /*old*/, ads::CDockWidget* now) {
+            for (auto it = m_entries.constBegin(); it != m_entries.constEnd(); ++it)
+            {
+                if (it.value().adsDock == now)
+                {
+                    m_lastActivated = it.key();
+                    break;
+                }
+            }
+
+            QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
+        });
     m_manager->hide(); // shown with the first docked widget
 
     // drop preview for dragged files (see setFileDropPreview)
@@ -591,6 +604,7 @@ void AdsDockHost::addDock(
     connect(dock, &AbstractDockWidget::activationRequested, this, [this, dock]() {
         ads::CDockWidget* a = adsDockOf(dock);
         m_lastActivated = dock;
+        QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
 
         if (a && !m_updating)
         {
@@ -607,6 +621,14 @@ void AdsDockHost::addDock(
 
     // in destroyed, the dock is not a widget any more: only forget it and remove its ADS dock
     connect(dock, &QObject::destroyed, this, [this, dock]() { forgetDock(dock, false); });
+
+    // a toolbar of the current dock with shared toolbars has been shown or hidden
+    connect(dock, &AbstractDockWidget::toolBarsChanged, this, [this, dock]() {
+        if (dock == m_sharedSource)
+        {
+            emit sharedToolBarSourceChanged(m_sharedSource);
+        }
+    });
 
     // a dock is the only dock of a floating window or not any more
     connect(adsDock, &ads::CDockWidget::topLevelChanged, this, [this]() { syncMenuBars(); });
@@ -651,6 +673,86 @@ void AdsDockHost::syncMenuBars()
                 !entry.adsDock->isClosed() && entry.adsDock->isInFloatingContainer());
         }
     }
+
+    // shared toolbars: a dock in the main window hides its own toolbars. The current dock
+    // is the dock that has been activated at last. If it is not available any more, the
+    // previous one is kept or another dock is taken (preferably the visible tab of a group).
+    auto isCandidate = [this](AbstractDockWidget* dock) {
+        if (!m_entries.contains(dock))
+        {
+            return false;
+        }
+
+        const Entry& entry = m_entries[dock];
+        return entry.sharedToolBars && entry.adsDock && !entry.adsDock->isClosed() &&
+            !entry.adsDock->isInFloatingContainer() && dock->docked();
+    };
+
+    AbstractDockWidget* source = nullptr;
+    AbstractDockWidget* fallback = nullptr;
+
+    if (isCandidate(m_lastActivated))
+    {
+        source = m_lastActivated;
+    }
+    else if (isCandidate(m_sharedSource))
+    {
+        source = m_sharedSource;
+    }
+
+    foreach (AbstractDockWidget* dock, m_order)
+    {
+        const Entry& entry = m_entries[dock];
+
+        if (!entry.sharedToolBars || !entry.adsDock)
+        {
+            continue;
+        }
+
+        const bool candidate = isCandidate(dock);
+        dock->setDockedToolBarsVisible(!candidate);
+
+        if (candidate && (!fallback || entry.adsDock->isCurrentTab()))
+        {
+            fallback = dock;
+        }
+    }
+
+    if (!source)
+    {
+        source = fallback;
+    }
+
+    if (source != m_sharedSource || m_sharedSourceDirty)
+    {
+        m_sharedSource = source;
+        m_sharedSourceDirty = false;
+        emit sharedToolBarSourceChanged(source);
+    }
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::setSharedToolBars(AbstractDockWidget* dock, bool enabled)
+{
+    auto it = m_entries.find(dock);
+
+    if (it != m_entries.end() && it->sharedToolBars != enabled)
+    {
+        it->sharedToolBars = enabled;
+
+        if (!enabled)
+        {
+            dock->setDockedToolBarsVisible(true);
+        }
+
+        syncMenuBars();
+    }
+}
+
+//-------------------------------------------------------------------------------------
+AbstractDockWidget* AdsDockHost::sharedToolBarSource() const
+{
+    return m_entries.contains(m_sharedSource) ? m_sharedSource : nullptr;
 }
 
 //-------------------------------------------------------------------------------------
@@ -810,6 +912,14 @@ void AdsDockHost::forgetDock(AbstractDockWidget* dock, bool dockIsAlive)
     if (m_lastActivated == dock)
     {
         m_lastActivated = nullptr;
+    }
+
+    if (m_sharedSource == dock)
+    {
+        // the next current dock is announced by syncMenuBars
+        m_sharedSource = nullptr;
+        m_sharedSourceDirty = true;
+        QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
     }
 
     if (dockIsAlive)

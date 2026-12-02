@@ -79,8 +79,13 @@ for a description of the title bar, the tabs, the drop markers and floating wind
   by the debugger or by a link in the console) is shown and its tab becomes the
   current tab of its group.
 
-Floating script windows are windows of the docking system. They have no menu bar of
-their own; the toolbar of each script contains all actions of the script.
+The toolbars of the scripts are shown once in the toolbar area of the main window. They
+always belong to the current script, that is the script that was activated at last (e.g. by
+a click into its editor or on its tab). Scripts that are docked in the main window have no
+toolbars of their own.
+
+Floating script windows are windows of the docking system. A floating script shows its own
+menu bar and its own toolbars.
 
 The positions of all scripts are saved, when |itom| is closed, and are restored together
 with the scripts at the next start. Sessions of older versions of |itom|, where one

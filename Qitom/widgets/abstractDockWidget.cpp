@@ -859,6 +859,72 @@ void AbstractDockWidget::setDockedMenuBarVisible(bool visible)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+static const char* toolBarHiddenProperty = "itomToolBarHiddenByOwner";
+
+//----------------------------------------------------------------------------------------------------------------------------------
+QList<QToolBar*> AbstractDockWidget::toolBars() const
+{
+    QList<QToolBar*> result;
+
+    for (const Toolbar& t : m_toolbars)
+    {
+        result << t.tb;
+    }
+
+    return result;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+bool AbstractDockWidget::isToolBarEnabled(const QToolBar* toolBar) const
+{
+    if (m_toolBarsSuppressed)
+    {
+        return !toolBar->property(toolBarHiddenProperty).toBool();
+    }
+
+    return !toolBar->isHidden();
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+void AbstractDockWidget::setToolBarEnabled(QToolBar* toolBar, bool enabled)
+{
+    if (m_toolBarsSuppressed)
+    {
+        toolBar->setProperty(toolBarHiddenProperty, !enabled);
+    }
+    else
+    {
+        toolBar->setVisible(enabled);
+    }
+
+    emit toolBarsChanged();
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+void AbstractDockWidget::setDockedToolBarsVisible(bool visible)
+{
+    if (m_toolBarsSuppressed == !visible)
+    {
+        return;
+    }
+
+    for (const Toolbar& t : m_toolbars)
+    {
+        if (!visible)
+        {
+            t.tb->setProperty(toolBarHiddenProperty, t.tb->isHidden());
+            t.tb->hide();
+        }
+        else
+        {
+            t.tb->setVisible(!t.tb->property(toolBarHiddenProperty).toBool());
+        }
+    }
+
+    m_toolBarsSuppressed = !visible;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 //! puts this dock widget into the layout of the external container
 void AbstractDockWidget::attachToDockContainer()
 {

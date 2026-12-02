@@ -150,6 +150,11 @@ MainWindow::MainWindow() :
     // the console, the toolboxes, the script editors and the figures are docked by one dock
     // manager of the Qt Advanced Docking System. The console is its fixed central widget.
     m_dockHost = new AdsDockHost(this);
+    connect(
+        m_dockHost,
+        &AdsDockHost::sharedToolBarSourceChanged,
+        this,
+        &MainWindow::sharedToolBarSourceChanged);
     m_contentSplitter->addWidget(m_dockHost->widget());
     m_contentSplitter->setCollapsible(0, false);
 
@@ -777,6 +782,8 @@ void MainWindow::addAbstractDock(
         m_dockHost->addDock(dockWidget, area, AdsDockHost::Document, true);
         // files, that are dragged over a script, show where they will be opened
         m_dockHost->setFileDropPreview(dockWidget, true);
+        // one set of script toolbars in the main window instead of toolbars in every script
+        m_dockHost->setSharedToolBars(dockWidget, true);
     }
     else
     {
@@ -825,6 +832,60 @@ void MainWindow::addAbstractDock(
                 &MainWindow::scriptStatusBarInformationChanged,
                 Qt::UniqueConnection);
         }
+    }
+}
+
+//-------------------------------------------------------------------------------------
+//! shows the toolbar actions of the current script in the shared toolbars of the main window
+/*!
+    Scripts, that are docked in the main window, hide their own toolbars (see
+    AdsDockHost::setSharedToolBars). The main window has one toolbar for every toolbar of a
+    script. They always contain the actions of the current script. They are hidden, if no
+    script is docked in the main window.
+
+    \param dock is the current script or nullptr
+*/
+void MainWindow::sharedToolBarSourceChanged(ito::AbstractDockWidget* dock)
+{
+    const QList<QToolBar*> sources = dock ? dock->toolBars() : QList<QToolBar*>();
+
+    for (int i = 0; i < qMax(sources.size(), m_sharedScriptToolBars.size()); ++i)
+    {
+        if (i >= m_sharedScriptToolBars.size())
+        {
+            QToolBar* toolBar = new QToolBar(sources[i]->windowTitle(), this);
+            toolBar->setObjectName(QString("sharedScriptToolBar%1").arg(i));
+            toolBar->setFloatable(false);
+            addToolBar(Qt::TopToolBarArea, toolBar);
+            m_sharedScriptToolBars << toolBar;
+
+            // the user hides or shows this toolbar by the context menu of the toolbars
+            connect(toolBar->toggleViewAction(), &QAction::triggered, toolBar, [toolBar](bool on) {
+                toolBar->setProperty("itomHiddenByUser", !on);
+            });
+        }
+
+        QToolBar* toolBar = m_sharedScriptToolBars[i];
+        const QToolBar* source = i < sources.size() ? sources[i] : nullptr;
+
+        if (!source)
+        {
+            toolBar->clear();
+            toolBar->hide();
+            toolBar->toggleViewAction()->setVisible(false);
+            continue;
+        }
+
+        if (toolBar->actions() != source->actions())
+        {
+            toolBar->clear();
+            toolBar->addActions(source->actions());
+        }
+
+        toolBar->setWindowTitle(source->windowTitle());
+        toolBar->toggleViewAction()->setVisible(dock->isToolBarEnabled(source));
+        toolBar->setVisible(
+            dock->isToolBarEnabled(source) && !toolBar->property("itomHiddenByUser").toBool());
     }
 }
 

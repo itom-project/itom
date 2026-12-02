@@ -131,6 +131,18 @@ public:
     */
     void setFileDropPreview(AbstractDockWidget* dock, bool enabled);
 
+    //! the toolbars of this dock are shown as shared toolbars of the main window
+    /*!
+        The own toolbars of such a dock are hidden, while it is docked in the main window.
+        The signal sharedToolBarSourceChanged tells, which of these docks is the current
+        one. Its toolbar actions have to be shown in toolbars of the main window then.
+        A dock in a floating window of the docking system shows its own toolbars.
+    */
+    void setSharedToolBars(AbstractDockWidget* dock, bool enabled);
+
+    //! current dock with shared toolbars (see setSharedToolBars) or nullptr
+    AbstractDockWidget* sharedToolBarSource() const;
+
     //! true, if the dock is part of a floating window of the docking system
     bool isFloating(const AbstractDockWidget* dock) const;
     void removeDock(AbstractDockWidget* dock);
@@ -148,6 +160,10 @@ public:
     QByteArray saveState() const;
     bool restoreState(const QByteArray& state);
 
+signals:
+    //! the current dock with shared toolbars or one of its toolbars changed (dock can be nullptr)
+    void sharedToolBarSourceChanged(ito::AbstractDockWidget* dock);
+
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
@@ -159,6 +175,7 @@ private:
         DockKind kind = Document;
         bool floatingByHost = true; //!< false: the dock has its own undocked window mode
         bool fileDropPreview = false; //!< see setFileDropPreview
+        bool sharedToolBars = false; //!< see setSharedToolBars
     };
 
     friend class AdsFileDragFilter;
@@ -190,6 +207,8 @@ private:
     bool m_updating;
     QPointer<QWidget> m_dropPreview;          //!< preview of the position of dropped files
     AbstractDockWidget* m_lastActivated = nullptr; //!< dock, that has been activated at last (only valid if contained in m_entries)
+    AbstractDockWidget* m_sharedSource = nullptr; //!< see sharedToolBarSource (only valid if contained in m_entries)
+    bool m_sharedSourceDirty = false; //!< m_sharedSource has been removed, the new one is not announced yet
     AbstractDockWidget* m_dropTarget = nullptr; //!< dock below the dragged files (only valid if contained in m_entries)
     Qt::DockWidgetArea m_dropSide = Qt::NoDockWidgetArea; //!< side of m_dropTarget or NoDockWidgetArea for a new tab
     int m_pendingSideWidth = 0; //!< width of the tool columns, that has to be applied (0: nothing to do)

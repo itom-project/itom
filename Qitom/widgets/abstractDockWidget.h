@@ -237,6 +237,18 @@ namespace ito
             //! window (see setDockContainer). An empty menu bar is never shown.
             void setDockedMenuBarVisible(bool visible);
 
+            //! shows or hides all toolbars of this widget, while it is docked. A container
+            //! hides them, if it shows their actions in shared toolbars (see toolBars).
+            //! Toolbars, that are hidden by the widget itself or by the user, stay hidden.
+            void setDockedToolBarsVisible(bool visible);
+
+            //! toolbars of this widget in the order of their creation
+            QList<QToolBar*> toolBars() const;
+
+            //! true if the toolbar of this widget is visible or if it is only hidden by
+            //! setDockedToolBarsVisible(false)
+            bool isToolBarEnabled(const QToolBar* toolBar) const;
+
             virtual QSize sizeHint() const;
             virtual QSize minimumSizeHint() const;
 
@@ -299,6 +311,10 @@ namespace ito
             RetVal addToolBar(QToolBar *tb, const QString &key, Qt::ToolBarArea area = Qt::TopToolBarArea, int section = 1);
             RetVal removeToolBar(const QString &key);
 
+            //! shows or hides a toolbar of this widget. Use this method instead of
+            //! QToolBar::setVisible, since the toolbars can be hidden by setDockedToolBarsVisible.
+            void setToolBarEnabled(QToolBar* toolBar, bool enabled);
+
             QAction *m_actStayOnTop;
             QAction *m_actStayOnTopOfApp;
 
@@ -323,6 +339,7 @@ namespace ito
 
             QMap<QString,QToolBar*> m_toolBars; /*!<  map of different toolbars, which are shown in undocked version with bigger icon sizes comparing to docked version */
             QList<Toolbar> m_toolbars;
+            bool m_toolBarsSuppressed = false; //!< see setDockedToolBarsVisible
 
             bool m_pythonBusy;                  /*!<  if true, python is busy right now */
             bool m_pythonDebugMode;             /*!<  if true, python is in debug mode right now */
@@ -366,6 +383,7 @@ namespace ito
 
         Q_SIGNALS:
             void dockStateChanged(bool docked); //!< emitted if the widget is either docked or undocked from the main window
+            void toolBarsChanged(); //!< emitted if a toolbar of this widget has been shown or hidden by setToolBarEnabled
             void activationRequested(); //!< emitted by raiseAndActivate, if this widget is docked. A container (see setDockContainer) has to show it then.
     };
 
