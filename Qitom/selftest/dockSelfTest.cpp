@@ -40,6 +40,8 @@
 #include <qevent.h>
 #include <qmainwindow.h>
 #include <qmenubar.h>
+#include <qstyle.h>
+#include <qtoolbar.h>
 #include <qmimedata.h>
 #include <qurl.h>
 #include <qcombobox.h>
@@ -709,8 +711,27 @@ void DockSelfTest::testFloating()
         "floating: a docked script window does not show its menu bar",
         menuBar && !menuBar->actions().isEmpty() && !menuBar->isVisible() && !host->isFloating(dock));
 
+    const QList<QToolBar*> toolBars = static_cast<QWidget*>(dock)->findChildren<QToolBar*>();
+    const int dockedIconSize = toolBars.isEmpty() ? 0 : toolBars[0]->iconSize().height();
+    const int largeIconSize = dock->style()->pixelMetric(QStyle::PM_ToolBarIconSize);
+
     host->floatDock(dock);
     wait(400);
+
+    if (!toolBars.isEmpty() && largeIconSize > dockedIconSize)
+    {
+        check(
+            "floating: the toolbar icons of a floating script window are large",
+            toolBars[0]->iconSize().height() == largeIconSize,
+            QString("docked %1 px, floating %2 px, large %3 px")
+                .arg(dockedIconSize)
+                .arg(toolBars[0]->iconSize().height())
+                .arg(largeIconSize));
+    }
+    else
+    {
+        skip("floating (icon size)", "the style has no larger toolbar icons");
+    }
     check("floating: the script window is a floating window of the docking system", host->isFloating(dock));
     check("floating: the script window is still docked for itom (no own window mode)", dock->docked());
     check(
@@ -719,6 +740,9 @@ void DockSelfTest::testFloating()
 
     host->moveToDocumentArea(dock);
     wait(400);
+    check(
+        "floating: docked again, the toolbar icons are small again",
+        toolBars.isEmpty() || toolBars[0]->iconSize().height() == dockedIconSize);
     check(
         "floating: docked again, the script window hides its menu bar",
         !host->isFloating(dock) && static_cast<QWidget*>(dock)->isVisible() && menuBar &&

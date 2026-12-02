@@ -237,6 +237,11 @@ namespace ito
             //! window (see setDockContainer). An empty menu bar is never shown.
             void setDockedMenuBarVisible(bool visible);
 
+            //! large toolbar icons (like in an undocked window) or small ones, while this widget
+            //! is docked. A container uses large icons, if the widget is part of a floating
+            //! window of the container.
+            void setDockedLargeIcons(bool large);
+
             virtual QSize sizeHint() const;
             virtual QSize minimumSizeHint() const;
 
@@ -323,6 +328,7 @@ namespace ito
 
             QMap<QString,QToolBar*> m_toolBars; /*!<  map of different toolbars, which are shown in undocked version with bigger icon sizes comparing to docked version */
             QList<Toolbar> m_toolbars;
+            bool m_dockedLargeIcons = false; //!< see setDockedLargeIcons
 
             bool m_pythonBusy;                  /*!<  if true, python is busy right now */
             bool m_pythonDebugMode;             /*!<  if true, python is in debug mode right now */

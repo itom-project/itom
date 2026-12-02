@@ -49,4 +49,5 @@ itom
 * New self tests of the docking system, that run in the real application (only if itom is built with ``BUILD_UNITTEST``): ``qitom nolog selftest=dock``. See :ref:`contributing-selftests`. The GitHub workflow *Build and unit tests* runs them in a new job.
 * A file, that is dragged over a script (e.g. from the file system toolbox), shows a preview of the place where it will be opened: as new tab or in a new group at the left, right, top or bottom side of the script.
 * The toolboxes of the plots in a figure window (e.g. the properties toolbox) and the toolboxes of the help viewer (content, index, search) are docked by the same docking system. The docking of Qt is not used any more in |itom|.
+* A window that is dragged out of the main window (floating window of the docking system) has large toolbar icons, like an undocked figure window. Docked again, the icons are small again.
 * A floating script window shows its own menu bar. The tabs of the docking system take their colors from the application style (bright and dark styles).

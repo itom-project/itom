@@ -642,6 +642,13 @@ void AdsDockHost::syncMenuBars()
     {
         const Entry& entry = it.value();
 
+        if (entry.adsDock && !entry.adsDock->isClosed())
+        {
+            // a floating window of the docking system has large toolbar icons, like an
+            // undocked window (e.g. of a figure)
+            it.key()->setDockedLargeIcons(entry.adsDock->isInFloatingContainer());
+        }
+
         if (entry.kind == Document && entry.floatingByHost && entry.adsDock)
         {
             it.key()->setDockedMenuBarVisible(

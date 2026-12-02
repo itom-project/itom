@@ -595,7 +595,7 @@ RetVal AbstractDockWidget::addToolBar(QToolBar *tb, const QString &key, Qt::Tool
         }
     }
 
-    if (!m_docked && m_floatingStyle == floatingWindow)
+    if ((!m_docked && m_floatingStyle == floatingWindow) || (m_docked && m_dockedLargeIcons))
     {
         tb->setIconSize(QSize(style()->pixelMetric(QStyle::PM_ToolBarIconSize), style()->pixelMetric(QStyle::PM_ToolBarIconSize)));
     }
@@ -859,6 +859,36 @@ void AbstractDockWidget::setDockedMenuBarVisible(bool visible)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+void AbstractDockWidget::setDockedLargeIcons(bool large)
+{
+    if (m_dockedLargeIcons == large)
+    {
+        return;
+    }
+
+    m_dockedLargeIcons = large;
+
+    if (!m_docked)
+    {
+        return; // the size is set when the widget is docked or undocked
+    }
+
+    const int largeSize = style()->pixelMetric(QStyle::PM_ToolBarIconSize);
+    const float dpiFactor = GuiHelper::screenDpiFactor();
+    const QSize size = large ? QSize(largeSize, largeSize) : QSize(16 * dpiFactor, 16 * dpiFactor);
+
+    for (const Toolbar& t : m_toolbars)
+    {
+        t.tb->setIconSize(size);
+    }
+
+    if (m_dockToolbar)
+    {
+        m_dockToolbar->setIconSize(large ? QSize(largeSize, largeSize) : QSize(20 * dpiFactor, 15 * dpiFactor));
+    }
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 //! puts this dock widget into the layout of the external container
 void AbstractDockWidget::attachToDockContainer()
 {
@@ -951,6 +981,8 @@ void AbstractDockWidget::dockWidget()
     {
         it->tb->setIconSize(QSize(16 * dpiScale, 16 * dpiScale));
     }
+
+    m_dockedLargeIcons = false; // a container sets it again, if necessary
 
     setAdvancedWindowTitle();
 
