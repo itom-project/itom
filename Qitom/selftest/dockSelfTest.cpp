@@ -34,7 +34,10 @@
 
 #include <qabstractitemview.h>
 #include <qapplication.h>
+#include <qevent.h>
 #include <qmenubar.h>
+#include <qmimedata.h>
+#include <qurl.h>
 #include <qcombobox.h>
 #include <qdir.h>
 #include <qelapsedtimer.h>
@@ -321,6 +324,9 @@ void DockSelfTest::runDockTests()
 
     testExternalDockWidget();
 
+    testDropFilePreview();
+    cleanup();
+
     testFloating();
     cleanup();
 
@@ -354,6 +360,132 @@ QWidget* DockSelfTest::adsDockOf(const QString& objectName) const
     }
 
     return nullptr;
+}
+
+//-------------------------------------------------------------------------------------
+//! a file, that is dragged over a script, shows a preview of the place where it will be opened
+/*!
+    The drag and drop events are sent to the editor like Qt does it for a drag from the file
+    system toolbox (enter, move, leave or drop).
+*/
+void DockSelfTest::testDropFilePreview()
+{
+    const QString filename = QDir::temp().absoluteFilePath("itom_dockselftest_droppreview.py");
+    QFile file(filename);
+
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        skip("drop preview", "the temporary file could not be written");
+        return;
+    }
+
+    file.write("x = 1\n");
+    file.close();
+
+    m_seo->newScript();
+    wait();
+
+    ScriptDockWidget* target = originDock();
+    ScriptEditorWidget* editor = target ? target->editorAtIndex(target->getCurrentIndex()) : nullptr;
+    ads::CDockWidget* adsTarget =
+        target ? qobject_cast<ads::CDockWidget*>(adsDockOf(target->objectName())) : nullptr;
+
+    if (!editor || !adsTarget || !adsTarget->dockAreaWidget())
+    {
+        check("drop preview: preparation", false);
+        QFile::remove(filename);
+        return;
+    }
+
+    QWidget* viewport = editor->viewport();
+    QWidget* area = adsTarget->dockAreaWidget();
+    const QRect areaRect = globalRect(area);
+    QMimeData mimeData;
+    mimeData.setUrls(QList<QUrl>() << QUrl::fromLocalFile(filename));
+
+    // positions in the dock area: its center and a point close to its right border
+    const QPoint centerPos = viewport->mapFromGlobal(areaRect.center());
+    const QPoint rightPos =
+        viewport->mapFromGlobal(QPoint(areaRect.right() - areaRect.width() / 10, areaRect.center().y()));
+
+    auto preview = [this]() {
+        return m_mainWin->findChild<QWidget*>("itomAdsFileDropPreview");
+    };
+
+    auto previewRect = [this, &preview]() {
+        QWidget* w = preview();
+        return (w && w->isVisible()) ? globalRect(w) : QRect();
+    };
+
+    auto similar = [](const QRect& a, const QRect& b) {
+        return qAbs(a.left() - b.left()) <= 2 && qAbs(a.top() - b.top()) <= 2 &&
+            qAbs(a.right() - b.right()) <= 2 && qAbs(a.bottom() - b.bottom()) <= 2;
+    };
+
+    auto rectText = [](const QRect& r) {
+        return QString("(%1, %2, %3 x %4)").arg(r.left()).arg(r.top()).arg(r.width()).arg(r.height());
+    };
+
+    QDragEnterEvent enterEvent(
+        centerPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(viewport, &enterEvent);
+    check("drop preview: the editor accepts the dragged file", enterEvent.isAccepted());
+
+    QDragMoveEvent moveCenter(
+        centerPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(viewport, &moveCenter);
+    check(
+        "drop preview: in the center of a script, the preview covers its whole dock area (new tab)",
+        similar(previewRect(), areaRect),
+        QString("preview %1, dock area %2").arg(rectText(previewRect()), rectText(areaRect)));
+
+    QRect rightHalf = areaRect;
+    rightHalf.setLeft(areaRect.left() + areaRect.width() / 2);
+    QDragMoveEvent moveRight(
+        rightPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(viewport, &moveRight);
+    check(
+        "drop preview: at the right border of a script, the preview covers the right half",
+        similar(previewRect(), rightHalf),
+        QString("preview %1, right half %2").arg(rectText(previewRect()), rectText(rightHalf)));
+
+    QDragLeaveEvent leaveEvent;
+    QApplication::sendEvent(viewport, &leaveEvent);
+    check("drop preview: the preview is hidden, if the drag leaves the script", previewRect().isNull());
+
+    // drop at the right border: the file is opened in a new dock area at the right side
+    QDragEnterEvent enterEvent2(
+        rightPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(viewport, &enterEvent2);
+    QDragMoveEvent moveRight2(
+        rightPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(viewport, &moveRight2);
+    QDropEvent dropEvent(
+        rightPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(viewport, &dropEvent);
+    wait(800);
+
+    ScriptDockWidget* dropped = dockOfFile(filename);
+    check("drop preview: the preview is hidden after the drop", previewRect().isNull());
+    check("drop preview: the dropped file is opened", dropped != nullptr);
+
+    if (dropped)
+    {
+        ads::CDockWidget* adsDropped =
+            qobject_cast<ads::CDockWidget*>(adsDockOf(dropped->objectName()));
+        const QRect droppedRect = globalRect(dropped);
+        const QRect targetRect = globalRect(target);
+        check(
+            "drop preview: the dropped file is placed at the right side of the script",
+            adsDropped && adsDropped->dockAreaWidget() != adsTarget->dockAreaWidget() &&
+                droppedRect.left() >= targetRect.right() - 2 &&
+                qAbs(droppedRect.top() - targetRect.top()) <= 4 &&
+                qAbs(droppedRect.width() - targetRect.width()) <= 12,
+            QString("script %1, dropped file %2").arg(rectText(targetRect), rectText(droppedRect)));
+    }
+
+    cleanup();
+    QFile::remove(filename);
 }
 
 //-------------------------------------------------------------------------------------

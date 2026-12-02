@@ -34,6 +34,9 @@
 #include <qdockwidget.h>
 #include <qevent.h>
 #include <qlayout.h>
+#include <qmimedata.h>
+#include <qpainter.h>
+#include <qurl.h>
 
 namespace ito {
 
@@ -73,6 +76,70 @@ static QString tabTitle(const QDockWidget* dock)
     title.replace("[*]", dock->isWindowModified() ? "*" : "");
     return title;
 }
+
+//-------------------------------------------------------------------------------------
+//! translucent rectangle, that shows where dropped files will be placed
+/*!
+    This is a child widget of the window below the mouse and it is transparent for mouse
+    events. Therefore the widget below still receives the drag and drop events.
+*/
+class AdsFileDropPreview : public QWidget
+{
+public:
+    explicit AdsFileDropPreview(QWidget* parent) : QWidget(parent)
+    {
+        setObjectName("itomAdsFileDropPreview");
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAttribute(Qt::WA_NoSystemBackground);
+        setFocusPolicy(Qt::NoFocus);
+    }
+
+protected:
+    void paintEvent(QPaintEvent* /*event*/) override
+    {
+        QColor color = palette().color(QPalette::Highlight);
+        const int windowLightness = palette().color(QPalette::Window).lightness();
+
+        if (qAbs(color.lightness() - windowLightness) < 80)
+        {
+            // the highlight color of some styles is hardly visible on the background
+            color = windowLightness < 128 ? QColor(61, 174, 233) : QColor(0, 90, 180);
+        }
+
+        QPainter painter(this);
+        painter.setPen(QPen(color, 2));
+        color.setAlpha(80);
+        painter.setBrush(color);
+        painter.drawRect(rect().adjusted(1, 1, -1, -1));
+    }
+};
+
+//-------------------------------------------------------------------------------------
+//! event filter of the application, that passes drag and drop events to the dock host
+class AdsFileDragFilter : public QObject
+{
+public:
+    explicit AdsFileDragFilter(AdsDockHost* host) : QObject(host), m_host(host)
+    {
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        switch (event->type())
+        {
+        case QEvent::DragMove:
+        case QEvent::DragLeave:
+        case QEvent::Drop:
+            return m_host->fileDragEvent(watched, event);
+        default:
+            return false;
+        }
+    }
+
+private:
+    AdsDockHost* m_host;
+};
 
 //-------------------------------------------------------------------------------------
 AdsDockHost::AdsDockHost(QWidget* parent /*= nullptr*/) :
@@ -116,6 +183,9 @@ AdsDockHost::AdsDockHost(QWidget* parent /*= nullptr*/) :
         QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
     });
     m_manager->hide(); // shown with the first docked widget
+
+    // drop preview for dragged files (see setFileDropPreview)
+    qApp->installEventFilter(new AdsFileDragFilter(this));
 }
 
 //-------------------------------------------------------------------------------------
@@ -839,6 +909,209 @@ void AdsDockHost::equalizeSplitterOf(ads::CDockWidget* adsDock)
     }
 
     splitter->setSizes(sizes);
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::setFileDropPreview(AbstractDockWidget* dock, bool enabled)
+{
+    auto it = m_entries.find(dock);
+
+    if (it != m_entries.end())
+    {
+        it->fileDropPreview = enabled;
+    }
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::hideFileDropPreview()
+{
+    if (m_dropPreview)
+    {
+        m_dropPreview->hide();
+    }
+
+    m_dropTarget = nullptr;
+    m_dropSide = Qt::NoDockWidgetArea;
+}
+
+//-------------------------------------------------------------------------------------
+//! handles the drag and drop events of the application for the drop preview of files
+/*!
+    The events are never consumed: the widget below the mouse decides if it accepts the
+    files and it opens them. A drag move event is only sent to a widget that accepted the
+    drag before.
+
+    \return always false
+*/
+bool AdsDockHost::fileDragEvent(QObject* receiver, QEvent* event)
+{
+    QWidget* widget = qobject_cast<QWidget*>(receiver);
+
+    if (!widget || !m_manager)
+    {
+        // e.g. the same event for the QWindow of the widget
+        return false;
+    }
+
+    if (event->type() == QEvent::DragLeave)
+    {
+        hideFileDropPreview();
+        return false;
+    }
+
+    if (event->type() == QEvent::Drop)
+    {
+        AbstractDockWidget* target = m_dropTarget;
+        const Qt::DockWidgetArea side = m_dropSide;
+        const bool active = m_dropPreview && m_dropPreview->isVisible();
+        hideFileDropPreview();
+
+        if (active && side != Qt::NoDockWidgetArea && m_entries.contains(target))
+        {
+            // the receiver opens the files in its drop event (new tabs next to the target).
+            // Afterwards, the new docks are moved to the side of the target.
+            const QList<AbstractDockWidget*> docksBefore = m_order;
+
+            QMetaObject::invokeMethod(
+                this,
+                [this, target, side, docksBefore]() {
+                    if (!m_entries.contains(target))
+                    {
+                        return;
+                    }
+
+                    AbstractDockWidget* first = nullptr;
+
+                    foreach (AbstractDockWidget* dock, m_order)
+                    {
+                        if (docksBefore.contains(dock) || m_entries.value(dock).kind != Document)
+                        {
+                            continue;
+                        }
+
+                        if (!first)
+                        {
+                            first = dock;
+                            split(target, dock, side);
+                        }
+                        else
+                        {
+                            tabify(first, dock);
+                        }
+                    }
+
+                    if (first)
+                    {
+                        equalizeSplitterOf(adsDockOf(first));
+                    }
+                },
+                Qt::QueuedConnection);
+        }
+
+        return false;
+    }
+
+    // drag move
+    const QDragMoveEvent* moveEvent = static_cast<QDragMoveEvent*>(event);
+    const QMimeData* mimeData = moveEvent->mimeData();
+    bool localFiles = mimeData && mimeData->hasUrls() && !mimeData->urls().isEmpty();
+
+    if (localFiles)
+    {
+        foreach (const QUrl& url, mimeData->urls())
+        {
+            localFiles &= url.isLocalFile();
+        }
+    }
+
+    AbstractDockWidget* target = nullptr;
+
+    if (localFiles)
+    {
+        for (QWidget* w = widget; w && !target; w = w->parentWidget())
+        {
+            AbstractDockWidget* dock = qobject_cast<AbstractDockWidget*>(w);
+
+            if (dock && m_entries.contains(dock))
+            {
+                if (!m_entries.value(dock).fileDropPreview)
+                {
+                    break;
+                }
+
+                target = dock;
+            }
+        }
+    }
+
+    ads::CDockWidget* adsDock = target ? adsDockOf(target) : nullptr;
+    ads::CDockAreaWidget* area = adsDock ? adsDock->dockAreaWidget() : nullptr;
+
+    if (!area)
+    {
+        hideFileDropPreview();
+        return false;
+    }
+
+    // the outer quarters of the dock area split it, the center adds a tab
+    const QPoint pos = area->mapFromGlobal(widget->mapToGlobal(moveEvent->position().toPoint()));
+    const qreal x = area->width() > 0 ? qreal(pos.x()) / area->width() : 0.5;
+    const qreal y = area->height() > 0 ? qreal(pos.y()) / area->height() : 0.5;
+    const qreal distances[] = {x, 1.0 - x, y, 1.0 - y};
+    const Qt::DockWidgetArea sides[] = {
+        Qt::LeftDockWidgetArea,
+        Qt::RightDockWidgetArea,
+        Qt::TopDockWidgetArea,
+        Qt::BottomDockWidgetArea};
+    Qt::DockWidgetArea side = Qt::NoDockWidgetArea;
+    qreal minDistance = 0.25;
+    QRect rect = area->rect();
+
+    for (int i = 0; i < 4; ++i)
+    {
+        if (distances[i] < minDistance)
+        {
+            minDistance = distances[i];
+            side = sides[i];
+        }
+    }
+
+    switch (side)
+    {
+    case Qt::LeftDockWidgetArea:
+        rect.setWidth(rect.width() / 2);
+        break;
+    case Qt::RightDockWidgetArea:
+        rect.setLeft(rect.left() + rect.width() / 2);
+        break;
+    case Qt::TopDockWidgetArea:
+        rect.setHeight(rect.height() / 2);
+        break;
+    case Qt::BottomDockWidgetArea:
+        rect.setTop(rect.top() + rect.height() / 2);
+        break;
+    default:
+        break;
+    }
+
+    QWidget* window = area->window();
+
+    if (!m_dropPreview)
+    {
+        m_dropPreview = new AdsFileDropPreview(window);
+    }
+    else if (m_dropPreview->parentWidget() != window)
+    {
+        m_dropPreview->setParent(window); // e.g. a floating window of the docking system
+    }
+
+    m_dropPreview->setGeometry(QRect(area->mapTo(window, rect.topLeft()), rect.size()));
+    m_dropPreview->show();
+    m_dropPreview->raise();
+    m_dropTarget = target;
+    m_dropSide = side;
+
+    return false;
 }
 
 //-------------------------------------------------------------------------------------

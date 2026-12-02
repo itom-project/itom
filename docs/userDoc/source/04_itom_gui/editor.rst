@@ -70,7 +70,10 @@ for a description of the title bar, the tabs, the drop markers and floating wind
   to the tabs of this group, or outside of the drop markers to get a floating window.
 * **Dragging the title bar** of a group moves all scripts of this group.
 * **Dropping a file** from the file system toolbox or from the file manager of the
-  operating system onto a script opens the file as new tab next to this script.
+  operating system onto a script opens the file. While the file is dragged over a script,
+  a colored preview shows where it will be opened: in the center of the script as new tab
+  next to this script, in the outer quarter at the left, right, top or bottom border in a
+  new group at this side of the script.
 * A script that is opened again (e.g. by a double click in the file system toolbox,
   by the debugger or by a link in the console) is shown and its tab becomes the
   current tab of its group.

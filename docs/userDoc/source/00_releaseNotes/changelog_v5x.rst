@@ -47,4 +47,5 @@ itom
 * Removed: the own drag and drop of script tabs and script windows (``DockDragDropController``) and the undocked window mode of script windows. Script windows are floated by the docking system now.
 * Fix: the class and method navigation boxes of the script editor defined the minimum width of a script window by their longest entry, if the script was loaded before the window was shown (e.g. scripts of the last session). The boxes have a small minimum width now, their popup lists are as wide as the longest entry.
 * New self tests of the docking system, that run in the real application (only if itom is built with ``BUILD_UNITTEST``): ``qitom nolog selftest=dock``. See :ref:`contributing-selftests`. The GitHub workflow *Build and unit tests* runs them in a new job.
+* A file, that is dragged over a script (e.g. from the file system toolbox), shows a preview of the place where it will be opened: as new tab or in a new group at the left, right, top or bottom side of the script.
 * A floating script window shows its own menu bar. The tabs of the docking system take their colors from the application style (bright and dark styles).

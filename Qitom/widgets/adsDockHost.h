@@ -121,6 +121,16 @@ public:
     //! detaches the dock: it becomes a floating window of the docking system
     void floatDock(AbstractDockWidget* dock);
 
+    //! enables the drop preview for files, that are dragged over this dock (e.g. a script)
+    /*!
+        While files are dragged over the dock (e.g. from the file system toolbox), a preview
+        shows where the dropped files will be placed: as new tab of this dock (center) or
+        next to it (left, right, top or bottom quarter of the dock). The dock itself has to
+        accept the drop and to open the files. The docks, that are added during the drop,
+        are moved to the previewed position afterwards.
+    */
+    void setFileDropPreview(AbstractDockWidget* dock, bool enabled);
+
     //! true, if the dock is part of a floating window of the docking system
     bool isFloating(const AbstractDockWidget* dock) const;
     void removeDock(AbstractDockWidget* dock);
@@ -148,7 +158,12 @@ private:
         QWidget* holder = nullptr;
         DockKind kind = Document;
         bool floatingByHost = true; //!< false: the dock has its own undocked window mode
+        bool fileDropPreview = false; //!< see setFileDropPreview
     };
+
+    friend class AdsFileDragFilter;
+    bool fileDragEvent(QObject* receiver, QEvent* event);
+    void hideFileDropPreview();
 
     static QString themeStyleSheet(QWidget* reference);
     void placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetArea area);
@@ -173,6 +188,9 @@ private:
     QPointer<ads::CDockWidget> m_centralDock;                 //!< dock of the central widget or nullptr
     QHash<int, QPointer<ads::CDockWidget>> m_lastToolOfSide;  //!< last tool, that has been added to a side (Qt::DockWidgetArea)
     bool m_updating;
+    QPointer<QWidget> m_dropPreview;          //!< preview of the position of dropped files
+    AbstractDockWidget* m_dropTarget = nullptr; //!< dock below the dragged files (only valid if contained in m_entries)
+    Qt::DockWidgetArea m_dropSide = Qt::NoDockWidgetArea; //!< side of m_dropTarget or NoDockWidgetArea for a new tab
     int m_pendingSideWidth = 0; //!< width of the tool columns, that has to be applied (0: nothing to do)
 };
 

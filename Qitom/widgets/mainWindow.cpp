@@ -775,6 +775,8 @@ void MainWindow::addAbstractDock(
         // for floating script windows.
         scriptDock->setSingleEditorMode(true);
         m_dockHost->addDock(dockWidget, area, AdsDockHost::Document, true);
+        // files, that are dragged over a script, show where they will be opened
+        m_dockHost->setFileDropPreview(dockWidget, true);
     }
     else
     {

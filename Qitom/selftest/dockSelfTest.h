@@ -93,6 +93,7 @@ private:
     void testClose();
     void testDropFile();
     void testExternalDockWidget();
+    void testDropFilePreview();
     void testFloating();
     void testOldSessionWithSeveralTabs();
     void testToolViewActions();
