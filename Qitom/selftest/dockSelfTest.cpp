@@ -32,7 +32,9 @@
 #include <DockAreaWidget.h>
 #include <DockWidget.h>
 
+#include <qabstractitemview.h>
 #include <qapplication.h>
+#include <qmenubar.h>
 #include <qcombobox.h>
 #include <qdir.h>
 #include <qelapsedtimer.h>
@@ -319,6 +321,12 @@ void DockSelfTest::runDockTests()
 
     testExternalDockWidget();
 
+    testFloating();
+    cleanup();
+
+    testOldSessionWithSeveralTabs();
+    cleanup();
+
     testToolViewActions();
     testResetLayout();
     cleanup();
@@ -346,6 +354,170 @@ QWidget* DockSelfTest::adsDockOf(const QString& objectName) const
     }
 
     return nullptr;
+}
+
+//-------------------------------------------------------------------------------------
+//! floating windows of the docking system: a script shows its menu bar while it is floating;
+//! a dock widget of a plugin can start as floating window
+void DockSelfTest::testFloating()
+{
+    AdsDockHost* host = m_mainWin->dockHost();
+
+    for (int i = 0; i < 2; ++i)
+    {
+        m_seo->newScript();
+    }
+
+    wait();
+
+    ScriptDockWidget* dock = originDock();
+
+    if (!dock)
+    {
+        check("floating: a script window exists", false);
+        return;
+    }
+
+    // the menu bar of the script window (the main window has another one)
+    QMenuBar* menuBar = dock->findChild<QMenuBar*>();
+    check(
+        "floating: a docked script window does not show its menu bar",
+        menuBar && !menuBar->actions().isEmpty() && !menuBar->isVisible() && !host->isFloating(dock));
+
+    host->floatDock(dock);
+    wait(400);
+    check("floating: the script window is a floating window of the docking system", host->isFloating(dock));
+    check("floating: the script window is still docked for itom (no own window mode)", dock->docked());
+    check(
+        "floating: the floating script window is visible and shows its menu bar",
+        static_cast<QWidget*>(dock)->isVisible() && menuBar && menuBar->isVisible());
+
+    host->moveToDocumentArea(dock);
+    wait(400);
+    check(
+        "floating: docked again, the script window hides its menu bar",
+        !host->isFloating(dock) && static_cast<QWidget*>(dock)->isVisible() && menuBar &&
+            !menuBar->isVisible());
+
+    // the tabs of the docking system follow the application style (e.g. a dark style)
+    const QColor textColor = m_mainWin->palette().color(QPalette::WindowText);
+    bool tabFound = false;
+    bool tabColorOk = true;
+
+    foreach (const QLabel* label, m_mainWin->findChildren<QLabel*>())
+    {
+        const QWidget* tab = label->parentWidget();
+
+        if (tab && tab->inherits("ads::CDockWidgetTab") && tab->property("activeTab").toBool())
+        {
+            tabFound = true;
+            tabColorOk &= (label->palette().color(QPalette::WindowText) == textColor);
+        }
+    }
+
+    check(
+        "style: the active tabs of the docking system have the text color of the main window",
+        tabFound && tabColorOk);
+
+    // dock widget of a plugin, whose default style is floating (see AddInManager)
+    QDockWidget* pluginDock = new QDockWidget("self test floating dock");
+    pluginDock->setObjectName("itomDockSelfTestFloatingDock");
+    pluginDock->setWidget(new QLabel("content", pluginDock));
+    pluginDock->setProperty("itomStartFloating", true);
+    m_mainWin->addExternalDockWidget((int)Qt::RightDockWidgetArea, pluginDock);
+    wait(400);
+
+    ads::CDockWidget* adsDock = qobject_cast<ads::CDockWidget*>(adsDockOf(pluginDock->objectName()));
+    check(
+        "floating: a dock widget with the default style 'floating' starts as floating window",
+        adsDock && adsDock->isInFloatingContainer() && pluginDock->isVisible());
+
+    m_mainWin->removeExternalDockWidget(pluginDock);
+    wait();
+    delete pluginDock;
+    wait();
+}
+
+//-------------------------------------------------------------------------------------
+//! sessions of older itom versions contain script windows with several tabs. They are restored
+//! with one script window (one tab of the docking system) per script.
+void DockSelfTest::testOldSessionWithSeveralTabs()
+{
+    QStringList filenames;
+    QList<ito::ScriptEditorStorage> states;
+
+    for (int i = 0; i < 2; ++i)
+    {
+        const QString filename =
+            QDir::temp().absoluteFilePath(QString("itom_dockselftest_oldsession%1.py").arg(i));
+        QFile file(filename);
+
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        {
+            skip("old session", "the temporary file could not be written");
+            return;
+        }
+
+        file.write("x = 1\n");
+        file.close();
+        filenames << filename;
+
+        ito::ScriptEditorStorage storage;
+        storage.filename = filename;
+        storage.firstVisibleLine = 0;
+        states << storage;
+    }
+
+    {
+        // one script window with two tabs, like it was saved by older versions. The list of
+        // the recently used files is not read again (it is written from memory afterwards).
+        QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
+        settings.beginGroup("ScriptEditorOrganizer");
+        settings.remove("lastScriptWidgets");
+        settings.remove("scriptWidgets");
+        settings.beginWriteArray("scriptWidgets");
+        settings.setArrayIndex(0);
+        settings.setValue("objectName", "scriptEditorOldSession");
+        settings.setValue("docked", true);
+        settings.setValue("currentIndex", 0);
+        settings.setValue("state", QVariant::fromValue<QList<ito::ScriptEditorStorage>>(states));
+        settings.endArray();
+        settings.endGroup();
+        settings.sync();
+    }
+
+    m_seo->restoreScriptState();
+    wait(600);
+
+    ScriptDockWidget* d0 = dockOfFile(filenames[0]);
+    ScriptDockWidget* d1 = dockOfFile(filenames[1]);
+
+    check("old session: both scripts are restored", d0 && d1 && scriptDocks().size() == 2);
+
+    if (d0 && d1)
+    {
+        check(
+            "old session: every script has its own script window",
+            d0 != d1 && d0->getTabCount() == 1 && d1->getTabCount() == 1);
+        check(
+            "old session: the first script keeps the saved name of the window",
+            d0->objectName() == "scriptEditorOldSession");
+
+        ads::CDockWidget* a0 = qobject_cast<ads::CDockWidget*>(adsDockOf(d0->objectName()));
+        ads::CDockWidget* a1 = qobject_cast<ads::CDockWidget*>(adsDockOf(d1->objectName()));
+        check(
+            "old session: both scripts are tabs of one group",
+            a0 && a1 && a0->dockAreaWidget() && a0->dockAreaWidget() == a1->dockAreaWidget());
+    }
+
+    // leave an empty session
+    cleanup();
+    m_seo->saveScriptState();
+
+    foreach (const QString& filename, filenames)
+    {
+        QFile::remove(filename);
+    }
 }
 
 //-------------------------------------------------------------------------------------
@@ -1058,6 +1230,36 @@ void DockSelfTest::testMinimumWidth()
             "minimum width: the script window can be narrower than 600 px",
             dock->minimumSizeHint().width() < 600,
             QString("%1 px").arg(dock->minimumSizeHint().width()));
+
+        // the popup list of a narrow box is as wide as its longest entry
+        bool popupTested = false;
+
+        foreach (QComboBox* combo, dock->findChildren<QComboBox*>())
+        {
+            if (combo->count() == 0 || !combo->isVisible() || !combo->isEnabled())
+            {
+                continue;
+            }
+
+            combo->resize(60, combo->height());
+            const int contentWidth = combo->view()->sizeHintForColumn(0);
+            combo->showPopup();
+            wait(200);
+            const int popupWidth = combo->view()->minimumWidth();
+            combo->hidePopup();
+            wait(100);
+            check(
+                "minimum width: the popup list of a narrow box shows the full names",
+                contentWidth > 60 && popupWidth >= contentWidth,
+                QString("box 60 px, names %1 px, popup %2 px").arg(contentWidth).arg(popupWidth));
+            popupTested = true;
+            break;
+        }
+
+        if (!popupTested)
+        {
+            skip("minimum width (popup list)", "no class or method box with entries is visible");
+        }
     }
 
     cleanup();

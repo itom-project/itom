@@ -840,6 +840,25 @@ void AbstractDockWidget::setDockContainer(
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+void AbstractDockWidget::setDockedMenuBarVisible(bool visible)
+{
+    if (!m_docked || !m_pWindow)
+    {
+        return;
+    }
+
+    QMenuBar* menuBar = m_pWindow->menuBar();
+    visible = visible && !menuBar->actions().isEmpty();
+
+    if (menuBar->isHidden() == visible)
+    {
+        // inside of the dock widget, never as native menu bar of the desktop (e.g. macOS)
+        menuBar->setNativeMenuBar(false);
+        menuBar->setVisible(visible);
+    }
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 //! puts this dock widget into the layout of the external container
 void AbstractDockWidget::attachToDockContainer()
 {

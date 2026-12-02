@@ -49,6 +49,21 @@ executable without tests as error.
 only shrink: fix a test, then remove it from the list. A new failing test must be fixed, not added.
 `--update-known` rewrites the list from the current results (use it only to create a baseline).
 
+## Self tests of the docking system
+
+The job `docking-selftests` builds the target `qitom` and runs the self tests of the docking
+system in the real application (platform plugin `offscreen`):
+
+```
+cd build
+QT_QPA_PLATFORM=offscreen ./qitom nolog selftest=dock selftestLog=dock.txt
+QT_QPA_PLATFORM=offscreen ./qitom nolog selftest=dockSession1
+QT_QPA_PLATFORM=offscreen ./qitom nolog selftest=dockSession2
+```
+
+The exit code of itom is the number of failed checks. The reports are published as artifact
+`selftest-results-docking`. See also the chapter *self tests* of the contributing documentation.
+
 ## Not covered yet
 
 * Windows (MSVC) and Qt5 builds. The expected failures can differ per platform, use one list per platform.

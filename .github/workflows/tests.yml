@@ -4,6 +4,8 @@ name: Build and unit tests
 # The test executables always return exit code 0, therefore itom_unittests/ci/run_unittests.py
 # evaluates their JSON output and compares the failing tests with itom_unittests/ci/known_failures_linux.txt.
 # A test that is not listed there fails this workflow.
+# The job 'docking-selftests' builds itom itself and runs the self tests of the docking system
+# in the real application (qitom selftest=dock).
 #
 # BUILD_UNITTEST_INTERNAL_ENABLE=ON is required: some tests (e.g. all tests of unittest_qpropertyeditor)
 # are compiled out without it, such that the executable would contain no test at all.
@@ -104,6 +106,89 @@ jobs:
         with:
           name: test-results-linux-qt6
           path: test-results/
+          if-no-files-found: ignore
+
+  docking-selftests:
+    name: Linux, Qt6, docking self tests of itom
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ccache python3-dev python3-numpy libopencv-dev \
+            qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
+            libqt6svg6-dev libqt6opengl6-dev qt6-5compat-dev libgl-dev \
+            qt6-base-private-dev libxcb1-dev git
+
+      # The CMake configuration of itom requires the Qt Advanced Docking System. The cache key
+      # contains the Qt version, since ADS uses private headers of Qt.
+      - name: Get the Qt version
+        id: qt
+        run: echo "version=$(dpkg-query -W -f='${Version}' qt6-base-dev)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Qt Advanced Docking System
+        uses: actions/cache@v4
+        with:
+          path: ~/qtads-host
+          key: qtads-${{ env.QTADS_VERSION }}-${{ runner.os }}-ubuntu-24.04-qt-${{ steps.qt.outputs.version }}
+
+      - name: Build the Qt Advanced Docking System
+        run: |
+          bash itom_unittests/ci/install_qtads.sh "$HOME/qtads-host" "$QTADS_VERSION"
+          echo "QTADS_ROOT=$HOME/qtads-host" >> "$GITHUB_ENV"
+
+      - name: Cache the compiler results
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux-qt6-qitom
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_WITH_PCL=OFF \
+            -DBUILD_WITH_HELPVIEWER=OFF \
+            -DBUILD_UNITTEST=ON \
+            -DBUILD_UNITTEST_INTERNAL_ENABLE=ON \
+            -DBUILD_QTVERSION=Qt6 \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build itom
+        run: cmake --build build --parallel $(nproc) --target qitom
+
+      # The self tests run in the real application (see docs: contributing > self tests). The
+      # exit code of itom is 0, if all checks passed. dockSession2 needs the settings that are
+      # written by dockSession1, therefore the order is fixed.
+      - name: Run the docking self tests
+        working-directory: build
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          mkdir -p ../selftest-results
+          result=0
+          for mode in dock dockSession1 dockSession2; do
+            echo "::group::selftest=$mode"
+            code=0
+            timeout 600 ./qitom nolog selftest=$mode selftestLog="$PWD/../selftest-results/$mode.txt" || code=$?
+            cat "../selftest-results/$mode.txt" || true
+            echo "::endgroup::"
+            echo "selftest=$mode: exit code $code, $(tail -n 1 "../selftest-results/$mode.txt" 2>/dev/null)"
+            if [ "$code" -ne 0 ]; then result=1; fi
+          done
+          exit $result
+
+      - name: Upload the self test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-results-docking
+          path: selftest-results/
           if-no-files-found: ignore
 
   coverage:

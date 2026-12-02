@@ -232,6 +232,11 @@ namespace ito
             void setDockContainer(QWidget* container, bool containerHandlesFloating = true);
             inline QWidget* dockContainer() const { return m_dockContainer; }
 
+            //! shows or hides the menu bar of this widget, while it is docked. The menu bar of a
+            //! docked widget is hidden by default. A container shows it, if it is a floating
+            //! window (see setDockContainer). An empty menu bar is never shown.
+            void setDockedMenuBarVisible(bool visible);
+
             virtual QSize sizeHint() const;
             virtual QSize minimumSizeHint() const;
 

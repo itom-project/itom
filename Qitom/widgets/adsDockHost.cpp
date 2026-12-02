@@ -30,6 +30,7 @@
 #include <DockWidget.h>
 
 #include <qaction.h>
+#include <qapplication.h>
 #include <qdockwidget.h>
 #include <qevent.h>
 #include <qlayout.h>
@@ -103,9 +104,86 @@ AdsDockHost::AdsDockHost(QWidget* parent /*= nullptr*/) :
         "\nads--CDockWidget { background: transparent; border: none; }"
         "\nads--CDockContainerWidget ads--CDockSplitter::handle { background: transparent; }"
         "\nads--CDockContainerWidget ads--CDockSplitter::handle:horizontal { width: 3px; }"
-        "\nads--CDockContainerWidget ads--CDockSplitter::handle:vertical { height: 3px; }");
+        "\nads--CDockContainerWidget ads--CDockSplitter::handle:vertical { height: 3px; }" +
+        themeStyleSheet(parent));
     m_manager->installEventFilter(this);
+
+    // a group of docks is detached or docked again by the mouse (see syncMenuBars)
+    connect(m_manager, &ads::CDockManager::floatingWidgetCreated, this, [this]() {
+        QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
+    });
+    connect(m_manager, &ads::CDockManager::focusedDockWidgetChanged, this, [this]() {
+        QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
+    });
     m_manager->hide(); // shown with the first docked widget
+}
+
+//-------------------------------------------------------------------------------------
+//! mixes two colors (ratio 0: color a, ratio 1: color b) and returns the name #rrggbb
+static QString mixedColor(const QColor& a, const QColor& b, qreal ratio)
+{
+    return QColor(
+               qRound(a.red() + (b.red() - a.red()) * ratio),
+               qRound(a.green() + (b.green() - a.green()) * ratio),
+               qRound(a.blue() + (b.blue() - a.blue()) * ratio))
+        .name();
+}
+
+//-------------------------------------------------------------------------------------
+//! returns style sheet rules for the tabs of the docking system, that fit to the current
+//! application style of itom
+/*!
+    The default style sheet of ADS takes its colors from the application palette. A style
+    sheet of itom (e.g. modernDark) does not change this palette, such that the tabs would be
+    drawn bright in a dark style. Therefore, the colors are taken from the palette of the
+    given, polished reference widget: Qt sets its window and text colors to the colors of
+    the application style sheet.
+
+    \param reference is a widget that is styled by the application style (the main window)
+*/
+/*static*/ QString AdsDockHost::themeStyleSheet(QWidget* reference)
+{
+    QPalette pal = QApplication::palette();
+
+    if (reference)
+    {
+        reference->ensurePolished();
+        pal = reference->palette();
+    }
+
+    const QColor window = pal.color(QPalette::Window);
+    const QColor text = pal.color(QPalette::WindowText);
+    const QColor highlight = pal.color(QPalette::Highlight);
+    const bool dark = window.lightness() < 128;
+    const QString iconSuffix = dark ? "_dark" : "";
+
+    QString css =
+        "\nads--CDockWidgetTab { background: transparent; border-style: solid;"
+        " border-color: transparent transparent transparent transparent;"
+        " border-width: 0 0 2px 0; padding: 0 2px; }"
+        "\nads--CDockWidgetTab QLabel { color: %1; }"
+        "\nads--CDockWidgetTab[activeTab=\"true\"] { background: %2; }"
+        "\nads--CDockWidgetTab[activeTab=\"true\"] QLabel { color: %3; }"
+        "\nads--CDockWidgetTab[focused=\"true\"] { border-color: transparent transparent %4"
+        " transparent; }"
+        "\n#tabCloseButton { qproperty-icon: url(:/ads/images/close-button%5.svg),"
+        " url(:/ads/images/close-button-disabled%5.svg) disabled; }"
+        "\n#tabCloseButton:hover { border: 1px solid %6; background: %6; }"
+        "\n#tabsMenuButton { qproperty-icon: url(:/ads/images/tabs-menu-button%5.svg); }"
+        "\n#dockAreaCloseButton { qproperty-icon: url(:/ads/images/close-button%5.svg),"
+        " url(:/ads/images/close-button-disabled%5.svg) disabled; }"
+        "\n#detachGroupButton { qproperty-icon: url(:/ads/images/detach-button%5.svg),"
+        " url(:/ads/images/detach-button-disabled%5.svg) disabled; }"
+        "\nads--CFloatingWidgetTitleBar { background: %2; }"
+        "\nads--CFloatingWidgetTitleBar QLabel { color: %3; }";
+
+    return css
+        .arg(mixedColor(text, window, 0.35)) // inactive tabs: less contrast
+        .arg(mixedColor(window, text, 0.14)) // active tab: slightly raised
+        .arg(text.name())
+        .arg(highlight.name())
+        .arg(iconSuffix)
+        .arg(mixedColor(window, text, 0.28));
 }
 
 //-------------------------------------------------------------------------------------
@@ -393,6 +471,7 @@ void AdsDockHost::addDock(
     entry.adsDock->setFeature(ads::CDockWidget::DockWidgetFocusable, true);
 
     entry.kind = kind;
+    entry.floatingByHost = hostHandlesFloating;
 
     if (kind == Document)
     {
@@ -458,9 +537,49 @@ void AdsDockHost::addDock(
     // in destroyed, the dock is not a widget any more: only forget it and remove its ADS dock
     connect(dock, &QObject::destroyed, this, [this, dock]() { forgetDock(dock, false); });
 
+    // a dock is the only dock of a floating window or not any more
+    connect(adsDock, &ads::CDockWidget::topLevelChanged, this, [this]() { syncMenuBars(); });
+
     dock->installEventFilter(this);
     dock->setDockContainer(entry.holder, hostHandlesFloating);
     syncViews();
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::floatDock(AbstractDockWidget* dock)
+{
+    ads::CDockWidget* adsDock = adsDockOf(dock);
+
+    if (adsDock && !adsDock->isClosed() && !adsDock->isInFloatingContainer())
+    {
+        adsDock->setFloating();
+        syncViews();
+    }
+}
+
+//-------------------------------------------------------------------------------------
+bool AdsDockHost::isFloating(const AbstractDockWidget* dock) const
+{
+    const ads::CDockWidget* adsDock = adsDockOf(dock);
+    return adsDock && !adsDock->isClosed() && adsDock->isInFloatingContainer();
+}
+
+//-------------------------------------------------------------------------------------
+//! A floating window of the docking system has no menu bar. Therefore, documents, that are
+//! floated by the docking system (script windows), show their own menu bar while they are
+//! part of a floating window. It is hidden again, if they are docked into the main window.
+void AdsDockHost::syncMenuBars()
+{
+    for (auto it = m_entries.constBegin(); it != m_entries.constEnd(); ++it)
+    {
+        const Entry& entry = it.value();
+
+        if (entry.kind == Document && entry.floatingByHost && entry.adsDock)
+        {
+            it.key()->setDockedMenuBarVisible(
+                !entry.adsDock->isClosed() && entry.adsDock->isInFloatingContainer());
+        }
+    }
 }
 
 //-------------------------------------------------------------------------------------
@@ -802,6 +921,7 @@ void AdsDockHost::syncViews()
 
     m_updating = false;
     updateManagerVisibility();
+    syncMenuBars();
 }
 
 //-------------------------------------------------------------------------------------
