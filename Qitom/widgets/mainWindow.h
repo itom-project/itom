@@ -47,9 +47,7 @@
 namespace ito {
 
 class WidgetInfoBox; //forward declaration
-#ifdef ITOM_USE_ADS
-class AdsScriptDockHost; //forward declaration
-#endif
+class AdsDockHost; //forward declaration
 
 #ifdef ITOM_USEHELPVIEWER
 class HelpViewer; //forward declaration
@@ -174,18 +172,19 @@ private:
     void addToolDock(Qt::DockWidgetArea area, AbstractDockWidget* dock);
     void tabifyToolDocks(AbstractDockWidget* first, AbstractDockWidget* second);
 
-#ifdef ITOM_USE_ADS
-    AdsScriptDockHost* m_adsScriptDockHost = nullptr; /*!< hosts the script editors in the Qt Advanced Docking System (experimental) */
-    QByteArray m_keptAdsState;              /*!< like m_keptLayoutState for the layout of the script editors */
-    QByteArray m_defaultAdsState;           /*!< like m_defaultLayoutState for the layout of the docking system */
+    AdsDockHost* m_dockHost = nullptr; /*!< docking system of the main window (Qt Advanced Docking System) */
+    QByteArray m_keptAdsState;         /*!< like m_keptLayoutState for the layout of the docking system */
+    QByteArray m_defaultAdsState;      /*!< like m_defaultLayoutState for the layout of the docking system */
 
 public:
-    //! host of the script editors or nullptr, if not available
-    inline AdsScriptDockHost* adsScriptDockHost() const { return m_adsScriptDockHost; }
-    void restoreAdsScriptDockState();
+    //! docking system of the main window
+    inline AdsDockHost* dockHost() const { return m_dockHost; }
+
+    //! restores the layout of the docking system of the last session. Call this after the
+    //! script editors of the last session have been loaded.
+    void restoreDockLayout();
 
 private:
-#endif
 
 signals:
     void mainWindowCloseRequest(bool considerPythonBusy);  /*!<  signal emitted if user would like to close the main window and therefore the entire application */

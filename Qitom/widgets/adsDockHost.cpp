@@ -20,7 +20,7 @@
     along with itom. If not, see <http://www.gnu.org/licenses/>.
 *********************************************************************** */
 
-#include "adsScriptDockHost.h"
+#include "adsDockHost.h"
 
 #include "abstractDockWidget.h"
 
@@ -74,7 +74,7 @@ static QString tabTitle(const QDockWidget* dock)
 }
 
 //-------------------------------------------------------------------------------------
-AdsScriptDockHost::AdsScriptDockHost(QWidget* parent /*= nullptr*/) :
+AdsDockHost::AdsDockHost(QWidget* parent /*= nullptr*/) :
     QObject(parent), m_updating(false)
 {
     // the configuration has to be set before the dock manager is created
@@ -89,7 +89,7 @@ AdsScriptDockHost::AdsScriptDockHost(QWidget* parent /*= nullptr*/) :
     ads::CDockManager::setConfigFlag(ads::CDockManager::EqualSplitOnInsertion, true);
 
     m_manager = new ads::CDockManager(parent);
-    m_manager->setObjectName("itomAdsScriptDockManager");
+    m_manager->setObjectName("itomAdsDockManager");
 
     // The default style sheet of ADS takes the colors of its backgrounds and splitter handles
     // from the palette. They do not follow the style sheets of itom (e.g. the dark styles) and
@@ -109,30 +109,30 @@ AdsScriptDockHost::AdsScriptDockHost(QWidget* parent /*= nullptr*/) :
 }
 
 //-------------------------------------------------------------------------------------
-AdsScriptDockHost::~AdsScriptDockHost()
+AdsDockHost::~AdsDockHost()
 {
 }
 
 //-------------------------------------------------------------------------------------
-QWidget* AdsScriptDockHost::widget() const
+QWidget* AdsDockHost::widget() const
 {
     return m_manager;
 }
 
 //-------------------------------------------------------------------------------------
-bool AdsScriptDockHost::contains(const AbstractDockWidget* dock) const
+bool AdsDockHost::contains(const AbstractDockWidget* dock) const
 {
     return m_entries.contains(const_cast<AbstractDockWidget*>(dock));
 }
 
 //-------------------------------------------------------------------------------------
-ads::CDockWidget* AdsScriptDockHost::adsDockOf(const AbstractDockWidget* dock) const
+ads::CDockWidget* AdsDockHost::adsDockOf(const AbstractDockWidget* dock) const
 {
     return m_entries.value(const_cast<AbstractDockWidget*>(dock)).adsDock;
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::setCentralWidget(QWidget* widget, const QString& objectName)
+void AdsDockHost::setCentralWidget(QWidget* widget, const QString& objectName)
 {
     if (!m_manager || !widget || m_centralDock)
     {
@@ -156,7 +156,7 @@ void AdsScriptDockHost::setCentralWidget(QWidget* widget, const QString& objectN
 
 //-------------------------------------------------------------------------------------
 //! the dock area of the documents, where a new document is added as tab
-ads::CDockAreaWidget* AdsScriptDockHost::documentTabArea(const ads::CDockWidget* exclude) const
+ads::CDockAreaWidget* AdsDockHost::documentTabArea(const ads::CDockWidget* exclude) const
 {
     ads::CDockAreaWidget* area = nullptr;
     const ads::CDockWidget* focused = m_manager->focusedDockWidget();
@@ -187,7 +187,7 @@ ads::CDockAreaWidget* AdsScriptDockHost::documentTabArea(const ads::CDockWidget*
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetArea area)
+void AdsDockHost::placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetArea area)
 {
     ads::CDockAreaWidget* centralArea = m_centralDock ? m_centralDock->dockAreaWidget() : nullptr;
 
@@ -215,7 +215,7 @@ void AdsScriptDockHost::placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetA
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::placeTool(ads::CDockWidget* adsDock, Qt::DockWidgetArea area)
+void AdsDockHost::placeTool(ads::CDockWidget* adsDock, Qt::DockWidgetArea area)
 {
     ads::CDockWidget* last = m_lastToolOfSide.value(area);
 
@@ -243,14 +243,14 @@ void AdsScriptDockHost::placeTool(ads::CDockWidget* adsDock, Qt::DockWidgetArea 
     The sizes of a splitter are pixel values. Therefore, the width is applied, as soon as the dock
     manager is visible and wide enough. A layout, that is restored afterwards, wins.
 */
-void AdsScriptDockHost::setSideWidths(int pixels)
+void AdsDockHost::setSideWidths(int pixels)
 {
     m_pendingSideWidth = pixels;
     applySideWidths();
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::applySideWidths()
+void AdsDockHost::applySideWidths()
 {
     if (m_pendingSideWidth <= 0 || !m_manager || !m_manager->isVisible())
     {
@@ -302,7 +302,7 @@ void AdsScriptDockHost::applySideWidths()
 }
 
 //-------------------------------------------------------------------------------------
-QList<QAction*> AdsScriptDockHost::toolViewActions() const
+QList<QAction*> AdsDockHost::toolViewActions() const
 {
     QList<QAction*> actions;
 
@@ -332,7 +332,7 @@ QList<QAction*> AdsScriptDockHost::toolViewActions() const
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::moveToDocumentArea(AbstractDockWidget* dock)
+void AdsDockHost::moveToDocumentArea(AbstractDockWidget* dock)
 {
     ads::CDockWidget* adsDock = adsDockOf(dock);
 
@@ -344,7 +344,28 @@ void AdsScriptDockHost::moveToDocumentArea(AbstractDockWidget* dock)
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::addDock(
+void AdsDockHost::moveAllToDocumentArea()
+{
+    if (!m_manager)
+    {
+        return;
+    }
+
+    foreach (AbstractDockWidget* dock, m_order)
+    {
+        const Entry entry = m_entries.value(dock);
+
+        if (entry.kind == Document && entry.adsDock && dock->docked())
+        {
+            placeDocument(entry.adsDock, Qt::TopDockWidgetArea);
+        }
+    }
+
+    syncViews();
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::addDock(
     AbstractDockWidget* dock,
     Qt::DockWidgetArea area,
     DockKind kind /*= Document*/,
@@ -443,13 +464,13 @@ void AdsScriptDockHost::addDock(
 }
 
 //-------------------------------------------------------------------------------------
-bool AdsScriptDockHost::containsPlain(const QDockWidget* dock) const
+bool AdsDockHost::containsPlain(const QDockWidget* dock) const
 {
     return m_plainEntries.contains(const_cast<QDockWidget*>(dock));
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area)
+void AdsDockHost::addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area)
 {
     if (!dock || !m_manager || m_plainEntries.contains(dock))
     {
@@ -478,7 +499,16 @@ void AdsScriptDockHost::addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area)
     entry.adsDock->setWidget(entry.holder, ads::CDockWidget::ForceNoScrollArea);
     entry.adsDock->setMinimumSizeHintMode(ads::CDockWidget::MinimumSizeHintFromContent);
     entry.adsDock->setFeature(ads::CDockWidget::CustomCloseHandling, true);
-    placeTool(entry.adsDock, area);
+
+    if (dock->property("itomStartFloating").toBool())
+    {
+        // e.g. the dock widget of a plugin, whose default style is floating
+        m_manager->addDockWidgetFloating(entry.adsDock);
+    }
+    else
+    {
+        placeTool(entry.adsDock, area);
+    }
 
     // the dock widget itself is the content. Its title bar and docking features are not used.
     dock->setParent(entry.holder);
@@ -517,13 +547,13 @@ void AdsScriptDockHost::addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area)
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::removePlainDock(QDockWidget* dock)
+void AdsDockHost::removePlainDock(QDockWidget* dock)
 {
     forgetPlainDock(dock, true);
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::forgetPlainDock(QDockWidget* dock, bool dockIsAlive)
+void AdsDockHost::forgetPlainDock(QDockWidget* dock, bool dockIsAlive)
 {
     if (!m_plainEntries.contains(dock))
     {
@@ -566,7 +596,7 @@ void AdsScriptDockHost::forgetPlainDock(QDockWidget* dock, bool dockIsAlive)
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::removeDock(AbstractDockWidget* dock)
+void AdsDockHost::removeDock(AbstractDockWidget* dock)
 {
     forgetDock(dock, true);
 }
@@ -577,7 +607,7 @@ void AdsScriptDockHost::removeDock(AbstractDockWidget* dock)
     \param dockIsAlive must be false, if this is called while dock is destroyed. Then, dock is
         only used as key and none of its methods is called.
 */
-void AdsScriptDockHost::forgetDock(AbstractDockWidget* dock, bool dockIsAlive)
+void AdsDockHost::forgetDock(AbstractDockWidget* dock, bool dockIsAlive)
 {
     if (!m_entries.contains(dock))
     {
@@ -621,7 +651,7 @@ void AdsScriptDockHost::forgetDock(AbstractDockWidget* dock, bool dockIsAlive)
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::moveToArea(AbstractDockWidget* dock, Qt::DockWidgetArea area)
+void AdsDockHost::moveToArea(AbstractDockWidget* dock, Qt::DockWidgetArea area)
 {
     ads::CDockWidget* adsDock = adsDockOf(dock);
 
@@ -655,7 +685,7 @@ void AdsScriptDockHost::moveToArea(AbstractDockWidget* dock, Qt::DockWidgetArea 
     ADS does this for a dock, that is inserted next to another dock (EqualSplitOnInsertion),
     but not for a dock, that is added to an outer area of the dock manager.
 */
-void AdsScriptDockHost::equalizeSplitterOf(ads::CDockWidget* adsDock)
+void AdsDockHost::equalizeSplitterOf(ads::CDockWidget* adsDock)
 {
     ads::CDockAreaWidget* area = adsDock ? adsDock->dockAreaWidget() : nullptr;
     QSplitter* splitter = area ? area->parentSplitter() : nullptr;
@@ -693,7 +723,7 @@ void AdsScriptDockHost::equalizeSplitterOf(ads::CDockWidget* adsDock)
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::split(
+void AdsDockHost::split(
     AbstractDockWidget* target, AbstractDockWidget* dock, Qt::DockWidgetArea side)
 {
     ads::CDockWidget* adsDock = adsDockOf(dock);
@@ -716,7 +746,7 @@ void AdsScriptDockHost::split(
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::tabify(AbstractDockWidget* target, AbstractDockWidget* dock)
+void AdsDockHost::tabify(AbstractDockWidget* target, AbstractDockWidget* dock)
 {
     ads::CDockWidget* adsDock = adsDockOf(dock);
     ads::CDockWidget* adsTarget = adsDockOf(target);
@@ -738,7 +768,7 @@ void AdsScriptDockHost::tabify(AbstractDockWidget* target, AbstractDockWidget* d
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::updateTitle(AbstractDockWidget* dock)
+void AdsDockHost::updateTitle(AbstractDockWidget* dock)
 {
     ads::CDockWidget* adsDock = adsDockOf(dock);
 
@@ -751,7 +781,7 @@ void AdsScriptDockHost::updateTitle(AbstractDockWidget* dock)
 
 //-------------------------------------------------------------------------------------
 //! the ADS dock widget of a docked widget is open, the one of an undocked widget is closed
-void AdsScriptDockHost::syncViews()
+void AdsDockHost::syncViews()
 {
     if (m_updating)
     {
@@ -775,7 +805,7 @@ void AdsScriptDockHost::syncViews()
 }
 
 //-------------------------------------------------------------------------------------
-void AdsScriptDockHost::updateManagerVisibility()
+void AdsDockHost::updateManagerVisibility()
 {
     if (!m_manager)
     {
@@ -803,7 +833,7 @@ void AdsScriptDockHost::updateManagerVisibility()
 }
 
 //-------------------------------------------------------------------------------------
-bool AdsScriptDockHost::eventFilter(QObject* watched, QEvent* event)
+bool AdsDockHost::eventFilter(QObject* watched, QEvent* event)
 {
     if (watched == m_manager)
     {
@@ -871,13 +901,13 @@ bool AdsScriptDockHost::eventFilter(QObject* watched, QEvent* event)
 }
 
 //-------------------------------------------------------------------------------------
-QByteArray AdsScriptDockHost::saveState() const
+QByteArray AdsDockHost::saveState() const
 {
     return m_manager ? m_manager->saveState(AdsStateVersion) : QByteArray();
 }
 
 //-------------------------------------------------------------------------------------
-bool AdsScriptDockHost::restoreState(const QByteArray& state)
+bool AdsDockHost::restoreState(const QByteArray& state)
 {
     if (!m_manager || state.isEmpty())
     {

@@ -42,7 +42,6 @@ itom_init_core_common_vars()
 option(BUILD_WITH_PYMATLAB "Build itom with integrated python module 'matlab' to control and use Matlab within itom." OFF)
 option(BUILD_WITH_HELPVIEWER "Build itom with help viewer for the itom documentation (only >= Qt 5.6.0)." ON)
 option(BUILD_WITH_GIMMICKS "Build itom with gimmicks." ON)
-option(BUILD_WITH_ADS "Experimental: use the Qt Advanced Docking System (LGPL 2.1) for the docking of the script editors. The sources are downloaded during the configuration (or set FETCHCONTENT_SOURCE_DIR_QTADS to a local copy)." OFF)
 option(CONSIDER_GIT_SVN "If ON GIT version history will be considered." ON)
 
 set(CMAKE_MODULE_PATH
@@ -76,45 +75,26 @@ else()
     itom_find_package_qt(ON Core Widgets UiTools PrintSupport Network Sql Xml OpenGL Svg Designer LinguistTools)
 endif()
 
-if(BUILD_WITH_ADS)
-    # Qt Advanced Docking System (https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System),
-    # LGPL 2.1, pinned to the release v5.1.1. It is built as static library and is not installed.
-    include(FetchContent)
-
-    if(BUILD_QTVERSION STREQUAL "Qt6")
-        set(QT_VERSION_MAJOR 6)
-    else()
-        set(QT_VERSION_MAJOR 5)
-    endif()
-
-    set(BUILD_STATIC ON CACHE BOOL "Build the static library of ADS" FORCE)
-    set(BUILD_EXAMPLES OFF CACHE BOOL "Build the examples of ADS" FORCE)
-
-    FetchContent_Declare(
-        QtADS
-        GIT_REPOSITORY https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-        GIT_TAG 023ce95934fecfd4cf5c672c9c404fabe0f54923 # v5.1.1
-    )
-    FetchContent_GetProperties(QtADS)
-
-    if(NOT qtads_POPULATED)
-        if(POLICY CMP0169)
-            cmake_policy(PUSH)
-            cmake_policy(SET CMP0169 OLD)
-        endif()
-
-        FetchContent_Populate(QtADS)
-
-        if(POLICY CMP0169)
-            cmake_policy(POP)
-        endif()
-
-        # EXCLUDE_FROM_ALL: do not add the install rules of ADS to the itom installation
-        add_subdirectory(${qtads_SOURCE_DIR} ${qtads_BINARY_DIR} EXCLUDE_FROM_ALL)
-    endif()
-
-    add_definitions(-DITOM_USE_ADS)
+# Qt Advanced Docking System (ADS, https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System),
+# LGPL 2.1: docking system of the main window. It is found by its CMake package, like Qt or
+# OpenCV. In itomProject it is built by the 'external' project (qtads-host). Else set
+# qtadvanceddocking-qt6_DIR, CMAKE_PREFIX_PATH or the environment variable QTADS_ROOT to its
+# installation directory. Supported versions: 5.1 or higher of the major version 5.
+if(NOT qtadvanceddocking-qt6_DIR AND EXISTS "$ENV{QTADS_ROOT}")
+    list(APPEND CMAKE_PREFIX_PATH "$ENV{QTADS_ROOT}")
 endif()
+
+find_package(qtadvanceddocking-qt6 5.1 QUIET)
+
+if(NOT qtadvanceddocking-qt6_FOUND)
+    message(FATAL_ERROR "Dependencies missing for the Qt Advanced Docking System (ADS, >= 5.1). \
+Please make sure that the CMake variable qtadvanceddocking-qt6_DIR points to the directory, \
+that contains the file qtadvanceddocking-qt6Config.cmake (<ADS install directory>/lib/cmake/qtadvanceddocking-qt6), \
+or that CMAKE_PREFIX_PATH or the environment variable QTADS_ROOT contain the install directory of ADS. \
+ADS must be built with the same Qt version as itom.")
+endif()
+
+message(STATUS "Qt Advanced Docking System ${qtadvanceddocking-qt6_VERSION} found (${qtadvanceddocking-qt6_DIR})")
 
 find_package(Python 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
 
@@ -463,7 +443,7 @@ set(qitom_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/menuOnlyForEnter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/outlineSelectorWidget.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptDockWidget.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/dockDragDrop.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsDockHost.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorWidget.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorPrinter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/shortcutAction.h
@@ -727,7 +707,7 @@ set(qitom_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/mainWindow.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/outlineSelectorWidget.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptDockWidget.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/dockDragDrop.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsDockHost.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorWidget.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorWidget_file.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorPrinter.cpp
@@ -819,11 +799,6 @@ itom_add_source_group(textdiff)
 
 #Define Version in global.h
 configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/global.h.in ${CMAKE_CURRENT_BINARY_DIR}/global.h)
-
-if(BUILD_WITH_ADS)
-    list(APPEND qitom_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsScriptDockHost.h)
-    list(APPEND qitom_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsScriptDockHost.cpp)
-endif()
 
 if(BUILD_UNITTEST)
     # self tests, that need the whole application (start them with: qitom selftest=dock)
@@ -985,16 +960,24 @@ else()
         ${PYMATLAB_LIBRARIES})
 endif()
 
-if(BUILD_WITH_ADS)
-    target_link_libraries(${target_name} ads::qtadvanceddocking)
-endif()
+# docking system of the main window
+target_link_libraries(${target_name} ads::qtadvanceddocking-qt6)
 
 if(BUILD_UNITTEST)
-    # register with ctest (only effective if enable_testing() is called in a parent directory)
-    add_test(
-        NAME qitom_dock_selftest
-        COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen $<TARGET_FILE:${target_name}> nolog selftest=dock
-        WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    # register the self tests of the docking system with ctest (only effective if
+    # enable_testing() is called in a parent directory). They run in the real application.
+    foreach(_selftest dock dockSession1 dockSession2)
+        add_test(
+            NAME qitom_selftest_${_selftest}
+            COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen $<TARGET_FILE:${target_name}> nolog selftest=${_selftest}
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    endforeach()
+
+    # they share the settings file and the second session run needs the first one
+    set_tests_properties(qitom_selftest_dock qitom_selftest_dockSession1 qitom_selftest_dockSession2
+        PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(qitom_selftest_dockSession1 PROPERTIES DEPENDS qitom_selftest_dock)
+    set_tests_properties(qitom_selftest_dockSession2 PROPERTIES DEPENDS qitom_selftest_dockSession1)
 endif()
 
 #translation

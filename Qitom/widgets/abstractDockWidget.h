@@ -217,29 +217,13 @@ namespace ito
 
             void synchronizeTopLevelState();
 
-            //! enables or disables the docking by drag and drop (only for the floating style floatingWindow).
-            /*!
-                If enabled, a docked widget can be dragged out of the main window by its title bar and
-                becomes an undocked window then. An undocked window can be docked again by releasing it
-                over the main window (see undockedWindowDragged).
-            */
-            void setDragDockingEnabled(bool enabled);
-            inline bool dragDockingEnabled() const { return m_dragDockingEnabled; }
-
-            //! the layout of the main window is currently restored (e.g. restoreState). Then, no
-            //! undocking by drag and drop must be detected.
-            static void setLayoutRestoring(bool restoring);
-
             //! sets an external container, that hosts this widget whenever it is docked.
             /*!
-                By default, a docked widget is a dock widget of the main window. If a container is
-                given (e.g. the content of a dock widget of another docking system), the docked
-                widget is put into the layout of this container instead and has no title bar.
-                Then, the widget is always docked: undockWidget does nothing and the container is
-                responsible for floating windows.
-                The container must have a layout. Pass nullptr to use the main window again.
-            */
-            /*!
+                The docked widget is put into the layout of this container and has no title bar
+                (e.g. the container is the content of a dock widget of the Qt Advanced Docking
+                System, see AdsDockHost). The container must have a layout. Pass nullptr to
+                remove the widget from the container.
+
                 \param containerHandlesFloating if true (default), this widget is always docked,
                     while a container is set: its own dock / undock buttons are hidden, undockWidget
                     does nothing and the container is responsible for floating windows. If false
@@ -263,11 +247,6 @@ namespace ito
             */
             bool eventFilter(QObject *obj, QEvent *event)
             {
-                if (m_dragDockingEnabled && !m_docked && event->type() == QEvent::Move)
-                {
-                    windowMoved();
-                }
-
                 if (event->type() == QEvent::Close)
                 {
                     closeEvent((QCloseEvent*)event);
@@ -299,9 +278,6 @@ namespace ito
 
             virtual void windowStateChanged( bool /*windowNotToolbox*/ ) {}
 
-            //! called if the title bar of the undocked window is dragged by the user (only if drag docking is enabled).
-            virtual void undockedWindowDragged() {}
-
             void setContentWidget(QWidget *widget);
             inline QWidget* getContentWidget() const { return m_pWindow->centralWidget(); }   /*!<  returns reference to central widget of docking window */
             inline QMainWindow* getCanvas() { return m_pWindow; }
@@ -323,8 +299,6 @@ namespace ito
 
         private:
 
-            void windowMoved();
-            void undockToFloatingGeometry();
             void attachToDockContainer();
 
             void contextMenuEvent(QContextMenuEvent *e)
@@ -359,9 +333,6 @@ namespace ito
             QSize m_oldMinSize;
             QSize m_oldMaxSize;
             QRect m_lastUndockedSize;
-            bool m_dragDockingEnabled = false;
-            QTimer* m_undockDragTimer = nullptr; //!< polls the mouse button while the dock widget is dragged out of the main window
-            static int s_layoutRestoring;
             bool m_containerHandlesFloating = true; /*!< see setDockContainer */
             QPointer<QWidget> m_dockContainer;  /*!< optional external container for the docked state (see setDockContainer) */
             QByteArray m_pendingGeometryState; //if the window has a loaded geometry state from the settings file, but has been hidden at startup, the geometry is saved here and applied once the window becomes visible. Then, this variable is cleared.
@@ -383,8 +354,6 @@ namespace ito
             RetVal setAdvancedWindowTitle(QString newCompleteTitle = QString(), bool appendToBasicTitle = true);
 
         private slots:
-            void onTopLevelChanged(bool floating);
-            void pollUndockDrag();
             void mnuStayOnTop(bool checked);
             void mnuStayOnTopOfApp(bool checked);
 

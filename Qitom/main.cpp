@@ -248,8 +248,9 @@ int main(int argc, char *argv[])
     //      name=anyUsername : tries to start itom with the given username (different setting file)
     //      run=pathToPythonFile : runs the given script (if it exists) after possible autostart scripts added to the selected user role, put
     //                             'pathToPythonFile' in "..." if it contains spaces or other special characters. You can stack multiple run= items to execute multiple scripts.
-    //      selftest=dock : (only if built with BUILD_UNITTEST) runs the self test of the docking of the script editors and quits itom.
+    //      selftest=dock : (only if built with BUILD_UNITTEST) runs the self test of the docking system of the main window and quits itom.
     //                      The exit code is the number of failed test cases. Add selftestLog=<file> to write the report to a file.
+    //                      selftest=dockSession1 followed by selftest=dockSession2 test the restore of the scripts of the last session.
     //      pipManager : only opens the Python Pip Manager to update packages like Numpy. Numpy cannot be updated if itom is running since Numpy is used and files are blocked.
 
     QStringList args;
@@ -488,23 +489,28 @@ int main(int argc, char *argv[])
         mainApp.setupApplication(scriptsToOpen, scriptsToExecute);
 
 #ifdef ITOM_SELFTEST
-        // selftest=dock [selftestLog=<file>]: runs the self test of the docking of the script
-        // editors and quits itom. The exit code is the number of failed test cases.
+        // selftest=dock | dockSession1 | dockSession2 [selftestLog=<file>]: runs a self test of
+        // the docking system and quits itom (see selftest/dockSelfTest.h). The exit code is the
+        // number of failed test cases.
         ito::DockSelfTest* dockSelfTest = nullptr;
+        QString selfTestMode;
+        QString selfTestLog;
 
-        if (args.contains("selftest=dock"))
+        foreach (const QString& a, args)
         {
-            QString selfTestLog;
-
-            foreach (const QString& a, args)
+            if (a.startsWith("selftestLog="))
             {
-                if (a.startsWith("selftestLog="))
-                {
-                    selfTestLog = a.mid(QString("selftestLog=").size());
-                }
+                selfTestLog = a.mid(QString("selftestLog=").size());
             }
+            else if (a == "selftest=dock" || a == "selftest=dockSession1" || a == "selftest=dockSession2")
+            {
+                selfTestMode = a.mid(QString("selftest=").size());
+            }
+        }
 
-            dockSelfTest = new ito::DockSelfTest(selfTestLog, &itomApplication);
+        if (!selfTestMode.isEmpty())
+        {
+            dockSelfTest = new ito::DockSelfTest(selfTestMode, selfTestLog, &itomApplication);
             QTimer::singleShot(2000, dockSelfTest, &ito::DockSelfTest::run);
         }
 #endif
