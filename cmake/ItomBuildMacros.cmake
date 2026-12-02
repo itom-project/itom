@@ -32,6 +32,15 @@ if(${CMAKE_VERSION} VERSION_LESS 3.12)
     cmake_policy(VERSION ${CMAKE_MAJOR_VERSION}.${CMAKE_MINOR_VERSION})
 endif()
 
+# Every itom release is built with exactly one Qt version; this release uses Qt6.
+# BUILD_QTVERSION is no user option, but a fixed variable, that is evaluated by the macros
+# of this file. It is set here, such that it is defined in every project that includes this
+# file: plugins and designer plugins are sibling directories of itom in itomProject and do
+# not see a variable, that is only set in the directory scope of itom (see
+# Setup_Core_Itom.cmake). A value from an older CMake cache is removed.
+unset(BUILD_QTVERSION CACHE)
+set(BUILD_QTVERSION "Qt6")
+
 
 # - enables a linux compiler to start the build with multiple cores.
 macro(itom_build_parallel_linux target)
@@ -578,20 +587,20 @@ macro(itom_find_package_qt SET_AUTOMOC)
     set(QT_COMPONENTS ${ARGN})
     set(QT_LIBRARIES "")
 
-    if(${BUILD_QTVERSION} STREQUAL "Qt4")
+    if("${BUILD_QTVERSION}" STREQUAL "Qt4")
         message(SEND_ERROR "The support for Qt4 has been removed for itom > 3.2.1")
-    elseif(${BUILD_QTVERSION} STREQUAL "Qt5")
+    elseif("${BUILD_QTVERSION}" STREQUAL "Qt5")
         if(POLICY CMP0020)
             cmake_policy(SET CMP0020 NEW)
         endif(POLICY CMP0020)
         set(DETECT_QT5 TRUE)
-    elseif(${BUILD_QTVERSION} STREQUAL "Qt6")
+    elseif("${BUILD_QTVERSION}" STREQUAL "Qt6")
         if(POLICY CMP0020)
             cmake_policy(SET CMP0020 NEW)
         endif(POLICY CMP0020)
         set(DETECT_QT6 TRUE)
     else()
-        message(SEND_ERROR "wrong value for BUILD_QTVERSION. Qt6, Qt5 allowed")
+        message(SEND_ERROR "wrong value '${BUILD_QTVERSION}' for BUILD_QTVERSION. Qt6, Qt5 allowed")
     endif()
     set(QT_FOUND FALSE)
 
