@@ -105,6 +105,14 @@ AdsDockHost::AdsDockHost(QWidget* parent /*= nullptr*/) :
         "\nads--CDockContainerWidget ads--CDockSplitter::handle:horizontal { width: 3px; }"
         "\nads--CDockContainerWidget ads--CDockSplitter::handle:vertical { height: 3px; }");
     m_manager->installEventFilter(this);
+
+    // a group of docks is detached or docked again by the mouse (see syncMenuBars)
+    connect(m_manager, &ads::CDockManager::floatingWidgetCreated, this, [this]() {
+        QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
+    });
+    connect(m_manager, &ads::CDockManager::focusedDockWidgetChanged, this, [this]() {
+        QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
+    });
     m_manager->hide(); // shown with the first docked widget
 }
 
@@ -393,6 +401,7 @@ void AdsDockHost::addDock(
     entry.adsDock->setFeature(ads::CDockWidget::DockWidgetFocusable, true);
 
     entry.kind = kind;
+    entry.floatingByHost = hostHandlesFloating;
 
     if (kind == Document)
     {
@@ -458,9 +467,49 @@ void AdsDockHost::addDock(
     // in destroyed, the dock is not a widget any more: only forget it and remove its ADS dock
     connect(dock, &QObject::destroyed, this, [this, dock]() { forgetDock(dock, false); });
 
+    // a dock is the only dock of a floating window or not any more
+    connect(adsDock, &ads::CDockWidget::topLevelChanged, this, [this]() { syncMenuBars(); });
+
     dock->installEventFilter(this);
     dock->setDockContainer(entry.holder, hostHandlesFloating);
     syncViews();
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::floatDock(AbstractDockWidget* dock)
+{
+    ads::CDockWidget* adsDock = adsDockOf(dock);
+
+    if (adsDock && !adsDock->isClosed() && !adsDock->isInFloatingContainer())
+    {
+        adsDock->setFloating();
+        syncViews();
+    }
+}
+
+//-------------------------------------------------------------------------------------
+bool AdsDockHost::isFloating(const AbstractDockWidget* dock) const
+{
+    const ads::CDockWidget* adsDock = adsDockOf(dock);
+    return adsDock && !adsDock->isClosed() && adsDock->isInFloatingContainer();
+}
+
+//-------------------------------------------------------------------------------------
+//! A floating window of the docking system has no menu bar. Therefore, documents, that are
+//! floated by the docking system (script windows), show their own menu bar while they are
+//! part of a floating window. It is hidden again, if they are docked into the main window.
+void AdsDockHost::syncMenuBars()
+{
+    for (auto it = m_entries.constBegin(); it != m_entries.constEnd(); ++it)
+    {
+        const Entry& entry = it.value();
+
+        if (entry.kind == Document && entry.floatingByHost && entry.adsDock)
+        {
+            it.key()->setDockedMenuBarVisible(
+                !entry.adsDock->isClosed() && entry.adsDock->isInFloatingContainer());
+        }
+    }
 }
 
 //-------------------------------------------------------------------------------------
@@ -802,6 +851,7 @@ void AdsDockHost::syncViews()
 
     m_updating = false;
     updateManagerVisibility();
+    syncMenuBars();
 }
 
 //-------------------------------------------------------------------------------------

@@ -117,6 +117,12 @@ public:
 
     //! moves all docked documents to the place of a new document (used to reset the layout)
     void moveAllToDocumentArea();
+
+    //! detaches the dock: it becomes a floating window of the docking system
+    void floatDock(AbstractDockWidget* dock);
+
+    //! true, if the dock is part of a floating window of the docking system
+    bool isFloating(const AbstractDockWidget* dock) const;
     void removeDock(AbstractDockWidget* dock);
     bool contains(const AbstractDockWidget* dock) const;
 
@@ -141,6 +147,7 @@ private:
         ads::CDockWidget* adsDock = nullptr;
         QWidget* holder = nullptr;
         DockKind kind = Document;
+        bool floatingByHost = true; //!< false: the dock has its own undocked window mode
     };
 
     void placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetArea area);
@@ -154,6 +161,7 @@ private:
     void applySideWidths();
     void forgetPlainDock(QDockWidget* dock, bool dockIsAlive);
     void syncViews();
+    void syncMenuBars();
     void updateManagerVisibility();
 
     QPointer<ads::CDockManager> m_manager;
