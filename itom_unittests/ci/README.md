@@ -22,6 +22,15 @@ The runner has its own tests with fake executables (no build required):
 
 ## Run it locally
 
+The CMake configuration of itom requires the Qt Advanced Docking System (ADS). Outside of
+itomProject (where `external` builds it), `install_qtads.sh` builds and installs it; the workflow
+does the same and caches the result:
+
+```
+bash itom_unittests/ci/install_qtads.sh "$HOME/qtads-host"
+export QTADS_ROOT="$HOME/qtads-host"
+```
+
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_WITH_PCL=OFF -DBUILD_WITH_HELPVIEWER=OFF \
       -DBUILD_UNITTEST=ON -DBUILD_UNITTEST_INTERNAL_ENABLE=ON -DBUILD_QTVERSION=Qt6
