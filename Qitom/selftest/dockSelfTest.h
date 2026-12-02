@@ -36,27 +36,38 @@ class MainWindow;
 class ScriptDockWidget;
 class ScriptEditorOrganizer;
 
-//! Self test of the docking of the script editors.
+//! Self test of the docking system of the main window.
 /*!
     This class is only compiled, if itom is built with BUILD_UNITTEST. The docking code
     depends on the main window, the script editor organizer and the python engine. Therefore,
     it cannot be linked into an own test executable. Instead, the test runs in the real
     application:
 
-        qitom selftest=dock [selftestLog=<file>]
+        qitom nolog selftest=dock [selftestLog=<file>]
 
     Use the environment variable QT_QPA_PLATFORM=offscreen to run it without a display.
     The test prints one line per test case ([PASS], [FAIL] or [SKIP]), closes all script
     windows, that it opened, and quits itom. The exit code is the number of failed cases.
 
-    The test must be started without open script windows from the last session.
+    The restore of the scripts and their layout at the next start of itom is tested by two
+    further runs, that have to be started one after the other:
+
+        qitom nolog selftest=dockSession1
+        qitom nolog selftest=dockSession2
+
+    The first run opens scripts, arranges them and closes itom like a user does. The second
+    run checks, that the scripts are open at the same positions.
+
+    All tests must be started without open script windows from the last session.
 */
 class DockSelfTest : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit DockSelfTest(const QString& logFile = QString(), QObject* parent = nullptr);
+    //! mode is the value of the argument selftest: dock, dockSession1 or dockSession2
+    explicit DockSelfTest(
+        const QString& mode, const QString& logFile = QString(), QObject* parent = nullptr);
 
 public slots:
     void run();
@@ -67,10 +78,11 @@ private:
     void wait(int ms = 150) const;
 
     QList<ScriptDockWidget*> scriptDocks() const;
-    ScriptDockWidget* dockWithMoreThanOneTab() const;
     ScriptDockWidget* originDock();
     ScriptDockWidget* dockOfFile(const QString& filename) const;
-    ScriptDockWidget* moveFirstTabToNewDock(Qt::DockWidgetArea area, ScriptDockWidget* splitTarget);
+    ScriptDockWidget* moveNextDock(Qt::DockWidgetArea area, ScriptDockWidget* splitTarget);
+    QWidget* adsDockOf(const QString& objectName) const;
+    void report(int exitCode);
     static QRect globalRect(const QWidget* w);
     bool closeDock(ScriptDockWidget* dock);
 
@@ -81,7 +93,11 @@ private:
     void testClose();
     void testDropFile();
     void testExternalDockWidget();
-    void testNewDockIgnoresOldPlaceholder();
+    void testToolViewActions();
+    void testResetLayout();
+    void runDockTests();
+    void runSession1();
+    void runSession2();
     void testMinimumWidth();
     void testEqualSizes();
     void testLayoutRoundTrip();
@@ -89,6 +105,7 @@ private:
 
     MainWindow* m_mainWin;
     ScriptEditorOrganizer* m_seo;
+    QString m_mode;
     QString m_logFile;
     QList<QPointer<ScriptDockWidget>> m_keep; //!< script windows, that are part of the layout of the current test
     QStringList m_lines;

@@ -979,24 +979,20 @@ void MainApplication::setupApplication(
             this,
             &MainApplication::mainWindowCloseRequest);
 
-#ifdef ITOM_USE_ADS
         if (!m_scriptEditorOrganizer && m_mainWin)
         {
-            m_mainWin->restoreAdsScriptDockState();
+            m_mainWin->restoreDockLayout();
         }
-#endif
 
         if (m_scriptEditorOrganizer)
         {
             m_scriptEditorOrganizer->restoreScriptState();
 
-#ifdef ITOM_USE_ADS
             if (m_mainWin)
             {
                 // the positions of the script editors are restored after they have been loaded
-                m_mainWin->restoreAdsScriptDockState();
+                m_mainWin->restoreDockLayout();
             }
-#endif
 
             foreach (const QString& script, scriptsToOpen)
             {

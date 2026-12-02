@@ -1387,10 +1387,12 @@ ito::RetVal AddInManagerPrivate::initDockWidget(const ito::AddInBase *addIn)
             bool floating;
             bool visible;
             addIn->dockWidgetDefaultStyle(floating, visible, area);
-            // the main window of itom can dock the widget by another docking system. It is
-            // invoked by name, since this library does not know the class of the main window.
+            // the main window of itom docks the widget by its docking system. It is invoked by
+            // name, since this library does not know the class of the main window.
             if (win->metaObject()->indexOfMethod("addExternalDockWidget(int,QDockWidget*)") >= 0)
             {
+                // evaluated by the main window: the dock widget starts as floating window
+                dockWidget->setProperty("itomStartFloating", floating);
                 dockWidget->setVisible(visible);
                 QMetaObject::invokeMethod(
                     win,

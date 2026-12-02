@@ -54,12 +54,10 @@
 
 #include "../organizer/scriptEditorOrganizer.h"
 
-#ifdef ITOM_USE_ADS
-#include "adsScriptDockHost.h"
+#include "adsDockHost.h"
 
 //! default width of the toolbox columns left and right of the console in pixels
 static const int AdsToolColumnWidth = 300;
-#endif
 #include "../languageServer/languageServerManager.h"
 
 
@@ -118,9 +116,6 @@ MainWindow::MainWindow() :
     m_pythonInWaitingMode(false), m_isFullscreen(false), m_userDefinedActionCounter(0),
     m_plastFilesMenu(nullptr)
 {
-    // script tabs can be dropped to the main window (see DockDragDropController)
-    setAcceptDrops(true);
-
     // qDebug() << "mainWindow. Thread: " << QThread::currentThreadId ();
 #ifdef __APPLE__
     // Setting high res icon for OS X
@@ -146,30 +141,17 @@ MainWindow::MainWindow() :
 
     setUnifiedTitleAndToolBarOnMac(true);
 
-    setCorner(Qt::TopLeftCorner, Qt::LeftDockWidgetArea);
-    setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
-    setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
-    setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
-
-    // allow to split docking areas (nested docks) and to tabify dock widgets.
-    // GroupedDragging is not enabled, since floating tab groups are not compatible with the
-    // window mode of AbstractDockWidget (floatingWindow).
-    setDockOptions(QMainWindow::AnimatedDocks | QMainWindow::AllowNestedDocks |
-                   QMainWindow::AllowTabbedDocks);
-
     // content
     m_contentLayout = new QVBoxLayout();
     m_contentSplitter = new QSplitter(this);
     m_contentSplitter->setOrientation(Qt::Vertical);
     m_contentLayout->addWidget(m_contentSplitter);
 
-#ifdef ITOM_USE_ADS
-    // experimental: the console, the toolboxes and the script editors are docked by one dock
+    // the console, the toolboxes, the script editors and the figures are docked by one dock
     // manager of the Qt Advanced Docking System. The console is its fixed central widget.
-    m_adsScriptDockHost = new AdsScriptDockHost(this);
-    m_contentSplitter->addWidget(m_adsScriptDockHost->widget());
+    m_dockHost = new AdsDockHost(this);
+    m_contentSplitter->addWidget(m_dockHost->widget());
     m_contentSplitter->setCollapsible(0, false);
-#endif
 
     // user
     ito::UserOrganizer* uOrg = (UserOrganizer*)AppManagement::getUserOrganizer();
@@ -193,11 +175,7 @@ MainWindow::MainWindow() :
         // setCentralWidget(m_console);
         qDebug(".. console widget loaded");
 
-#ifdef ITOM_USE_ADS
-        m_adsScriptDockHost->setCentralWidget(m_console, "itomConsoleDock");
-#else
-        m_contentSplitter->addWidget(m_console);
-#endif
+        m_dockHost->setCentralWidget(m_console, "itomConsoleDock");
     }
 
     m_contentLayout->setContentsMargins(0, 0, 0, 0);
@@ -541,15 +519,11 @@ MainWindow::MainWindow() :
     // the layout after the creation of all built-in docks is the default layout (see mnuResetLayout)
     m_defaultLayoutState = saveState(LayoutStateVersion);
 
-#ifdef ITOM_USE_ADS
-    m_defaultAdsState = m_adsScriptDockHost->saveState();
-    m_adsScriptDockHost->setSideWidths(AdsToolColumnWidth);
-#endif
+    m_defaultAdsState = m_dockHost->saveState();
+    m_dockHost->setSideWidths(AdsToolColumnWidth);
 
-    AbstractDockWidget::setLayoutRestoring(true);
     const bool layoutRestored =
         restoreState(settings.value("state", "").toByteArray(), LayoutStateVersion);
-    AbstractDockWidget::setLayoutRestoring(false);
 
     if (!layoutRestored)
     {
@@ -635,14 +609,8 @@ MainWindow::~MainWindow()
         m_keptLayoutState.isEmpty() ? saveState(LayoutStateVersion) : m_keptLayoutState;
     settings->setValue("state", state);
 
-#ifdef ITOM_USE_ADS
-    if (m_adsScriptDockHost)
-    {
-        settings->setValue(
-            "adsDockState",
-            m_keptAdsState.isEmpty() ? m_adsScriptDockHost->saveState() : m_keptAdsState);
-    }
-#endif
+    settings->setValue(
+        "adsDockState", m_keptAdsState.isEmpty() ? m_dockHost->saveState() : m_keptAdsState);
 
     settings->endGroup();
 
@@ -792,28 +760,42 @@ void MainWindow::scriptEditorOrganizerAvailable()
 void MainWindow::addAbstractDock(
     AbstractDockWidget* dockWidget, Qt::DockWidgetArea area /*= Qt::TopDockWidgetArea*/)
 {
-#ifdef ITOM_USE_ADS
-    if (dockWidget && m_adsScriptDockHost && qobject_cast<ScriptDockWidget*>(dockWidget))
+    if (!dockWidget)
     {
-        // script editors are docked by the Qt Advanced Docking System
-        ScriptDockWidget* scriptDock = qobject_cast<ScriptDockWidget*>(dockWidget);
-        const bool hadParent = dockWidget->parent();
-        dockWidget->setParent(this);
-        scriptDock->setSingleEditorMode(true); // one tab of the docking system per script
-        m_adsScriptDockHost->addDock(dockWidget, area);
+        return;
+    }
 
-        if (!hadParent)
+    ScriptDockWidget* scriptDock = qobject_cast<ScriptDockWidget*>(dockWidget);
+    const bool hadParent = dockWidget->parent();
+    dockWidget->setParent(this);
+
+    if (scriptDock)
+    {
+        // one tab of the docking system per script. The docking system is also responsible
+        // for floating script windows.
+        scriptDock->setSingleEditorMode(true);
+        m_dockHost->addDock(dockWidget, area, AdsDockHost::Document, true);
+    }
+    else
+    {
+        // other dock widgets (e.g. figures) keep their own undocked window mode
+        m_dockHost->addDock(dockWidget, area, AdsDockHost::Document, false);
+    }
+
+    if (!hadParent)
+    {
+        if (dockWidget->docked())
         {
-            if (dockWidget->docked())
-            {
-                dockWidget->dockWidget();
-            }
-            else
-            {
-                dockWidget->undockWidget();
-            }
+            dockWidget->dockWidget();
         }
+        else
+        {
+            dockWidget->undockWidget();
+        }
+    }
 
+    if (scriptDock)
+    {
         connect(scriptDock, &ScriptDockWidget::dockStateChanged, [=](bool docked) {
             if (docked)
             {
@@ -832,6 +814,8 @@ void MainWindow::addAbstractDock(
 
         if (dockWidget->docked())
         {
+            // make the connection right here, since dockStateChanged is only emitted after
+            // the next change
             connect(
                 scriptDock,
                 &ScriptDockWidget::statusBarInformationChanged,
@@ -839,239 +823,73 @@ void MainWindow::addAbstractDock(
                 &MainWindow::scriptStatusBarInformationChanged,
                 Qt::UniqueConnection);
         }
-
-        return;
-    }
-#endif
-
-#ifdef ITOM_USE_ADS
-    if (dockWidget && m_adsScriptDockHost)
-    {
-        // other dock widgets (e.g. figures) are docked by the Qt Advanced Docking System, too.
-        // They keep their own undocked window mode.
-        const bool hadParent = dockWidget->parent();
-        dockWidget->setParent(this);
-        m_adsScriptDockHost->addDock(dockWidget, area, AdsScriptDockHost::Document, false);
-
-        if (!hadParent)
-        {
-            if (dockWidget->docked())
-            {
-                dockWidget->dockWidget();
-            }
-            else
-            {
-                dockWidget->undockWidget();
-            }
-        }
-
-        return;
-    }
-#endif
-
-    if (dockWidget)
-    {
-        bool hadParent = dockWidget->parent();
-        dockWidget->setParent(this);
-
-        if (!hadParent)
-        {
-            if (dockWidget->docked())
-            {
-                dockWidget->dockWidget();
-            }
-            else
-            {
-                dockWidget->undockWidget();
-            }
-        }
-
-        ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(dockWidget);
-
-        if (sdw)
-        {
-            connect(sdw, &ScriptDockWidget::dockStateChanged, [=](bool docked) {
-                if (docked)
-                {
-                    connect(
-                        sdw,
-                        &ScriptDockWidget::statusBarInformationChanged,
-                        this,
-                        &MainWindow::scriptStatusBarInformationChanged);
-                }
-                else
-                {
-                    disconnect(sdw, &ScriptDockWidget::statusBarInformationChanged, this, 0);
-                }
-            });
-        }
-
-        if (area == Qt::NoDockWidgetArea)
-        {
-            addDockWidget(Qt::TopDockWidgetArea, dockWidget);
-            dockWidget->setFloating(true);
-        }
-        else
-        {
-            // Script editors, that are restored from the last session, are put to their position
-            // of the saved layout, if it contains a dock widget with the same object name.
-            // restoreDockWidget has to be called before addDockWidget, else the dock widget stays
-            // in the given area. New script editors (e.g. created by a drop) must not be restored,
-            // since their object name can be the one of an older, closed script editor. Then,
-            // restoreDockWidget would move them to the position of this old editor.
-            bool restored = false;
-
-            if (sdw && sdw->property("itomRestoreDockPosition").toBool())
-            {
-                sdw->setProperty("itomRestoreDockPosition", QVariant());
-                AbstractDockWidget::setLayoutRestoring(true);
-                restored = restoreDockWidget(dockWidget);
-                AbstractDockWidget::setLayoutRestoring(false);
-            }
-
-            if (!restored)
-            {
-                addDockWidget(area, dockWidget);
-            }
-
-            dockWidget->setFloating(false);
-
-            if (restored)
-            {
-                // restoreDockWidget hides the dock widget
-                dockWidget->show();
-            }
-
-            if (sdw)
-            {
-                // make the connection right here, since dockStateChanged is only called after the
-                // next change
-                connect(
-                    sdw,
-                    &ScriptDockWidget::statusBarInformationChanged,
-                    this,
-                    &MainWindow::scriptStatusBarInformationChanged);
-            }
-        }
     }
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-//! slot invoked by ScriptEditorOrganizer, if any ScriptDockWidget should be removed from docking
-//! area
+//! slot invoked by ScriptEditorOrganizer or UiOrganizer, if a dock widget should be removed from
+//! the docking system
 /*!
-    notice, that even a ScriptDockWidget is actually undocked, it belongs to the docking area
-   NoDockWidgetArea
-
-    \param dockWidget ScriptDockWidget to remove from docking area
+    \param dockWidget dock widget to remove
 */
 void MainWindow::removeAbstractDock(AbstractDockWidget* dockWidget)
 {
-    if (dockWidget)
+    if (!dockWidget)
     {
-        ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(dockWidget);
-
-        if (sdw)
-        {
-            disconnect(sdw, &ScriptDockWidget::statusBarInformationChanged, this, 0);
-        }
-
-#ifdef ITOM_USE_ADS
-        if (m_adsScriptDockHost && m_adsScriptDockHost->contains(dockWidget))
-        {
-            m_adsScriptDockHost->removeDock(dockWidget);
-            dockWidget->setDockContainer(nullptr);
-            dockWidget->setParent(nullptr);
-            return;
-        }
-#endif
-
-        dockWidget->setParent(nullptr);
-        removeDockWidget(dockWidget);
+        return;
     }
+
+    ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(dockWidget);
+
+    if (sdw)
+    {
+        disconnect(sdw, &ScriptDockWidget::statusBarInformationChanged, this, 0);
+    }
+
+    m_dockHost->removeDock(dockWidget);
+    dockWidget->setDockContainer(nullptr);
+    dockWidget->setParent(nullptr);
 }
 
 //-------------------------------------------------------------------------------------
 void MainWindow::addExternalDockWidget(int area, QDockWidget* dockWidget)
 {
-    if (!dockWidget)
+    if (dockWidget)
     {
-        return;
+        m_dockHost->addPlainDock(dockWidget, (Qt::DockWidgetArea)area);
     }
-
-#ifdef ITOM_USE_ADS
-    if (m_adsScriptDockHost)
-    {
-        m_adsScriptDockHost->addPlainDock(dockWidget, (Qt::DockWidgetArea)area);
-        return;
-    }
-#endif
-
-    addDockWidget((Qt::DockWidgetArea)area, dockWidget);
 }
 
 //-------------------------------------------------------------------------------------
 void MainWindow::removeExternalDockWidget(QDockWidget* dockWidget)
 {
-    if (!dockWidget)
+    if (dockWidget)
     {
-        return;
+        m_dockHost->removePlainDock(dockWidget);
     }
-
-#ifdef ITOM_USE_ADS
-    if (m_adsScriptDockHost && m_adsScriptDockHost->containsPlain(dockWidget))
-    {
-        m_adsScriptDockHost->removePlainDock(dockWidget);
-        return;
-    }
-#endif
-
-    removeDockWidget(dockWidget);
 }
 
 //-------------------------------------------------------------------------------------
 //! adds a built-in toolbox to the given docking area
 void MainWindow::addToolDock(Qt::DockWidgetArea area, AbstractDockWidget* dock)
 {
-#ifdef ITOM_USE_ADS
-    if (m_adsScriptDockHost)
-    {
-        m_adsScriptDockHost->addDock(dock, area, AdsScriptDockHost::Tool);
-        return;
-    }
-#endif
-
-    addDockWidget(area, dock);
+    m_dockHost->addDock(dock, area, AdsDockHost::Tool);
 }
 
 //-------------------------------------------------------------------------------------
 //! moves the built-in toolbox second as tab to the toolbox first
 void MainWindow::tabifyToolDocks(AbstractDockWidget* first, AbstractDockWidget* second)
 {
-#ifdef ITOM_USE_ADS
-    if (m_adsScriptDockHost)
-    {
-        m_adsScriptDockHost->tabify(first, second);
-        return;
-    }
-#endif
-
-    tabifyDockWidget(first, second);
+    m_dockHost->tabify(first, second);
 }
 
-#ifdef ITOM_USE_ADS
 //-------------------------------------------------------------------------------------
-//! restores the layout of the script editors, that are docked by the Qt Advanced Docking System.
+//! restores the layout of the docking system (toolboxes, script editors) of the last session.
 /*!
     Call this method after the script editors of the last session have been loaded.
 */
-void MainWindow::restoreAdsScriptDockState()
+void MainWindow::restoreDockLayout()
 {
-    if (!m_adsScriptDockHost)
-    {
-        return;
-    }
-
     QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
     settings.beginGroup("MainWindow");
     const QByteArray state = settings.value("adsDockState").toByteArray();
@@ -1079,40 +897,29 @@ void MainWindow::restoreAdsScriptDockState()
 
     if (!state.isEmpty())
     {
-        m_adsScriptDockHost->restoreState(state);
+        m_dockHost->restoreState(state);
     }
 }
-#endif
 
 //-------------------------------------------------------------------------------------
 void MainWindow::keepLayoutStateForNextSession()
 {
     m_keptLayoutState = saveState(LayoutStateVersion);
-
-#ifdef ITOM_USE_ADS
-    if (m_adsScriptDockHost)
-    {
-        m_keptAdsState = m_adsScriptDockHost->saveState();
-    }
-#endif
+    m_keptAdsState = m_dockHost->saveState();
 }
 
 //-------------------------------------------------------------------------------------
 void MainWindow::discardKeptLayoutState()
 {
     m_keptLayoutState.clear();
-
-#ifdef ITOM_USE_ADS
     m_keptAdsState.clear();
-#endif
 }
 
 //-------------------------------------------------------------------------------------
 //! resets the position and visibility of all toolboxes and toolbars to the default layout
 /*!
-    Undocked built-in toolboxes are docked again. Script editors, that are docked, are
-    moved to the top docking area and tabified. Undocked script editors and figures
-    are not changed.
+    Undocked built-in toolboxes are docked again. Script editors and docked figures are
+    moved to the area above the console and tabified. Undocked figures are not changed.
 */
 void MainWindow::mnuResetLayout()
 {
@@ -1129,76 +936,16 @@ void MainWindow::mnuResetLayout()
         }
     }
 
-#ifdef ITOM_USE_ADS
-    if (m_adsScriptDockHost)
+    // the default layout contains the toolboxes only. The script editors and docked figures
+    // are put to the document area above the console again.
+    m_dockHost->restoreState(m_defaultAdsState);
+    m_dockHost->setSideWidths(AdsToolColumnWidth);
+    m_dockHost->moveAllToDocumentArea();
+
+    // tool bars of the main window
+    if (!restoreState(m_defaultLayoutState, LayoutStateVersion))
     {
-        // the default layout contains the toolboxes only. The script editors are added again.
-        m_adsScriptDockHost->restoreState(m_defaultAdsState);
-        m_adsScriptDockHost->setSideWidths(AdsToolColumnWidth);
-
-        foreach (QWidget* w, QApplication::allWidgets())
-        {
-            ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(w);
-
-            if (sdw && m_adsScriptDockHost->contains(sdw))
-            {
-                m_adsScriptDockHost->moveToDocumentArea(sdw);
-            }
-        }
-    }
-#endif
-
-    AbstractDockWidget::setLayoutRestoring(true);
-    const bool defaultLayoutRestored = restoreState(m_defaultLayoutState, LayoutStateVersion);
-    AbstractDockWidget::setLayoutRestoring(false);
-
-    if (!defaultLayoutRestored)
-    {
-        qDebug() << "the default layout could not be restored";
-        return;
-    }
-
-    // script editors are not part of the default layout
-    ScriptDockWidget* firstScriptDock = nullptr;
-
-    foreach (ScriptDockWidget* sdw, findChildren<ScriptDockWidget*>())
-    {
-#ifdef ITOM_USE_ADS
-        if (m_adsScriptDockHost && m_adsScriptDockHost->contains(sdw))
-        {
-            if (sdw->docked())
-            {
-                if (firstScriptDock)
-                {
-                    m_adsScriptDockHost->tabify(firstScriptDock, sdw);
-                }
-                else
-                {
-                    m_adsScriptDockHost->moveToArea(sdw, Qt::TopDockWidgetArea);
-                    firstScriptDock = sdw;
-                }
-            }
-
-            continue;
-        }
-#endif
-
-        if (sdw->docked())
-        {
-            removeDockWidget(sdw);
-            addDockWidget(Qt::TopDockWidgetArea, sdw);
-
-            if (firstScriptDock)
-            {
-                tabifyDockWidget(firstScriptDock, sdw);
-            }
-            else
-            {
-                firstScriptDock = sdw;
-            }
-
-            sdw->show();
-        }
+        qDebug() << "the default layout of the tool bars could not be restored";
     }
 }
 
@@ -1731,8 +1478,7 @@ void MainWindow::mnuViewAboutToShow()
 
         QMenu* dockWidgets = createPopupMenu();
 
-#ifdef ITOM_USE_ADS
-        if (m_adsScriptDockHost && !m_adsScriptDockHost->toolViewActions().isEmpty())
+        if (m_dockHost && !m_dockHost->toolViewActions().isEmpty())
         {
             // the toolboxes of the docking system are not known by the main window
             if (!dockWidgets)
@@ -1742,14 +1488,13 @@ void MainWindow::mnuViewAboutToShow()
             }
 
             QAction* firstAction = dockWidgets->actions().value(0, nullptr);
-            dockWidgets->insertActions(firstAction, m_adsScriptDockHost->toolViewActions());
+            dockWidgets->insertActions(firstAction, m_dockHost->toolViewActions());
 
             if (firstAction && !firstAction->isSeparator())
             {
                 dockWidgets->insertSeparator(firstAction);
             }
         }
-#endif
 
         if (dockWidgets)
         {

@@ -28,10 +28,9 @@
 #include "../widgets/scriptDockWidget.h"
 #include "../widgets/scriptEditorWidget.h"
 
-#ifdef ITOM_USE_ADS
-#include "../widgets/adsScriptDockHost.h"
+#include "../widgets/adsDockHost.h"
+#include <DockAreaWidget.h>
 #include <DockWidget.h>
-#endif
 
 #include <qapplication.h>
 #include <qcombobox.h>
@@ -41,19 +40,21 @@
 #include <qaction.h>
 #include <qdockwidget.h>
 #include <qfileinfo.h>
+#include <qsettings.h>
 #include <qlabel.h>
 #include <qtabbar.h>
 #include <qtextstream.h>
 #include <qthread.h>
 
-#include <iostream>
+#include <cstdio>
 
 namespace ito {
 
 //-------------------------------------------------------------------------------------
-DockSelfTest::DockSelfTest(const QString& logFile /*= QString()*/, QObject* parent /*= nullptr*/) :
-    QObject(parent), m_mainWin(nullptr), m_seo(nullptr), m_logFile(logFile), m_passed(0),
-    m_failed(0), m_skipped(0)
+DockSelfTest::DockSelfTest(
+    const QString& mode, const QString& logFile /*= QString()*/, QObject* parent /*= nullptr*/) :
+    QObject(parent), m_mainWin(nullptr), m_seo(nullptr), m_mode(mode), m_logFile(logFile),
+    m_passed(0), m_failed(0), m_skipped(0)
 {
 }
 
@@ -115,22 +116,8 @@ QList<ScriptDockWidget*> DockSelfTest::scriptDocks() const
 }
 
 //-------------------------------------------------------------------------------------
-ScriptDockWidget* DockSelfTest::dockWithMoreThanOneTab() const
-{
-    foreach (ScriptDockWidget* dock, scriptDocks())
-    {
-        if (dock->docked() && dock->getTabCount() > 1)
-        {
-            return dock;
-        }
-    }
-
-    return nullptr;
-}
-
-//-------------------------------------------------------------------------------------
 //! the reference script window of a test: the first window of the layout of this test. If there
-//! is none yet, it is the window with several tabs or (single editor mode) the visible window.
+//! is none yet, it is the visible script window.
 ScriptDockWidget* DockSelfTest::originDock()
 {
     foreach (const QPointer<ScriptDockWidget>& dock, m_keep)
@@ -141,17 +128,14 @@ ScriptDockWidget* DockSelfTest::originDock()
         }
     }
 
-    ScriptDockWidget* origin = dockWithMoreThanOneTab();
+    ScriptDockWidget* origin = nullptr;
 
-    if (!origin)
+    foreach (ScriptDockWidget* dock, scriptDocks())
     {
-        foreach (ScriptDockWidget* dock, scriptDocks())
+        if (dock->docked() && static_cast<QWidget*>(dock)->isVisible())
         {
-            if (dock->docked() && static_cast<QWidget*>(dock)->isVisible())
-            {
-                origin = dock;
-                break;
-            }
+            origin = dock;
+            break;
         }
     }
 
@@ -179,43 +163,40 @@ ScriptDockWidget* DockSelfTest::dockOfFile(const QString& filename) const
 }
 
 //-------------------------------------------------------------------------------------
-//! moves one script into a new script window at the given area or next to splitTarget.
-/*!
-    The script is the first tab of a script window with several tabs. In the single editor mode,
-    it is the script of a window, that is not yet part of the layout of this test.
-*/
-ScriptDockWidget* DockSelfTest::moveFirstTabToNewDock(
-    Qt::DockWidgetArea area, ScriptDockWidget* splitTarget)
+//! moves one script window, that is not yet part of the layout of this test, to the given side
+//! of the document area or to this side of splitTarget.
+ScriptDockWidget* DockSelfTest::moveNextDock(Qt::DockWidgetArea area, ScriptDockWidget* splitTarget)
 {
-    ScriptDockWidget* source = dockWithMoreThanOneTab();
+    AdsDockHost* host = m_mainWin->dockHost();
+    ScriptDockWidget* source = nullptr;
 
-    if (!source)
+    foreach (ScriptDockWidget* dock, scriptDocks())
     {
-        foreach (ScriptDockWidget* dock, scriptDocks())
+        if (dock->docked() && !m_keep.contains(dock))
         {
-            if (dock->docked() && dock->getTabCount() == 1 && !m_keep.contains(dock))
-            {
-                source = dock;
-                break;
-            }
+            source = dock;
+            break;
         }
     }
 
-    if (!source)
+    if (!source || !host->contains(source))
     {
         return nullptr;
     }
 
-    ScriptDockWidget* newDock =
-        m_seo->moveScriptEditorToNewDock(source->editorAtIndex(0), area, splitTarget);
-    wait();
-
-    if (newDock)
+    if (splitTarget)
     {
-        m_keep << newDock;
+        host->split(splitTarget, source, area);
+    }
+    else
+    {
+        host->moveToArea(source, area);
     }
 
-    return newDock;
+    source->raiseAndActivate();
+    wait();
+    m_keep << source;
+    return source;
 }
 
 //-------------------------------------------------------------------------------------
@@ -234,20 +215,40 @@ bool DockSelfTest::closeDock(ScriptDockWidget* dock)
 }
 
 //-------------------------------------------------------------------------------------
+//! file with the data, that the first session run passes to the second one
+static QString sessionDataFile()
+{
+    return QDir::temp().absoluteFilePath("itom_dockselftest_session.ini");
+}
+
+//-------------------------------------------------------------------------------------
+static QString sessionScriptFile(int index)
+{
+    return QDir::temp().absoluteFilePath(QString("itom_dockselftest_session%1.py").arg(index));
+}
+
+//-------------------------------------------------------------------------------------
 void DockSelfTest::run()
 {
     m_mainWin = qobject_cast<MainWindow*>(AppManagement::getMainWindow());
     m_seo = qobject_cast<ScriptEditorOrganizer*>(AppManagement::getScriptEditorOrganizer());
 
-#ifdef ITOM_USE_ADS
-    m_lines << "dock self test (script editors are docked by the Qt Advanced Docking System)";
-#else
-    m_lines << "dock self test (script editors are docked by the main window)";
-#endif
+    m_lines << QString("dock self test '%1'").arg(m_mode);
 
-    if (!m_mainWin || !m_seo)
+    if (!m_mainWin || !m_seo || !m_mainWin->dockHost())
     {
-        check("main window and script editor organizer are available", false);
+        check("main window, docking system and script editor organizer are available", false);
+        report(m_failed);
+        return;
+    }
+
+    const QRect oldGeometry = m_mainWin->geometry();
+    m_mainWin->setGeometry(0, 0, 1900, 1000); // enough space for several script windows
+    wait();
+
+    if (m_mode == "dockSession2")
+    {
+        runSession2();
     }
     else if (!scriptDocks().isEmpty())
     {
@@ -256,46 +257,35 @@ void DockSelfTest::run()
             false,
             "close all scripts and restart the test (the session of the settings file is restored)");
     }
+    else if (m_mode == "dockSession1")
+    {
+        runSession1();
+        return; // itom is closed by runSession1 like by a user
+    }
     else
     {
-        const QRect oldGeometry = m_mainWin->geometry();
-        m_mainWin->setGeometry(0, 0, 1900, 1000); // enough space for several script windows
-        wait();
-
-        testNewScript();
-        testMoveToAreas();
-        testSplit();
-        testUndockDock();
-        testClose();
-        cleanup();
-
-        testDropFile();
-        cleanup();
-
-        testExternalDockWidget();
-
-        testNewDockIgnoresOldPlaceholder();
-        cleanup();
-
-        testMinimumWidth();
-        cleanup();
-
-        testEqualSizes();
-        cleanup();
-
-        testLayoutRoundTrip();
-        cleanup();
-
-        m_mainWin->setGeometry(oldGeometry);
-        wait();
+        runDockTests();
     }
 
+    m_mainWin->setGeometry(oldGeometry);
+    wait();
+    report(m_failed);
+}
+
+//-------------------------------------------------------------------------------------
+//! prints the result and quits itom with the given exit code (negative: do not quit)
+void DockSelfTest::report(int exitCode)
+{
     m_lines << QString("passed: %1, failed: %2, skipped: %3").arg(m_passed).arg(m_failed).arg(m_skipped);
 
+    // std::cout is redirected to the console widget of itom: use the C stream
     foreach (const QString& line, m_lines)
     {
-        std::cout << line.toStdString() << std::endl;
+        fputs(line.toLocal8Bit().constData(), stdout);
+        fputc('\n', stdout);
     }
+
+    fflush(stdout);
 
     if (!m_logFile.isEmpty())
     {
@@ -308,7 +298,303 @@ void DockSelfTest::run()
         }
     }
 
-    QApplication::exit(m_failed);
+    if (exitCode >= 0)
+    {
+        QApplication::exit(exitCode);
+    }
+}
+
+//-------------------------------------------------------------------------------------
+void DockSelfTest::runDockTests()
+{
+    testNewScript();
+    testMoveToAreas();
+    testSplit();
+    testUndockDock();
+    testClose();
+    cleanup();
+
+    testDropFile();
+    cleanup();
+
+    testExternalDockWidget();
+
+    testToolViewActions();
+    testResetLayout();
+    cleanup();
+
+    testMinimumWidth();
+    cleanup();
+
+    testEqualSizes();
+    cleanup();
+
+    testLayoutRoundTrip();
+    cleanup();
+}
+
+//-------------------------------------------------------------------------------------
+//! the dock widget of the docking system with the given object name
+QWidget* DockSelfTest::adsDockOf(const QString& objectName) const
+{
+    foreach (QWidget* w, QApplication::allWidgets())
+    {
+        if (qobject_cast<ads::CDockWidget*>(w) && w->objectName() == objectName)
+        {
+            return w;
+        }
+    }
+
+    return nullptr;
+}
+
+//-------------------------------------------------------------------------------------
+//! the toolboxes can be hidden and shown by their actions of the view menu
+void DockSelfTest::testToolViewActions()
+{
+    const QList<QAction*> actions = m_mainWin->dockHost()->toolViewActions();
+    check("view actions: the toolboxes have view actions", !actions.isEmpty());
+
+    QAction* action = nullptr;
+    ads::CDockWidget* adsDock = nullptr;
+
+    // a toolbox, that is currently visible
+    foreach (QWidget* w, QApplication::allWidgets())
+    {
+        ads::CDockWidget* d = qobject_cast<ads::CDockWidget*>(w);
+
+        if (d && actions.contains(d->toggleViewAction()) && !d->isClosed() && d->isVisible())
+        {
+            adsDock = d;
+            action = d->toggleViewAction();
+            break;
+        }
+    }
+
+    if (!action)
+    {
+        check("view actions: a visible toolbox exists", false);
+        return;
+    }
+
+    AbstractDockWidget* toolbox = nullptr;
+
+    foreach (QWidget* w, QApplication::allWidgets())
+    {
+        AbstractDockWidget* d = qobject_cast<AbstractDockWidget*>(w);
+
+        if (d && d->objectName() == adsDock->objectName())
+        {
+            toolbox = d;
+        }
+    }
+
+    check("view actions: the action of a visible toolbox is checked", action->isChecked());
+    action->trigger();
+    wait();
+    check(
+        "view actions: the action hides the toolbox",
+        adsDock->isClosed() && !action->isChecked() && toolbox &&
+            !static_cast<QWidget*>(toolbox)->isVisible());
+
+    action->trigger();
+    wait();
+    check(
+        "view actions: the action shows the toolbox again",
+        !adsDock->isClosed() && action->isChecked() && toolbox &&
+            static_cast<QWidget*>(toolbox)->isVisible());
+}
+
+//-------------------------------------------------------------------------------------
+//! 'reset layout' shows hidden toolboxes again and puts all scripts into one tab group
+void DockSelfTest::testResetLayout()
+{
+    for (int i = 0; i < 3; ++i)
+    {
+        m_seo->newScript();
+    }
+
+    wait();
+
+    ScriptDockWidget* origin = originDock();
+    ScriptDockWidget* left = moveNextDock(Qt::LeftDockWidgetArea, nullptr);
+    ScriptDockWidget* bottom = moveNextDock(Qt::BottomDockWidgetArea, nullptr);
+    const QList<QAction*> actions = m_mainWin->dockHost()->toolViewActions();
+    QAction* action = nullptr;
+
+    foreach (QAction* a, actions)
+    {
+        if (a->isChecked())
+        {
+            action = a;
+            break;
+        }
+    }
+
+    if (!origin || !left || !bottom || !action)
+    {
+        check("reset layout: preparation", false);
+        return;
+    }
+
+    action->trigger(); // hide one toolbox
+    wait();
+    check("reset layout: a toolbox is hidden before", !action->isChecked());
+
+    ads::CDockWidget* a0 = qobject_cast<ads::CDockWidget*>(adsDockOf(origin->objectName()));
+    ads::CDockWidget* a1 = qobject_cast<ads::CDockWidget*>(adsDockOf(left->objectName()));
+    ads::CDockWidget* a2 = qobject_cast<ads::CDockWidget*>(adsDockOf(bottom->objectName()));
+
+    check(
+        "reset layout: the scripts are in different tab groups before",
+        a0 && a1 && a2 && a0->dockAreaWidget() != a1->dockAreaWidget() &&
+            a0->dockAreaWidget() != a2->dockAreaWidget() &&
+            a1->dockAreaWidget() != a2->dockAreaWidget());
+
+    QMetaObject::invokeMethod(m_mainWin, "mnuResetLayout");
+    wait(400);
+
+    check("reset layout: the hidden toolbox is visible again", action->isChecked());
+
+    check(
+        "reset layout: all scripts are still open",
+        a0 && a1 && a2 && !a0->isClosed() && !a1->isClosed() && !a2->isClosed() &&
+            scriptDocks().size() == 3);
+    check(
+        "reset layout: all scripts are tabs of one group",
+        a0 && a1 && a2 && a0->dockAreaWidget() && a0->dockAreaWidget() == a1->dockAreaWidget() &&
+            a1->dockAreaWidget() == a2->dockAreaWidget());
+}
+
+//-------------------------------------------------------------------------------------
+//! first run of the session test: opens three scripts, arranges them and closes itom
+void DockSelfTest::runSession1()
+{
+    QSettings data(sessionDataFile(), QSettings::IniFormat);
+    data.clear();
+
+    for (int i = 0; i < 3; ++i)
+    {
+        QFile file(sessionScriptFile(i));
+
+        if (file.open(QIODevice::WriteOnly | QIODevice::Text))
+        {
+            file.write("x = 1\n");
+            file.close();
+        }
+
+        m_seo->openScript(sessionScriptFile(i), nullptr);
+        wait(300);
+    }
+
+    ScriptDockWidget* d0 = dockOfFile(sessionScriptFile(0));
+    ScriptDockWidget* d1 = dockOfFile(sessionScriptFile(1));
+    ScriptDockWidget* d2 = dockOfFile(sessionScriptFile(2));
+    check(
+        "session 1: three scripts are open in three script windows",
+        d0 && d1 && d2 && d0 != d1 && d1 != d2 && scriptDocks().size() == 3);
+
+    if (d0 && d1 && d2)
+    {
+        AdsDockHost* host = m_mainWin->dockHost();
+        host->moveToArea(d1, Qt::LeftDockWidgetArea);
+        host->split(d0, d2, Qt::BottomDockWidgetArea);
+        wait(400);
+
+        const QList<ScriptDockWidget*> docks = QList<ScriptDockWidget*>() << d0 << d1 << d2;
+
+        for (int i = 0; i < 3; ++i)
+        {
+            check(
+                QString("session 1: script %1 is visible").arg(i),
+                static_cast<QWidget*>(docks[i])->isVisible());
+            data.setValue(QString("rect%1").arg(i), globalRect(docks[i]));
+        }
+
+        check(
+            "session 1: the scripts are at different positions",
+            globalRect(d0) != globalRect(d1) && globalRect(d0) != globalRect(d2));
+    }
+
+    // itom is closed like by a user. The question 'Do you really want to exit?' is disabled
+    // for this and set to its old value again by the second run.
+    QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
+    settings.beginGroup("MainWindow");
+    data.setValue("askBeforeClose", settings.value("askBeforeClose", true));
+    settings.setValue("askBeforeClose", false);
+    settings.endGroup();
+    settings.sync();
+
+    data.setValue("failed", m_failed);
+    data.sync();
+
+    report(-1);
+    m_mainWin->close();
+}
+
+//-------------------------------------------------------------------------------------
+//! second run of the session test: the scripts of the first run are open at the same positions
+void DockSelfTest::runSession2()
+{
+    QSettings data(sessionDataFile(), QSettings::IniFormat);
+
+    if (!data.contains("failed"))
+    {
+        check("session 2: the first run (selftest=dockSession1) has been executed before", false);
+        return;
+    }
+
+    {
+        QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
+        settings.beginGroup("MainWindow");
+        settings.setValue("askBeforeClose", data.value("askBeforeClose", true));
+        settings.endGroup();
+    }
+
+    check("session 2: the first run had no failed cases", data.value("failed").toInt() == 0);
+    check(
+        "session 2: three script windows are restored",
+        scriptDocks().size() == 3,
+        QString("%1 windows").arg(scriptDocks().size()));
+
+    for (int i = 0; i < 3; ++i)
+    {
+        ScriptDockWidget* dock = dockOfFile(sessionScriptFile(i));
+        const QRect expected = data.value(QString("rect%1").arg(i)).toRect();
+
+        if (!dock)
+        {
+            check(QString("session 2: script %1 is open").arg(i), false);
+            continue;
+        }
+
+        const QRect r = globalRect(dock);
+        check(
+            QString("session 2: script %1 is in its own window at its old position").arg(i),
+            dock->getTabCount() == 1 && static_cast<QWidget*>(dock)->isVisible() &&
+                qAbs(r.left() - expected.left()) <= 6 && qAbs(r.top() - expected.top()) <= 6 &&
+                qAbs(r.width() - expected.width()) <= 6 &&
+                qAbs(r.height() - expected.height()) <= 6,
+            QString("%1,%2 %3x%4 instead of %5,%6 %7x%8")
+                .arg(r.left())
+                .arg(r.top())
+                .arg(r.width())
+                .arg(r.height())
+                .arg(expected.left())
+                .arg(expected.top())
+                .arg(expected.width())
+                .arg(expected.height()));
+    }
+
+    // leave an empty session
+    cleanup();
+    m_seo->saveScriptState();
+    QFile::remove(sessionDataFile());
+
+    for (int i = 0; i < 3; ++i)
+    {
+        QFile::remove(sessionScriptFile(i));
+    }
 }
 
 //-------------------------------------------------------------------------------------
@@ -354,33 +640,22 @@ void DockSelfTest::testNewScript()
     check("newScript: six scripts are open", tabCount == 6, QString::number(tabCount));
     check("newScript: all script windows are docked", allDocked);
 
-    if (!docks.isEmpty() && docks[0]->singleEditorMode())
-    {
-        check(
-            "newScript: every script has its own script window (single editor mode)",
-            docks.size() == 6,
-            QString("%1 windows").arg(docks.size()));
-    }
-    else
-    {
-        check(
-            "newScript: all scripts are tabs of one script window",
-            docks.size() == 1,
-            QString("%1 windows").arg(docks.size()));
-    }
+    check(
+        "newScript: every script has its own script window",
+        docks.size() == 6,
+        QString("%1 windows").arg(docks.size()));
 
     ScriptDockWidget* origin = originDock();
     check("newScript: a script window is visible", origin && static_cast<QWidget*>(origin)->isVisible());
 
-    if (origin && origin->singleEditorMode())
+    if (origin)
     {
         const QTabBar* tabBar = origin->findChild<QTabBar*>();
         check(
-            "newScript: the tab bar of a script window with one script is hidden (single editor mode)",
+            "newScript: the own tab bar of a script window with one script is hidden",
             tabBar && !tabBar->isVisible());
     }
 
-#ifdef ITOM_USE_ADS
     if (origin)
     {
         const QString shortTitle = origin->property("dockTabTitle").toString();
@@ -399,7 +674,6 @@ void DockSelfTest::testNewScript()
             !shortTitle.isEmpty() && adsTitle == shortTitle,
             QString("tab title '%1', short name '%2'").arg(adsTitle, shortTitle));
     }
-#endif
 }
 
 //-------------------------------------------------------------------------------------
@@ -427,15 +701,13 @@ void DockSelfTest::testMoveToAreas()
 
     for (const Case& c : cases)
     {
-        // in the single editor mode, the source window is closed, since it is empty then
         const int countBefore = scriptDocks().size();
-        ScriptDockWidget* dock = moveFirstTabToNewDock(c.area, nullptr);
-        const QString name = QString("move tab to the %1 area").arg(c.name);
-        const int expectedCount = origin->singleEditorMode() ? countBefore : countBefore + 1;
+        ScriptDockWidget* dock = moveNextDock(c.area, nullptr);
+        const QString name = QString("move script to the %1 side").arg(c.name);
 
-        if (!dock || scriptDocks().size() != expectedCount)
+        if (!dock || scriptDocks().size() != countBefore)
         {
-            check(name + ": a new script window is created", false);
+            check(name + ": the script window is moved", false);
             continue;
         }
 
@@ -443,12 +715,6 @@ void DockSelfTest::testMoveToAreas()
             name + ": the new script window is docked and visible",
             dock->docked() && static_cast<QWidget*>(dock)->isVisible());
 
-#ifndef ITOM_USE_ADS
-        check(
-            name + ": it is in the requested area of the main window",
-            m_mainWin->dockWidgetArea(dock) == c.area,
-            QString("area is %1").arg(m_mainWin->dockWidgetArea(dock)));
-#endif
 
         const QPoint newCenter = globalRect(dock).center();
         const QPoint originCenter = globalRect(origin).center();
@@ -490,7 +756,7 @@ void DockSelfTest::testSplit()
         return;
     }
 
-    ScriptDockWidget* dock = moveFirstTabToNewDock(Qt::RightDockWidgetArea, target);
+    ScriptDockWidget* dock = moveNextDock(Qt::RightDockWidgetArea, target);
 
     if (!dock)
     {
@@ -531,12 +797,8 @@ void DockSelfTest::testUndockDock()
     dock->undockWidget();
     wait();
 
-#ifdef ITOM_USE_ADS
     // floating windows are done by the docking system only
     check("undock: the request is ignored, the script window is still docked", dock->docked());
-#else
-    check("undock: the script window is undocked", !dock->docked());
-#endif
 
     check("undock: no script window is lost", scriptDocks().size() == count);
 
@@ -570,11 +832,9 @@ void DockSelfTest::testUndockDock()
     wait();
     check("activate: the script window is visible", static_cast<QWidget*>(dock)->isVisible());
 
-#ifdef ITOM_USE_ADS
     check(
         "dock again: the script window is still hosted by the docking system",
-        m_mainWin->adsScriptDockHost() && m_mainWin->adsScriptDockHost()->contains(dock));
-#endif
+        m_mainWin->dockHost() && m_mainWin->dockHost()->contains(dock));
 }
 
 //-------------------------------------------------------------------------------------
@@ -604,8 +864,7 @@ void DockSelfTest::testExternalDockWidget()
     wait();
     check("external dock widget: it is visible after it has been added", dock->isVisible());
 
-#ifdef ITOM_USE_ADS
-    AdsScriptDockHost* host = m_mainWin->adsScriptDockHost();
+    AdsDockHost* host = m_mainWin->dockHost();
     check("external dock widget: it is hosted by the docking system", host && host->containsPlain(dock));
 
     QAction* viewAction = nullptr;
@@ -622,17 +881,20 @@ void DockSelfTest::testExternalDockWidget()
     }
 
     check("external dock widget: it has a view action", viewAction != nullptr);
-#else
-    check(
-        "external dock widget: it is in the right area of the main window",
-        m_mainWin->dockWidgetArea(dock) == Qt::RightDockWidgetArea);
-#endif
+
+    // plugins use this signal (ito::AddInBase::dockWidgetVisibilityChanged)
+    QList<bool> visibilityChanges;
+    connect(dock, &QDockWidget::visibilityChanged, this, [&visibilityChanges](bool visible) {
+        visibilityChanges << visible;
+    });
 
     dock->hide();
     wait();
     check("external dock widget: it can be hidden", !dock->isVisible());
+    check(
+        "external dock widget: visibilityChanged(false) is emitted, if it is hidden",
+        !visibilityChanges.isEmpty() && visibilityChanges.last() == false);
 
-#ifdef ITOM_USE_ADS
     check("external dock widget: its view action is unchecked then", viewAction && !viewAction->isChecked());
 
     if (viewAction)
@@ -640,19 +902,16 @@ void DockSelfTest::testExternalDockWidget()
         viewAction->trigger(); // show it again by the view action
         wait();
         check("external dock widget: the view action shows it again", dock->isVisible());
+        check(
+            "external dock widget: visibilityChanged(true) is emitted, if it is shown",
+            !visibilityChanges.isEmpty() && visibilityChanges.last() == true);
     }
-#else
-    dock->show();
-    wait();
-    check("external dock widget: it can be shown again", dock->isVisible());
-#endif
 
+    disconnect(dock, &QDockWidget::visibilityChanged, this, nullptr);
     m_mainWin->removeExternalDockWidget(dock);
     wait();
 
-#ifdef ITOM_USE_ADS
     check("external dock widget: it is not hosted any more after its removal", host && !host->containsPlain(dock));
-#endif
 
     delete dock;
     wait();
@@ -684,7 +943,7 @@ void DockSelfTest::testDropFile()
 
     // two script windows side by side. The right one is the active one.
     ScriptDockWidget* left = originDock();
-    ScriptDockWidget* right = left ? moveFirstTabToNewDock(Qt::RightDockWidgetArea, left) : nullptr;
+    ScriptDockWidget* right = left ? moveNextDock(Qt::RightDockWidgetArea, left) : nullptr;
 
     if (!left || !right || left->getTabCount() < 1)
     {
@@ -698,7 +957,6 @@ void DockSelfTest::testDropFile()
     wait();
 
     const QRect leftRect = globalRect(left);
-    const bool singleEditorMode = left->singleEditorMode();
     ScriptEditorWidget* editor = left->editorAtIndex(left->getCurrentIndex());
 
     // ScriptEditorWidget::dropEvent tells the organizer, that its script window is the active one
@@ -723,121 +981,20 @@ void DockSelfTest::testDropFile()
 
     if (dock)
     {
-        if (singleEditorMode)
-        {
-            const QRect r = globalRect(dock);
-            check(
-                "drop file: the file is a new tab at the place of the script, where it was dropped",
-                dock != right && qAbs(r.left() - leftRect.left()) <= 4 &&
-                    qAbs(r.width() - leftRect.width()) <= 4,
-                QString("left %1, width %2 instead of left %3, width %4")
-                    .arg(r.left())
-                    .arg(r.width())
-                    .arg(leftRect.left())
-                    .arg(leftRect.width()));
-        }
-        else
-        {
-            check(
-                "drop file: the file is a new tab of the script window, where it was dropped",
-                dock == left);
-        }
+        const QRect r = globalRect(dock);
+        check(
+            "drop file: the file is a new tab at the place of the script, where it was dropped",
+            dock != right && qAbs(r.left() - leftRect.left()) <= 4 &&
+                qAbs(r.width() - leftRect.width()) <= 4,
+            QString("left %1, width %2 instead of left %3, width %4")
+                .arg(r.left())
+                .arg(r.width())
+                .arg(leftRect.left())
+                .arg(leftRect.width()));
     }
 
     cleanup();
     QFile::remove(filename);
-}
-
-//-------------------------------------------------------------------------------------
-//! regression test: a new script window must not be put to the position of an older, closed
-//! script window with the same object name, that is still part of a restored layout.
-void DockSelfTest::testNewDockIgnoresOldPlaceholder()
-{
-#ifdef ITOM_USE_ADS
-    skip("new window ignores the position of a closed window", "only relevant for the docking by the main window");
-#else
-    for (int i = 0; i < 6; ++i)
-    {
-        m_seo->newScript();
-    }
-
-    wait();
-
-    const QString prefix = "new window ignores the position of a closed window: ";
-
-    // 1. a closed script window leaves a placeholder with its object name in the layout of the
-    //    main window. A new window with the same name must not be put to this placeholder.
-    ScriptDockWidget* first = moveFirstTabToNewDock(Qt::LeftDockWidgetArea, nullptr);
-
-    if (!first)
-    {
-        check(prefix + "preparation", false);
-        return;
-    }
-
-    const QString firstName = first->objectName();
-    check(
-        prefix + "the first window is in the left area",
-        m_mainWin->dockWidgetArea(first) == Qt::LeftDockWidgetArea,
-        QString("area is %1").arg(m_mainWin->dockWidgetArea(first)));
-    closeDock(first);
-
-    ScriptDockWidget* dock = moveFirstTabToNewDock(Qt::RightDockWidgetArea, nullptr);
-
-    if (!dock)
-    {
-        check(prefix + "a new window is created", false);
-        return;
-    }
-
-    check(
-        prefix + "the object name of the closed window is reused",
-        dock->objectName() == firstName,
-        QString("%1 instead of %2 (the test does not cover the bug any more)").arg(dock->objectName(), firstName));
-    check(
-        prefix + "the new window is in the requested right area",
-        m_mainWin->dockWidgetArea(dock) == Qt::RightDockWidgetArea,
-        QString("area is %1").arg(m_mainWin->dockWidgetArea(dock)));
-
-    // 2. the same with a restored layout (like the layout of the last session at startup)
-    ScriptDockWidget* second = moveFirstTabToNewDock(Qt::LeftDockWidgetArea, nullptr);
-
-    if (!second)
-    {
-        check(prefix + "preparation of the restored layout", false);
-        return;
-    }
-
-    const QString secondName = second->objectName();
-    check(
-        prefix + "the second window is in the left area",
-        m_mainWin->dockWidgetArea(second) == Qt::LeftDockWidgetArea,
-        QString("area is %1").arg(m_mainWin->dockWidgetArea(second)));
-
-    const QByteArray state = m_mainWin->saveState();
-    closeDock(second);
-    m_mainWin->restoreState(state);
-    wait();
-
-    m_seo->newScript();
-    wait();
-    dock = moveFirstTabToNewDock(Qt::BottomDockWidgetArea, nullptr);
-
-    if (!dock)
-    {
-        check(prefix + "a new window is created after the restored layout", false);
-        return;
-    }
-
-    check(
-        prefix + "the object name is reused after the restored layout",
-        dock->objectName() == secondName,
-        QString("%1 instead of %2 (the test does not cover the bug any more)").arg(dock->objectName(), secondName));
-    check(
-        prefix + "the new window is in the requested bottom area after the restored layout",
-        m_mainWin->dockWidgetArea(dock) == Qt::BottomDockWidgetArea,
-        QString("area is %1").arg(m_mainWin->dockWidgetArea(dock)));
-#endif
 }
 
 //-------------------------------------------------------------------------------------
@@ -865,16 +1022,7 @@ void DockSelfTest::testMinimumWidth()
     m_seo->openScript(filename, nullptr);
     wait(1500); // the outline is parsed asynchronously
 
-    // the script is moved to a new window: its combo boxes are shown for the first time,
-    // while the long names are already known.
     ScriptDockWidget* dock = dockOfFile(filename);
-
-    if (dock && dock->getTabCount() > 1)
-    {
-        dock = m_seo->moveScriptEditorToNewDock(
-            dock->editorAtIndex(dock->getCurrentIndex()), Qt::RightDockWidgetArea, nullptr);
-        wait(1500);
-    }
 
     if (!dock)
     {
@@ -920,9 +1068,6 @@ void DockSelfTest::testMinimumWidth()
 //! a new script window shares the space equally with the existing ones
 void DockSelfTest::testEqualSizes()
 {
-#ifndef ITOM_USE_ADS
-    skip("equal sizes", "only implemented for the Qt Advanced Docking System");
-#else
     for (int i = 0; i < 4; ++i)
     {
         m_seo->newScript();
@@ -931,7 +1076,7 @@ void DockSelfTest::testEqualSizes()
     wait();
 
     ScriptDockWidget* origin = originDock();
-    ScriptDockWidget* right1 = moveFirstTabToNewDock(Qt::RightDockWidgetArea, origin);
+    ScriptDockWidget* right1 = moveNextDock(Qt::RightDockWidgetArea, origin);
 
     if (!origin || !right1)
     {
@@ -944,7 +1089,7 @@ void DockSelfTest::testEqualSizes()
         qAbs(globalRect(origin).width() - globalRect(right1).width()) <= 4,
         QString("%1 and %2 px").arg(globalRect(origin).width()).arg(globalRect(right1).width()));
 
-    ScriptDockWidget* right2 = moveFirstTabToNewDock(Qt::RightDockWidgetArea, right1);
+    ScriptDockWidget* right2 = moveNextDock(Qt::RightDockWidgetArea, right1);
 
     if (right2)
     {
@@ -957,7 +1102,7 @@ void DockSelfTest::testEqualSizes()
             QString("%1, %2 and %3 px").arg(w0).arg(w1).arg(w2));
     }
 
-    ScriptDockWidget* below = moveFirstTabToNewDock(Qt::BottomDockWidgetArea, origin);
+    ScriptDockWidget* below = moveNextDock(Qt::BottomDockWidgetArea, origin);
 
     if (below)
     {
@@ -970,17 +1115,13 @@ void DockSelfTest::testEqualSizes()
     {
         check("equal sizes: the split window is created", false);
     }
-#endif
 }
 
 //-------------------------------------------------------------------------------------
 //! the saved layout of the docking system can be restored
 void DockSelfTest::testLayoutRoundTrip()
 {
-#ifndef ITOM_USE_ADS
-    skip("layout round trip", "only implemented for the Qt Advanced Docking System");
-#else
-    AdsScriptDockHost* host = m_mainWin->adsScriptDockHost();
+    AdsDockHost* host = m_mainWin->dockHost();
 
     for (int i = 0; i < 3; ++i)
     {
@@ -990,8 +1131,8 @@ void DockSelfTest::testLayoutRoundTrip()
     wait();
 
     ScriptDockWidget* origin = originDock();
-    ScriptDockWidget* left = moveFirstTabToNewDock(Qt::LeftDockWidgetArea, nullptr);
-    ScriptDockWidget* bottom = moveFirstTabToNewDock(Qt::BottomDockWidgetArea, nullptr);
+    ScriptDockWidget* left = moveNextDock(Qt::LeftDockWidgetArea, nullptr);
+    ScriptDockWidget* bottom = moveNextDock(Qt::BottomDockWidgetArea, nullptr);
 
     if (!host || !origin || !left || !bottom)
     {
@@ -1022,7 +1163,6 @@ void DockSelfTest::testLayoutRoundTrip()
     check("layout round trip: the first script window is at its old position", similar(globalRect(origin), originRect));
     check("layout round trip: the left script window is at its old position", similar(globalRect(left), leftRect));
     check("layout round trip: the bottom script window is at its old position", similar(globalRect(bottom), bottomRect));
-#endif
 }
 
 } // end namespace ito
