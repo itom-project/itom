@@ -96,6 +96,31 @@ endif()
 
 message(STATUS "Qt Advanced Docking System ${qtadvanceddocking-qt6_VERSION} found (${qtadvanceddocking-qt6_DIR})")
 
+# QTADS_BINARY_DIR: directory of the shared library of ADS (Windows: the dll). Like the
+# directories of Qt or OpenCV, it has to be part of the PATH to run itom. It is added to
+# itom.bat, itomd.bat, to the environment of the Visual Studio debugger and to the settings of
+# the Google Test Adapter, and it is used by the Windows setup.
+set(_qtads_location "")
+get_target_property(_qtads_configs ads::qtadvanceddocking-qt6 IMPORTED_CONFIGURATIONS)
+
+foreach(_qtads_config IN LISTS _qtads_configs)
+    get_target_property(_qtads_config_location ads::qtadvanceddocking-qt6 IMPORTED_LOCATION_${_qtads_config})
+
+    if(_qtads_config_location AND NOT _qtads_location)
+        set(_qtads_location "${_qtads_config_location}")
+    endif()
+endforeach()
+
+if(_qtads_location)
+    get_filename_component(_qtads_binary_dir "${_qtads_location}" DIRECTORY)
+else()
+    # default layout of an installation of ADS: <prefix>/lib/cmake/qtadvanceddocking-qt6, <prefix>/bin
+    get_filename_component(_qtads_binary_dir "${qtadvanceddocking-qt6_DIR}/../../../bin" ABSOLUTE)
+endif()
+
+set(QTADS_BINARY_DIR "${_qtads_binary_dir}" CACHE INTERNAL "Directory of the shared library of the Qt Advanced Docking System")
+message(STATUS "Qt Advanced Docking System, directory of the shared library: ${QTADS_BINARY_DIR}")
+
 find_package(Python 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
 
 if (${Python_VERSION} VERSION_LESS "3.5.0")
@@ -962,6 +987,13 @@ endif()
 
 # docking system of the main window
 target_link_libraries(${target_name} ads::qtadvanceddocking-qt6)
+
+if(MSVC)
+    # Visual Studio: the debugger (F5) starts itom with the same PATH as itom.bat / itomd.bat,
+    # such that the dlls of Qt, the Qt Advanced Docking System, OpenCV, Python, ... are found.
+    set_target_properties(${target_name} PROPERTIES
+        VS_DEBUGGER_ENVIRONMENT "PATH=${QT_BINARY_DIR};${QTADS_BINARY_DIR};${OpenCV_DIR}/../bin;${PCL_DIR}/../bin;${Python_ROOT_DIR};$<IF:$<CONFIG:Debug>,${Boost_LIBRARY_DIR_DEBUG},${Boost_LIBRARY_DIR_RELEASE}>;${VTK_DIR}/../../../bin;%PATH%")
+endif()
 
 if(BUILD_UNITTEST)
     # register the self tests of the docking system with ctest (only effective if

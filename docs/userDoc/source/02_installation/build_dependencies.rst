@@ -213,8 +213,11 @@ compiler as |itom|.
    **qtadvanceddocking-qt6_DIR** to the folder ``lib/cmake/qtadvanceddocking-qt6`` of the installation, or add the
    install folder to **CMAKE_PREFIX_PATH** or set the environment variable **QTADS_ROOT** to it.
 
-ADS is linked as shared library. Windows: add the folder ``bin`` of the installation to the path variable
-(the *external* project writes ``itom_external_env.bat`` for this). Linux: ADS requires the private headers of
+ADS is linked as shared library. Windows: the folder ``bin`` of the installation (it contains
+``qtadvanceddocking-qt6.dll`` and the debug version ``qtadvanceddocking-qt6d.dll``) is added to the path by
+``itom.bat`` and ``itomd.bat`` in the build folder of |itom| and to the environment of the Visual Studio debugger of
+the project *qitom*. To start ``qitom.exe`` directly, add this folder to the path variable like the folders of Qt and
+OpenCV (the *external* project writes ``itom_external_env.bat`` for this). Linux: ADS requires the private headers of
 QtGui (e.g. package ``qt6-base-private-dev``) and the development package of xcb (``libxcb1-dev``).
 
 

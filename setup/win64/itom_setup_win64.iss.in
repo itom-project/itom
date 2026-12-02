@@ -11,7 +11,7 @@
 #define SourceDirItomBuild "${CMAKE_CURRENT_BINARY_DIR}"
 #define SourceDirQT "${QT_BINARY_DIR}"
 #define SourceDirOpenCV "${OpenCV_DIR}/../bin"
-#define SourceDirQtAds "${qtadvanceddocking-qt6_DIR}/../../../bin"
+#define SourceDirQtAds "${QTADS_BINARY_DIR}"
 #define SourceQTVersion "${BUILD_QTVERSION}"
 #define SourceDirPCL "${PCL_DIR}/.."
 #define SourceDirVTK "${VTK_DIR}/../../.."
