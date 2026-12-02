@@ -183,9 +183,6 @@ AdsDockHost::AdsDockHost(QWidget* parent /*= nullptr*/) :
         QMetaObject::invokeMethod(this, [this]() { syncMenuBars(); }, Qt::QueuedConnection);
     });
     m_manager->hide(); // shown with the first docked widget
-
-    // drop preview for dragged files (see setFileDropPreview)
-    qApp->installEventFilter(new AdsFileDragFilter(this));
 }
 
 //-------------------------------------------------------------------------------------
@@ -701,9 +698,11 @@ void AdsDockHost::addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area)
     }
 
     // the dock widget itself is the content. Its title bar and docking features are not used.
+    // It stays closable: otherwise its toggle view action is disabled, that is used by
+    // plots and plugins to show or hide their toolbox.
     dock->setParent(entry.holder);
     layout->addWidget(dock);
-    dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
+    dock->setFeatures(QDockWidget::DockWidgetClosable);
     dock->setTitleBarWidget(new QWidget(dock));
 
     m_plainEntries[dock] = entry;
@@ -728,12 +727,51 @@ void AdsDockHost::addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area)
 
     connect(dock, &QObject::destroyed, this, [this, dock]() { forgetPlainDock(dock, false); });
 
+    // The holder is destroyed before the dock widget, if the dock manager itself is destroyed
+    // (e.g. a figure window is closed). The dock manager must not be accessed any more then.
+    connect(entry.holder, &QObject::destroyed, this, [this, dock]() {
+        m_plainEntries.remove(dock);
+        m_plainOrder.removeAll(dock);
+    });
+
     dock->installEventFilter(this);
 
     m_updating = true;
     dock->setVisible(!hidden);
     adsDock->toggleView(!hidden);
     m_updating = false;
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::tabifyPlain(QDockWidget* first, QDockWidget* second)
+{
+    ads::CDockWidget* adsFirst = m_plainEntries.value(first).adsDock;
+    ads::CDockWidget* adsSecond = m_plainEntries.value(second).adsDock;
+
+    if (m_manager && adsFirst && adsSecond && adsFirst != adsSecond && adsFirst->dockAreaWidget())
+    {
+        ads::CDockWidget* currentBefore = adsFirst->dockAreaWidget()->currentDockWidget();
+        m_manager->addDockWidget(ads::CenterDockWidgetArea, adsSecond, adsFirst->dockAreaWidget());
+
+        if (currentBefore)
+        {
+            // like QMainWindow::tabifyDockWidget: the visible tab does not change
+            currentBefore->setAsCurrentTab();
+        }
+    }
+}
+
+//-------------------------------------------------------------------------------------
+void AdsDockHost::raisePlain(QDockWidget* dock)
+{
+    ads::CDockWidget* adsDock = m_plainEntries.value(dock).adsDock;
+
+    if (adsDock && !adsDock->isClosed())
+    {
+        m_updating = true;
+        adsDock->setAsCurrentTab();
+        m_updating = false;
+    }
 }
 
 //-------------------------------------------------------------------------------------
@@ -925,6 +963,12 @@ void AdsDockHost::setFileDropPreview(AbstractDockWidget* dock, bool enabled)
     if (it != m_entries.end())
     {
         it->fileDropPreview = enabled;
+
+        if (enabled && !m_fileDragFilter)
+        {
+            m_fileDragFilter = new AdsFileDragFilter(this);
+            qApp->installEventFilter(m_fileDragFilter);
+        }
     }
 }
 

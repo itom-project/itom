@@ -58,6 +58,10 @@ class AbstractDockWidget;
 
     Figures keep the undocked state of AbstractDockWidget (floatingWindow): an undocked figure
     is a normal window and its ADS dock widget is closed (hidden) meanwhile.
+
+    Other windows with toolboxes have a dock host of their own: a figure window for the
+    toolboxes of its plots (see FigureWidget) and the help viewer. Their dock manager can be
+    nested in a dock widget of the main window (docked figure).
 */
 class AdsDockHost : public QObject
 {
@@ -104,6 +108,12 @@ public:
     //! property "itomStartFloating" is true, it is added as floating window instead.
     void addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area);
     void removePlainDock(QDockWidget* dock);
+
+    //! moves the dock widget second as tab to the dock widget first (see addPlainDock)
+    void tabifyPlain(QDockWidget* first, QDockWidget* second);
+
+    //! makes the dock widget the visible tab of its group (see addPlainDock)
+    void raisePlain(QDockWidget* dock);
     bool containsPlain(const QDockWidget* dock) const;
 
     //! sets the width of the tool columns left and right of the central widget in pixels
@@ -188,6 +198,7 @@ private:
     QPointer<ads::CDockWidget> m_centralDock;                 //!< dock of the central widget or nullptr
     QHash<int, QPointer<ads::CDockWidget>> m_lastToolOfSide;  //!< last tool, that has been added to a side (Qt::DockWidgetArea)
     bool m_updating;
+    QObject* m_fileDragFilter = nullptr; //!< event filter of the application for the drop preview (created on demand)
     QPointer<QWidget> m_dropPreview;          //!< preview of the position of dropped files
     AbstractDockWidget* m_lastActivated = nullptr; //!< dock, that has been activated at last (only valid if contained in m_entries)
     AbstractDockWidget* m_dropTarget = nullptr; //!< dock below the dragged files (only valid if contained in m_entries)

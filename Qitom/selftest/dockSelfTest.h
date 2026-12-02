@@ -94,6 +94,8 @@ private:
     void testDropFile();
     void testExternalDockWidget();
     void testDropFilePreview();
+    void testFigureToolbox();
+    void testHelpViewer();
     void testFloating();
     void testOldSessionWithSeveralTabs();
     void testToolViewActions();

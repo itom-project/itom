@@ -41,7 +41,11 @@
 #include <qsize.h>
 #include <qsignalmapper.h>
 
+class QDockWidget;
+
 namespace ito {
+
+class AdsDockHost;
 
 class FigureWidget : public AbstractDockWidget
 {
@@ -61,6 +65,13 @@ public:
         QWidget* parent = 0,
         Qt::WindowFlags flags = Qt::WindowFlags());
     ~FigureWidget();
+
+    //! adds a toolbox (e.g. of a plot) to the docking system of this figure window
+    /*!
+        The toolboxes are placed around the plots. They can be moved, grouped as tabs and
+        floated like the toolboxes of the main window (Qt Advanced Docking System).
+    */
+    void addToolbox(QDockWidget* toolbox, Qt::DockWidgetArea area);
 
     RetVal plot(QSharedPointer<ito::DataObject> dataObj,
                 QSharedPointer<ito::DataObject> xAxisObj,
@@ -114,6 +125,7 @@ protected:
 private:
     QGridLayout *m_pGrid;
     QWidget *m_pCenterWidget;
+    AdsDockHost *m_pToolboxHost; //!< docking system for the toolboxes of the plots, m_pCenterWidget is its central widget
 
     QMenu *m_menuWindow;
     QMenu *m_menuSubplot;

@@ -199,6 +199,10 @@ Every other window is a *dock window*:
 Toolboxes are docked at the left and right side of the console by default. Scripts and docked figures are opened as tabs
 of one group above the console. Scripts, figures and toolboxes can be mixed in any way.
 
+A figure window and the help viewer have a docking system of their own, that works in the same way: the toolboxes
+of the plots (e.g. *Properties*) are arranged around the plots of the figure, the toolboxes *content*, *index* and
+*search* around the page of the help viewer. These toolboxes cannot be moved to the main window.
+
 The layout (positions, sizes and visibility of the dock windows) is saved, when |itom| is closed, and is restored at the
 next start. The menu **View >> Reset Layout** restores the default layout: all built-in toolboxes are docked at their
 default positions and all scripts and docked figures are put into one group above the console.

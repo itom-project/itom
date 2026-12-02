@@ -28,13 +28,17 @@
 #include "../widgets/scriptDockWidget.h"
 #include "../widgets/scriptEditorWidget.h"
 
+#include "../helpViewer/helpViewer.h"
 #include "../widgets/adsDockHost.h"
+#include "../widgets/figureWidget.h"
+#include <DockManager.h>
 #include <DockAreaWidget.h>
 #include <DockWidget.h>
 
 #include <qabstractitemview.h>
 #include <qapplication.h>
 #include <qevent.h>
+#include <qmainwindow.h>
 #include <qmenubar.h>
 #include <qmimedata.h>
 #include <qurl.h>
@@ -327,6 +331,10 @@ void DockSelfTest::runDockTests()
     testDropFilePreview();
     cleanup();
 
+    testFigureToolbox();
+
+    testHelpViewer();
+
     testFloating();
     cleanup();
 
@@ -512,6 +520,165 @@ void DockSelfTest::testDropFilePreview()
 
     cleanup();
     QFile::remove(filename);
+}
+
+//-------------------------------------------------------------------------------------
+//! the toolboxes of the plots of a figure window are docked by a docking system of the figure
+void DockSelfTest::testFigureToolbox()
+{
+    // an undocked figure window without plots
+    FigureWidget* figure = new FigureWidget("self test figure", false, true, 1, 1, m_mainWin);
+    figure->setObjectName("itomDockSelfTestFigure");
+    figure->show();
+    wait(300);
+
+    QDockWidget* toolbox = new QDockWidget("self test toolbox", figure);
+    toolbox->setObjectName("itomDockSelfTestFigureToolbox");
+    toolbox->setWidget(new QLabel("toolbox of a plot", toolbox));
+    figure->addToolbox(toolbox, Qt::RightDockWidgetArea);
+    wait(400);
+
+    ads::CDockWidget* adsToolbox = qobject_cast<ads::CDockWidget*>(adsDockOf(toolbox->objectName()));
+    ads::CDockWidget* adsPlots = qobject_cast<ads::CDockWidget*>(adsDockOf("figurePlotArea"));
+    QMainWindow* canvas = toolbox->window() ? toolbox->window()->findChild<QMainWindow*>() : nullptr;
+
+    if (!canvas)
+    {
+        canvas = qobject_cast<QMainWindow*>(toolbox->window());
+    }
+
+    check(
+        "figure: the toolbox of a plot is a dock of the docking system of the figure window",
+        adsToolbox && adsPlots && adsToolbox->dockManager() == adsPlots->dockManager() &&
+            adsToolbox->dockManager() != m_mainWin->dockHost()->widget() &&
+            toolbox->window() == adsPlots->window() && toolbox->window() != m_mainWin);
+
+    check(
+        "figure: the toolbox is not docked by the Qt docking of the figure window",
+        canvas && canvas->dockWidgetArea(toolbox) == Qt::NoDockWidgetArea);
+
+    if (adsToolbox && adsPlots)
+    {
+        const QRect toolboxRect = globalRect(toolbox);
+        const QRect plotRect = globalRect(adsPlots);
+        check(
+            "figure: the toolbox is visible at the right side of the plots",
+            toolbox->isVisible() && toolboxRect.left() >= plotRect.right() - 2 &&
+                toolboxRect.width() > 20,
+            QString("plots: left %1, width %2; toolbox: left %3, width %4")
+                .arg(plotRect.left())
+                .arg(plotRect.width())
+                .arg(toolboxRect.left())
+                .arg(toolboxRect.width()));
+
+        // plots show and hide their toolboxes by the toggle view action of the dock widget
+        toolbox->toggleViewAction()->trigger();
+        wait(300);
+        const bool hidden = !toolbox->isVisible() && adsToolbox->isClosed();
+        const QString hiddenState =
+            QString("hidden: visible %1, closed %2").arg(toolbox->isVisible()).arg(adsToolbox->isClosed());
+        toolbox->toggleViewAction()->trigger();
+        wait(300);
+        check(
+            "figure: the toolbox is hidden and shown by its toggle view action",
+            hidden && toolbox->isVisible() && !adsToolbox->isClosed(),
+            QString("%1; shown: visible %2, closed %3")
+                .arg(hiddenState)
+                .arg(toolbox->isVisible())
+                .arg(adsToolbox->isClosed()));
+    }
+
+    delete figure;
+    wait(300);
+    check(
+        "figure: the toolbox is removed together with the figure window",
+        adsDockOf("itomDockSelfTestFigureToolbox") == nullptr);
+}
+
+//-------------------------------------------------------------------------------------
+//! the toolboxes of the help viewer are docked by a docking system of the help viewer
+void DockSelfTest::testHelpViewer()
+{
+#ifdef ITOM_USEHELPVIEWER
+    HelpViewer* viewer = new HelpViewer(nullptr);
+    viewer->show();
+    wait(800);
+
+    // the content of a hidden tab is no child of the window (see ads::CDockAreaLayout)
+    auto dockByName = [](const QString& name) {
+        foreach (QWidget* w, QApplication::allWidgets())
+        {
+            if (qobject_cast<QDockWidget*>(w) && w->objectName() == name)
+            {
+                return qobject_cast<QDockWidget*>(w);
+            }
+        }
+
+        return static_cast<QDockWidget*>(nullptr);
+    };
+
+    QDockWidget* content = dockByName("helpViewerContent");
+    QDockWidget* index = dockByName("helpViewerIndex");
+    QDockWidget* search = dockByName("helpViewerSearch");
+    ads::CDockWidget* adsContent = qobject_cast<ads::CDockWidget*>(adsDockOf("helpViewerContent"));
+    ads::CDockWidget* adsIndex = qobject_cast<ads::CDockWidget*>(adsDockOf("helpViewerIndex"));
+    ads::CDockWidget* adsSearch = qobject_cast<ads::CDockWidget*>(adsDockOf("helpViewerSearch"));
+    ads::CDockWidget* adsPage = qobject_cast<ads::CDockWidget*>(adsDockOf("helpViewerPage"));
+
+    if (!content || !index || !search || !adsContent || !adsIndex || !adsSearch || !adsPage)
+    {
+        check(
+            "help viewer: its toolboxes are docks of a docking system",
+            false,
+            QString("found: %1%2%3 %4%5%6%7")
+                .arg(content != nullptr)
+                .arg(index != nullptr)
+                .arg(search != nullptr)
+                .arg(adsContent != nullptr)
+                .arg(adsIndex != nullptr)
+                .arg(adsSearch != nullptr)
+                .arg(adsPage != nullptr));
+        delete viewer;
+        return;
+    }
+
+    check(
+        "help viewer: its toolboxes are docks of a docking system of the help viewer",
+        adsContent->dockManager() == adsPage->dockManager() &&
+            adsContent->dockManager() != m_mainWin->dockHost()->widget() &&
+            content->window() == viewer);
+    check(
+        "help viewer: the toolboxes are not docked by the Qt docking",
+        viewer->dockWidgetArea(content) == Qt::NoDockWidgetArea &&
+            viewer->dockWidgetArea(index) == Qt::NoDockWidgetArea &&
+            viewer->dockWidgetArea(search) == Qt::NoDockWidgetArea);
+    check(
+        "help viewer: content, index and search are tabs of one group, content is visible",
+        adsContent->dockAreaWidget() && adsContent->dockAreaWidget() == adsIndex->dockAreaWidget() &&
+            adsContent->dockAreaWidget() == adsSearch->dockAreaWidget() && content->isVisible() &&
+            !index->isVisible() && !search->isVisible());
+
+    const QRect contentRect = globalRect(adsContent->dockAreaWidget());
+    const QRect pageRect = globalRect(adsPage);
+    check(
+        "help viewer: the toolboxes are at the left side of the page",
+        contentRect.right() <= pageRect.left() + 2 && pageRect.width() > contentRect.width(),
+        QString("toolboxes: left %1, width %2; page: left %3, width %4")
+            .arg(contentRect.left())
+            .arg(contentRect.width())
+            .arg(pageRect.left())
+            .arg(pageRect.width()));
+
+    adsIndex->setAsCurrentTab();
+    wait(300);
+    check("help viewer: the tab index shows the index", index->isVisible() && !content->isVisible());
+
+    viewer->close();
+    delete viewer;
+    wait(300);
+#else
+    skip("help viewer", "itom is built without the help viewer (BUILD_WITH_HELPVIEWER)");
+#endif
 }
 
 //-------------------------------------------------------------------------------------
