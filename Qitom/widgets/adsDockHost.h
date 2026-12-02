@@ -150,6 +150,7 @@ private:
         bool floatingByHost = true; //!< false: the dock has its own undocked window mode
     };
 
+    static QString themeStyleSheet(QWidget* reference);
     void placeDocument(ads::CDockWidget* adsDock, Qt::DockWidgetArea area);
     void placeTool(ads::CDockWidget* adsDock, Qt::DockWidgetArea area);
     ads::CDockAreaWidget* documentTabArea(const ads::CDockWidget* exclude) const;

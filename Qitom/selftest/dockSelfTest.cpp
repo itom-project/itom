@@ -399,6 +399,26 @@ void DockSelfTest::testFloating()
         !host->isFloating(dock) && static_cast<QWidget*>(dock)->isVisible() && menuBar &&
             !menuBar->isVisible());
 
+    // the tabs of the docking system follow the application style (e.g. a dark style)
+    const QColor textColor = m_mainWin->palette().color(QPalette::WindowText);
+    bool tabFound = false;
+    bool tabColorOk = true;
+
+    foreach (const QLabel* label, m_mainWin->findChildren<QLabel*>())
+    {
+        const QWidget* tab = label->parentWidget();
+
+        if (tab && tab->inherits("ads::CDockWidgetTab") && tab->property("activeTab").toBool())
+        {
+            tabFound = true;
+            tabColorOk &= (label->palette().color(QPalette::WindowText) == textColor);
+        }
+    }
+
+    check(
+        "style: the active tabs of the docking system have the text color of the main window",
+        tabFound && tabColorOk);
+
     // dock widget of a plugin, whose default style is floating (see AddInManager)
     QDockWidget* pluginDock = new QDockWidget("self test floating dock");
     pluginDock->setObjectName("itomDockSelfTestFloatingDock");
