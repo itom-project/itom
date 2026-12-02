@@ -568,8 +568,8 @@ endmacro()
 # this will detect Qt with all given packages (packages given as Qt5 package names)
 # and automoc for Qt5 is set to ON.
 #
-# If the CMAKE Config variable BUILD_QTVERSION is 'auto', Qt5 is detected (support for Qt4 has been removed).
-# Force to find a specific Qt-branch by setting BUILD_QTVERSION to either 'Qt5'
+# The Qt version is given by BUILD_QTVERSION, which is fixed to 'Qt6' for this release
+# (see Setup_Core_Itom.cmake; support for Qt4 has been removed).
 #
 # For Qt5.0 a specific load mechanism is used, since find_package(Qt5 COMPONENTS...) is only available for Qt5 > 5.0.
 macro(itom_find_package_qt SET_AUTOMOC)

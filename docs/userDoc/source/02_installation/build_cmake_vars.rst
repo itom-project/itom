@@ -146,10 +146,6 @@ Cmake Variables:
 
    Path to the Python installation folder (e.g. C:/Python3).
 
-.. |cmakelist_build_qtversion| replace::
-
-   Selected Qt Version. Currently Qt6 and Qt5 are supported. Qt6 i set to default.
-
 .. |cmakelist_opencv_dir| replace::
 
    Path to folder containing OpenCVConfig.cmake or
@@ -225,6 +221,11 @@ Cmake Variables:
    add the correct subfolder of its bin directory to the windows environment variables
    or copy the content to the executable directory of itom (where qitom.exe is finally located).
 
+.. note::
+
+   The Qt version is not a CMake option: every itom release is built with exactly
+   one Qt version. This release uses Qt6 (and C++17).
+
 +----------------------------+--------------------------------------------+
 | Cmake Variable             | Description                                |
 +============================+============================================+
@@ -233,8 +234,6 @@ Cmake Variables:
 | **Qt_Prefix_DIR**          | |cmakelist_Qt_Prefix_DIR|                  |
 +----------------------------+--------------------------------------------+
 | **Python_ROOT_DIR**        | |cmakelist_Python_ROOT_DIR|                |
-+----------------------------+--------------------------------------------+
-| **BUILD_QTVERSION**        | |cmakelist_build_qtversion|                |
 +----------------------------+--------------------------------------------+
 | **OpenCV_DIR**             | |cmakelist_opencv_dir|                     |
 +----------------------------+--------------------------------------------+
