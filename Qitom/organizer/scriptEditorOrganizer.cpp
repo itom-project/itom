@@ -432,6 +432,10 @@ ScriptDockWidget* ScriptEditorOrganizer::createEmptyScriptDock(bool docked, Qt::
     {
         newWidget->setObjectName(objectName);
         m_usedObjectNames.insert(objectName);
+
+        // the dock widget is restored from the last session. Only then, the main window may put it
+        // to the position of the saved layout (see MainWindow::addAbstractDock).
+        newWidget->setProperty("itomRestoreDockPosition", true);
     }
 
     m_scriptStackMutex.lock();
