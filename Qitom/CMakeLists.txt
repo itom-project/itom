@@ -1153,6 +1153,62 @@ endif()
 
 #ADD a batch file for itom-release
 if(MSVC)
+    # Directory of the OpenCV DLLs for itom.bat / itomd.bat: taken from the location
+    # of opencv_core, since it depends on the OpenCV version (OpenCV 4: next to the
+    # config in x64/vcNN; OpenCV 5: config in lib/cmake/opencv5, DLLs in x64/vcNN/bin).
+    set(ITOM_OPENCV_BIN_DIR "${OpenCV_DIR}/../bin")
+    if(TARGET opencv_core)
+        get_target_property(_itom_opencv_core_dll opencv_core IMPORTED_LOCATION_RELEASE)
+        if(_itom_opencv_core_dll)
+            get_filename_component(ITOM_OPENCV_BIN_DIR "${_itom_opencv_core_dll}" DIRECTORY)
+        endif()
+        unset(_itom_opencv_core_dll)
+    endif()
+
+    # PATH of itom.bat / itomd.bat (ITOM_LAUNCHER_PATH_RELEASE / _DEBUG):
+    # - ENABLE_ITOM_EXTERNAL: all directories of the external installation of this
+    #   platform (<build>/external/Install/<platform>/<name>-<version>) that contain
+    #   DLLs, i.e. also the runtime dependencies of PCL (Boost, lz4 of FLANN, qhull,
+    #   libusb), VTK, GLEW, GenICam, ...
+    # - otherwise: the directories of the individual dependencies as before
+    #   (incl. the Qt Advanced Docking System, QTADS_BINARY_DIR).
+    set(ITOM_LAUNCHER_PATH_RELEASE "${QT_BINARY_DIR};${QTADS_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_RELEASE};${VTK_DIR}/../../../bin")
+    set(ITOM_LAUNCHER_PATH_DEBUG "${QT_BINARY_DIR};${QTADS_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_DEBUG};${VTK_DIR}/../../../bin")
+    if(ENABLE_ITOM_EXTERNAL)
+        set(_itom_external_install "${CMAKE_BINARY_DIR}/external/Install/${EXTERNAL_PLATFORM_NAME}")
+        if(EXTERNAL_PLATFORM_NAME AND IS_DIRECTORY "${_itom_external_install}")
+            # <pkg>/*.dll (Python), <pkg>/bin, <pkg>/lib (Boost), <pkg>/x64/vcNN/bin (OpenCV),
+            # <pkg>/bin/<platform> (GenICam); vcpkg is only used to build FLANN (its lz4.dll
+            # is copied into the FLANN installation).
+            file(GLOB _itom_external_dlls
+                "${_itom_external_install}/*/*.dll"
+                "${_itom_external_install}/*/bin/*.dll"
+                "${_itom_external_install}/*/lib/*.dll"
+                "${_itom_external_install}/*/x64/*/bin/*.dll"
+                "${_itom_external_install}/*/bin/*/*.dll")
+            set(_itom_external_dirs "")
+            foreach(_dll IN LISTS _itom_external_dlls)
+                get_filename_component(_dir "${_dll}" DIRECTORY)
+                if(NOT _dir MATCHES "/vcpkg-")
+                    list(APPEND _itom_external_dirs "${_dir}")
+                endif()
+            endforeach()
+            list(REMOVE_DUPLICATES _itom_external_dirs)
+            list(SORT _itom_external_dirs)
+            if(_itom_external_dirs)
+                set(ITOM_LAUNCHER_PATH_RELEASE "${_itom_external_dirs}")
+                set(ITOM_LAUNCHER_PATH_DEBUG "${_itom_external_dirs}")
+            endif()
+            unset(_itom_external_dlls)
+            unset(_itom_external_dirs)
+            unset(_dll)
+            unset(_dir)
+        else()
+            message(WARNING "itom.bat: external installation directory not found (${_itom_external_install}); using the individual dependency directories.")
+        endif()
+        unset(_itom_external_install)
+    endif()
+
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itom.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itom.bat )
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itomd.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itomd.bat )
 
