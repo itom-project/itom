@@ -482,6 +482,32 @@ void DockSelfTest::testDropFilePreview()
                 qAbs(droppedRect.top() - targetRect.top()) <= 4 &&
                 qAbs(droppedRect.width() - targetRect.width()) <= 12,
             QString("script %1, dropped file %2").arg(rectText(targetRect), rectText(droppedRect)));
+
+        // the file is open now. Dropped again at the bottom border of the script, it is not
+        // opened twice, but its dock is moved below the script.
+        const int numDocks = scriptDocks().size();
+        const QRect areaRect2 = globalRect(adsTarget->dockAreaWidget());
+        const QPoint bottomPos = viewport->mapFromGlobal(
+            QPoint(areaRect2.center().x(), areaRect2.bottom() - areaRect2.height() / 10));
+        QDragEnterEvent enterEvent3(
+            bottomPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(viewport, &enterEvent3);
+        QDragMoveEvent moveBottom(
+            bottomPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(viewport, &moveBottom);
+        QDropEvent dropEvent2(
+            bottomPos, Qt::CopyAction | Qt::MoveAction, &mimeData, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(viewport, &dropEvent2);
+        wait(800);
+
+        const QRect droppedRect2 = globalRect(dropped);
+        const QRect targetRect2 = globalRect(target);
+        check(
+            "drop preview: a file, that is already open, is moved to the previewed side (below)",
+            scriptDocks().size() == numDocks && dockOfFile(filename) == dropped &&
+                droppedRect2.top() >= targetRect2.bottom() - 2 &&
+                qAbs(droppedRect2.left() - targetRect2.left()) <= 4,
+            QString("script %1, dropped file %2").arg(rectText(targetRect2), rectText(droppedRect2)));
     }
 
     cleanup();

@@ -189,6 +189,7 @@ private:
     QHash<int, QPointer<ads::CDockWidget>> m_lastToolOfSide;  //!< last tool, that has been added to a side (Qt::DockWidgetArea)
     bool m_updating;
     QPointer<QWidget> m_dropPreview;          //!< preview of the position of dropped files
+    AbstractDockWidget* m_lastActivated = nullptr; //!< dock, that has been activated at last (only valid if contained in m_entries)
     AbstractDockWidget* m_dropTarget = nullptr; //!< dock below the dragged files (only valid if contained in m_entries)
     Qt::DockWidgetArea m_dropSide = Qt::NoDockWidgetArea; //!< side of m_dropTarget or NoDockWidgetArea for a new tab
     int m_pendingSideWidth = 0; //!< width of the tool columns, that has to be applied (0: nothing to do)

@@ -590,6 +590,7 @@ void AdsDockHost::addDock(
     // raiseAndActivate of the dock: show its tab
     connect(dock, &AbstractDockWidget::activationRequested, this, [this, dock]() {
         ads::CDockWidget* a = adsDockOf(dock);
+        m_lastActivated = dock;
 
         if (a && !m_updating)
         {
@@ -806,6 +807,11 @@ void AdsDockHost::forgetDock(AbstractDockWidget* dock, bool dockIsAlive)
     const Entry entry = m_entries.take(dock);
     m_order.removeAll(dock);
 
+    if (m_lastActivated == dock)
+    {
+        m_lastActivated = nullptr;
+    }
+
     if (dockIsAlive)
     {
         // the content must not be deleted together with the ADS dock widget
@@ -970,7 +976,10 @@ bool AdsDockHost::fileDragEvent(QObject* receiver, QEvent* event)
         {
             // the receiver opens the files in its drop event (new tabs next to the target).
             // Afterwards, the new docks are moved to the side of the target.
+            // A file, that is already open, is not opened again, but its dock is activated.
+            // This dock is moved to the side of the target then.
             const QList<AbstractDockWidget*> docksBefore = m_order;
+            m_lastActivated = nullptr;
 
             QMetaObject::invokeMethod(
                 this,
@@ -998,6 +1007,13 @@ bool AdsDockHost::fileDragEvent(QObject* receiver, QEvent* event)
                         {
                             tabify(first, dock);
                         }
+                    }
+
+                    if (!first && m_lastActivated != target && m_entries.contains(m_lastActivated) &&
+                        m_entries.value(m_lastActivated).kind == Document)
+                    {
+                        first = m_lastActivated;
+                        split(target, first, side);
                     }
 
                     if (first)

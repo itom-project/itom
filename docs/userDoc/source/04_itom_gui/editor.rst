@@ -73,7 +73,8 @@ for a description of the title bar, the tabs, the drop markers and floating wind
   operating system onto a script opens the file. While the file is dragged over a script,
   a colored preview shows where it will be opened: in the center of the script as new tab
   next to this script, in the outer quarter at the left, right, top or bottom border in a
-  new group at this side of the script.
+  new group at this side of the script. A file that is already open is not opened twice:
+  its tab is activated or moved to the previewed side.
 * A script that is opened again (e.g. by a double click in the file system toolbox,
   by the debugger or by a link in the console) is shown and its tab becomes the
   current tab of its group.
