@@ -1073,6 +1073,17 @@ endif()
 
 #ADD a batch file for itom-release
 if(MSVC)
+    # Directory of the OpenCV DLLs for itom.bat / itomd.bat: taken from the location
+    # of opencv_core, since it depends on the OpenCV version (OpenCV 4: next to the
+    # config in x64/vcNN; OpenCV 5: config in lib/cmake/opencv5, DLLs in x64/vcNN/bin).
+    set(ITOM_OPENCV_BIN_DIR "${OpenCV_DIR}/../bin")
+    if(TARGET opencv_core)
+        get_target_property(_itom_opencv_core_dll opencv_core IMPORTED_LOCATION_RELEASE)
+        if(_itom_opencv_core_dll)
+            get_filename_component(ITOM_OPENCV_BIN_DIR "${_itom_opencv_core_dll}" DIRECTORY)
+        endif()
+        unset(_itom_opencv_core_dll)
+    endif()
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itom.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itom.bat )
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itomd.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itomd.bat )
 
