@@ -11,6 +11,7 @@
 #define SourceDirItomBuild "${CMAKE_CURRENT_BINARY_DIR}"
 #define SourceDirQT "${QT_BINARY_DIR}"
 #define SourceDirOpenCV "${OpenCV_DIR}/../bin"
+#define SourceDirQtAds "${qtadvanceddocking-qt6_DIR}/../../../bin"
 #define SourceQTVersion "${BUILD_QTVERSION}"
 #define SourceDirPCL "${PCL_DIR}/.."
 #define SourceDirVTK "${VTK_DIR}/../../.."
@@ -104,6 +105,8 @@ Source: "{#SourceRedistributableDir}\2015-2022\64 Bit\*.dll"; DestDir: "{app}"; 
 
 ; DLLs QT OpenCV
 Source: "{#SourceDirOpenCV}\opencv_world${OpenCV_LIB_VERSION}.dll"; DestDir: "{app}"; Flags: ignoreversion
+; Qt Advanced Docking System (docking system of the main window)
+Source: "{#SourceDirQtAds}\qtadvanceddocking-qt6.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDirPCL}\bin\pcl_common.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 ; Python-Scripts

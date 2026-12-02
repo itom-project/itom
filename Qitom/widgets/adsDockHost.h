@@ -42,23 +42,30 @@ namespace ito {
 
 class AbstractDockWidget;
 
-//! Hosts dock widgets of itom in the Qt Advanced Docking System (ADS).
+//! Docking system of the main window, based on the Qt Advanced Docking System (ADS).
 /*!
-    This class is only compiled, if itom is built with BUILD_WITH_ADS. It owns one
-    ads::CDockManager, that is shown in the central area of the main window. Every docked
-    AbstractDockWidget, that is added to this host, is the content of one ADS dock widget.
-    ADS is then responsible for moving, splitting, tabbing and floating these widgets.
+    This class owns one ads::CDockManager, that is the content of the main window. It is the
+    only place of itom, that uses classes of ADS:
 
-    The undocked state of AbstractDockWidget (floatingWindow) is not changed: an undocked
-    widget is a normal window and its ADS dock widget is closed (hidden) meanwhile.
+    - the console is the fixed central widget (setCentralWidget),
+    - built-in toolboxes, dock widgets of plugins and of user interfaces are 'tools' at the
+      sides of the dock manager,
+    - script editors and figures are 'documents'. New documents are tabs above the console.
+
+    Every docked AbstractDockWidget, that is added to this host, is the content of one ADS
+    dock widget (see AbstractDockWidget::setDockContainer). ADS is responsible for moving,
+    splitting, tabbing and floating these dock widgets and for saving the layout.
+
+    Figures keep the undocked state of AbstractDockWidget (floatingWindow): an undocked figure
+    is a normal window and its ADS dock widget is closed (hidden) meanwhile.
 */
-class AdsScriptDockHost : public QObject
+class AdsDockHost : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit AdsScriptDockHost(QWidget* parent = nullptr);
-    ~AdsScriptDockHost();
+    explicit AdsDockHost(QWidget* parent = nullptr);
+    ~AdsDockHost();
 
     //! the widget of the dock manager. Put it into a layout or splitter.
     QWidget* widget() const;
@@ -93,7 +100,8 @@ public:
         bool hostHandlesFloating = true);
 
     //! adds a dock widget, that is not an AbstractDockWidget (e.g. the dock widget of a plugin or
-    //! of a user interface, that is created by python), as tool to the given side.
+    //! of a user interface, that is created by python), as tool to the given side. If its dynamic
+    //! property "itomStartFloating" is true, it is added as floating window instead.
     void addPlainDock(QDockWidget* dock, Qt::DockWidgetArea area);
     void removePlainDock(QDockWidget* dock);
     bool containsPlain(const QDockWidget* dock) const;
@@ -106,6 +114,9 @@ public:
 
     //! moves an existing document to the place of a new document (see addDock, top area)
     void moveToDocumentArea(AbstractDockWidget* dock);
+
+    //! moves all docked documents to the place of a new document (used to reset the layout)
+    void moveAllToDocumentArea();
     void removeDock(AbstractDockWidget* dock);
     bool contains(const AbstractDockWidget* dock) const;
 
