@@ -55,5 +55,8 @@ The self tests are also registered as ctest tests (``qitom_selftest_dock``,
 ``qitom_selftest_dockSession1``, ``qitom_selftest_dockSession2``), if ``enable_testing()`` is
 called by the top level CMake project.
 
+The GitHub workflow ``.github/workflows/tests.yml`` builds |itom| on Linux and runs the three
+self tests in its job ``docking-selftests``. A failed check fails the workflow.
+
 Add a new test case as a private method ``test...`` of ``DockSelfTest``, call it in
 ``DockSelfTest::runDockTests`` and report the results with ``check(name, condition, details)``.

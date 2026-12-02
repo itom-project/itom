@@ -46,4 +46,5 @@ itom
 * ADS is a new mandatory dependency of itom (5.1 or higher of the major version 5, LGPL 2.1). It is built by the *external* project of itomProject (``qtads-host``) and found by its CMake package ``qtadvanceddocking-qt6``. See :ref:`install-depend-qtads`.
 * Removed: the own drag and drop of script tabs and script windows (``DockDragDropController``) and the undocked window mode of script windows. Script windows are floated by the docking system now.
 * Fix: the class and method navigation boxes of the script editor defined the minimum width of a script window by their longest entry, if the script was loaded before the window was shown (e.g. scripts of the last session). The boxes have a small minimum width now, their popup lists are as wide as the longest entry.
-* New self tests of the docking system, that run in the real application (only if itom is built with ``BUILD_UNITTEST``): ``qitom nolog selftest=dock``. See :ref:`contributing-selftests`.
+* New self tests of the docking system, that run in the real application (only if itom is built with ``BUILD_UNITTEST``): ``qitom nolog selftest=dock``. See :ref:`contributing-selftests`. The GitHub workflow *Build and unit tests* runs them in a new job.
+* A floating script window shows its own menu bar. The tabs of the docking system take their colors from the application style (bright and dark styles).
