@@ -94,6 +94,15 @@ an alternative search location for packages using the *find links* option.
 Click OK to start the search and installation. Its progress is then shown in
 the log and the list of packages is updated at the end.
 
+Click the *update all...* button to update all outdated packages in one step.
+If no outdated package is known yet, the package manager checks for updates
+first. Then, a message box shows the number of packages with an available
+update (click *show details* to see the list with the old and new versions).
+Confirm to upgrade all of them (including their dependencies) from the python
+package index. Packages, that are installed in "editable" mode, are skipped.
+If Numpy is among the outdated packages and |itom| is running, the same warning
+as for a single installation of Numpy appears (see the last section of this page).
+
 It is also possible to uninstall an installed package (however if no other
 package depends on this package). If desired, click a package and click then
 the *uninstall* button.

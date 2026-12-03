@@ -61,6 +61,7 @@ protected:
     PipGeneralOptions createOptions() const;
 
     void installOrUpdatePackage(bool update = false);
+    void startInstall(const PipInstall &install);
     QString exportPackageTableToString() const;
 
 private:
@@ -72,6 +73,7 @@ private:
     int m_lastLogEntry; //-1: nothing yet, 0: standard text, 1: error text
     bool m_outputSilent;
     bool m_standalone;
+    bool m_updateAllPending; //!< true: update all outdated packages once the running check for updates is done
     QColor m_colorMessage; //!< invalid: derive from palette (see effectiveColorMessage)
     QColor m_colorError;   //!< invalid: derive from palette (see effectiveColorError)
 
@@ -92,6 +94,8 @@ private slots:
     void on_btnInstall_clicked();
     void on_btnUninstall_clicked();
     void on_btnUpdate_clicked();
+    void on_btnUpdateAll_clicked();
+    void updateAllOutdatedPackages();
     void on_btnSudoUninstall_clicked();
     void on_btnVerifyInstalledPackages_clicked();
     void on_btnCancelFetchDetails_clicked();
