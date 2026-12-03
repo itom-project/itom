@@ -50,7 +50,7 @@ QString MenuComboBoxFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon MenuComboBoxFactory::icon() const
 {
-  return QIcon(":/icons/combobox.png");
+  return QIcon(":/icons/combobox.svg");
 }
 
 // --------------------------------------------------------------------------

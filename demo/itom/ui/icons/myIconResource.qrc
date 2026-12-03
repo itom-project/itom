@@ -1,8 +1,8 @@
 <!DOCTYPE RCC><RCC version="1.0">
 <qresource prefix="/myIcons">
-    <file>configure-icon.png</file>
-    <file>document-decrypt-icon.png</file>
-    <file>document-encrypt-icon.png</file>
+    <file>configure-icon.svg</file>
+    <file>document-decrypt-icon.svg</file>
+    <file>document-encrypt-icon.svg</file>
     <file alias="color-icon.svg">format-stroke-color-icon.svg</file>
 </qresource>
 </RCC>

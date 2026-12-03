@@ -1,20 +1,16 @@
 # Modern icon themes
 
-The modern icon themes contain a refined version of the classic icons of itom. The motifs and colors are
-the same, but the icons look more modern. They match the application styles `modernLight` and
-`modernDark` (`styles/stylesheets`).
+The modern icon themes use the same svg icons as the classic icon themes. They match the application styles
+`modernLight` and `modernDark` (`styles/stylesheets`). The icons are copied into the folders `bright/` and
+`dark/`, such that the modern themes can be adapted independently of the classic themes, e.g. by editing single
+svg files (see `generate_modern_icons.py`):
 
-What is changed (see `generate_modern_icons.py`):
-
-* The gloss and the shading of colored areas are flattened to calm color areas. Neutral areas (paper,
-  metal, outlines) keep their detail.
-* The colors are slightly calmer. Light outlines of paper icons are slightly crisper.
-* In the dark variant, black glyphs and outlines are lifted, such that they stay visible on dark
-  backgrounds (e.g. floppy disk, clipboard, printer).
-* Logos, splash screens, animations and svg images are not changed.
+* `bright/` contains the icons of the classic bright theme (`../iconThemeBright.qrc`).
+* `dark/` contains the icons of the classic dark theme (`../iconThemeDark.qrc`).
+* Logos, splash screens, animations and html templates are not copied. They are taken from the classic files.
 
 Select them in the properties dialog, section general > application style > icon theme:
-`modernAuto`, `modernBright` or `modernDark`. With the default value `auto`, the refined icons are
+`modernAuto`, `modernBright` or `modernDark`. With the default value `auto`, the modern icons are
 used automatically, if the selected style is one of the modern styles.
 
 ## How the icon themes work (read this before changing a qrc file)
@@ -37,11 +33,11 @@ Therefore:
 
 | File | Purpose |
 |---|---|
-| `generate_modern_icons.py` | creates the refined images (`bright/`, `dark/`) from the classic icons and `../iconThemeModernBright.qrc`, `../iconThemeModernDark.qrc` |
+| `generate_modern_icons.py` | copies the classic svg icons into `bright/` and `dark/` and creates `../iconThemeModernBright.qrc`, `../iconThemeModernDark.qrc` |
 
 The images in `bright/` and `dark/` and the two `iconThemeModern*.qrc` files are generated. Do not edit them,
-but change the classic icons or the parameters in the generator and run `python generate_modern_icons.py`
-(requires Python with numpy, opencv-python and pillow).
+but change the classic icons and run `python generate_modern_icons.py` (requires Python 3). Running the
+generator overwrites all files in `bright/` and `dark/`, including manual changes of single svg files.
 
 ## Add a new themed icon
 

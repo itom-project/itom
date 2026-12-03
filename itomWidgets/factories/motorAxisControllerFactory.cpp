@@ -50,7 +50,7 @@ QString MotorAxisControllerFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon MotorAxisControllerFactory::icon() const
 {
-  return QIcon(":/icons/motorAxisController.png");
+  return QIcon(":/icons/motorAxisController.svg");
 }
 
 // --------------------------------------------------------------------------

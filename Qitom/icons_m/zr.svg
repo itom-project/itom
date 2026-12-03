@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="36"
+   height="39"
+   viewBox="0 0 36 39"
+   version="1.1"
+   id="svg8"
+   sodipodi:docname="zr.svg"
+   inkscape:version="1.4.2 (ebf0e94, 2025-05-08)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs8" />
+  <sodipodi:namedview
+     id="namedview8"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="23.269231"
+     inkscape:cx="22.476033"
+     inkscape:cy="26.236364"
+     inkscape:window-width="3840"
+     inkscape:window-height="2054"
+     inkscape:window-x="3829"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
+  <path
+     style="font-size:26.6666px;line-height:0%;font-family:Sans;-inkscape-font-specification:Sans;letter-spacing:-2.5px;fill-rule:evenodd;stroke-width:1.5;stroke-linejoin:round;stroke-miterlimit:1;paint-order:fill markers stroke"
+     d="M 23.645786,30.1 H 20.299441 L 13.815082,22.391687 H 10.182279 V 30.1 H 7.6041601 V 10.712029 h 5.4296739 c 1.171872,0 2.148432,0.07813 2.92968,0.234374 0.781248,0.147569 1.484371,0.416666 2.10937,0.80729 0.703123,0.442707 1.249996,1.002601 1.64062,1.679683 0.399305,0.668401 0.598957,1.519093 0.598957,2.552077 0,1.397566 -0.351562,2.569438 -1.054685,3.515616 -0.703123,0.937497 -1.671002,1.644961 -2.903638,2.12239 z m -6.02863,-13.932256 c 0,-0.555554 -0.09983,-1.046004 -0.299479,-1.471351 -0.190971,-0.434027 -0.512151,-0.798609 -0.963539,-1.093747 -0.373263,-0.251735 -0.81597,-0.425346 -1.328122,-0.520832 -0.512151,-0.104166 -1.115448,-0.156249 -1.809891,-0.156249 h -3.033846 v 7.317689 h 2.60416 c 0.81597,0 1.527774,-0.06944 2.135411,-0.208332 0.607637,-0.147569 1.124129,-0.416666 1.549475,-0.80729 0.390624,-0.364583 0.677082,-0.781248 0.859373,-1.249997 0.190972,-0.477429 0.286458,-1.080726 0.286458,-1.809891 z"
+     id="text1"
+     aria-label="Ra"
+     sodipodi:nodetypes="cccccccscccscccscccsccscccs" />
+  <g
+     id="g8"
+     transform="matrix(0.3726094,0,0,0.3726094,8.6634492,23.207374)">
+    <g
+       id="path1-9"
+       transform="translate(35)">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="M 5,6.8 H 26 M 4,25.2 h 23"
+         id="path4-2" />
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="M 5,6 V 7.5996094 H 27.322314 V 6 Z M 4,24.400391 V 26 h 23 v -1.599609 z"
+         id="path5-7"
+         sodipodi:nodetypes="cccccccccc" />
+    </g>
+    <g
+       id="path2-9"
+       transform="translate(35)">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="M 25,7.5 6,24.6"
+         id="path6-5" />
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="M 24.197266,6.6074219 4.3907219,24.515528 6.8027344,25.492187 26.638671,7.5996094 Z"
+         id="path7-4"
+         sodipodi:nodetypes="ccccc" />
+    </g>
+    <g
+       id="path3-3"
+       transform="translate(35)">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 5.3,6 v 4 M 26.7,21.5 V 26"
+         id="path8-1" />
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 4.6992187,6 v 4 h 1.2011719 l 2.90625,-4 z"
+         id="path9"
+         sodipodi:nodetypes="ccccc" />
+    </g>
+    <path
+       d="m 62,26 v -4 h -1.201172 l -2.90625,4 z"
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;enable-background:accumulate;stop-color:#000000"
+       id="path1-8" />
+  </g>
+</svg>

@@ -50,7 +50,7 @@ QString StatusLedFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon StatusLedFactory::icon() const
 {
-  return QIcon(":/icons/statusLed.png");
+  return QIcon(":/icons/statusLed.svg");
 }
 
 // --------------------------------------------------------------------------

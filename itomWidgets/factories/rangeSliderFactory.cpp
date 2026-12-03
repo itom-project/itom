@@ -52,7 +52,7 @@ QString RangeSliderFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon RangeSliderFactory::icon() const
 {
-  return QIcon(":/icons/hrangeslider.png");
+  return QIcon(":/icons/hrangeslider.svg");
 }
 
 // --------------------------------------------------------------------------

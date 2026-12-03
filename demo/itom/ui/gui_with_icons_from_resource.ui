@@ -54,7 +54,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="icons/myIconResource.qrc">
-          <normaloff>:/myIcons/configure-icon.png</normaloff>:/myIcons/configure-icon.png</iconset>
+          <normaloff>:/myIcons/configure-icon.svg</normaloff>:/myIcons/configure-icon.svg</iconset>
         </property>
        </widget>
       </item>
@@ -65,7 +65,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset resource="icons/myIconResource.qrc">
-          <normaloff>:/myIcons/document-decrypt-icon.png</normaloff>:/myIcons/document-decrypt-icon.png</iconset>
+          <normaloff>:/myIcons/document-decrypt-icon.svg</normaloff>:/myIcons/document-decrypt-icon.svg</iconset>
         </property>
        </widget>
       </item>
@@ -76,7 +76,7 @@ p, li { white-space: pre-wrap; }
         </property>
         <property name="icon">
          <iconset>
-          <normaloff>icons/document-encrypt-icon.png</normaloff>icons/document-encrypt-icon.png</iconset>
+          <normaloff>icons/document-encrypt-icon.svg</normaloff>icons/document-encrypt-icon.svg</iconset>
         </property>
        </widget>
       </item>

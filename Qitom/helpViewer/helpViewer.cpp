@@ -171,7 +171,7 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
 
 	toolbar->addSeparator();
 
-	QAction *homeAction = new QAction(QIcon(":/itomDesignerPlugins/general/icons/home.png"), tr("Home"), this);
+	QAction *homeAction = new QAction(QIcon(":/itomDesignerPlugins/general/icons/home.svg"), tr("Home"), this);
 	connect(homeAction, SIGNAL(triggered()), this, SLOT(setupFinished()));
 	toolbar->addAction(homeAction);
 

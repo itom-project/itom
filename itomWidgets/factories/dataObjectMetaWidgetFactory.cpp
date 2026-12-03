@@ -61,7 +61,7 @@ QString DataObjectMetaWidgetFactory::group() const
 
 QIcon DataObjectMetaWidgetFactory::icon() const
 {
-    return QIcon(":/icons/paramEditorWidget.png");
+    return QIcon(":/icons/paramEditorWidget.svg");
 }
 
 QString DataObjectMetaWidgetFactory::toolTip() const

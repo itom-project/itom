@@ -52,7 +52,7 @@ QString DoubleSliderFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon DoubleSliderFactory::icon() const
 {
-  return QIcon(":/icons/hslider.png");
+  return QIcon(":/icons/hslider.svg");
 }
 
 // --------------------------------------------------------------------------

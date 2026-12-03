@@ -108,14 +108,14 @@ QMainWindow::separator:horizontal {
   width: 3px;
   margin-top: 1px;
   margin-bottom: 1px;
-  image: url(":/qss_icons/rc/toolbar_separator_vertical.png");
+  image: url(":/qss_icons/rc/toolbar_separator_vertical.svg");
 }
 
 QMainWindow::separator:vertical {
   height: 3px;
   margin-left: 1px;
   margin-right: 1px;
-  image: url(":/qss_icons/rc/toolbar_separator_horizontal.png");
+  image: url(":/qss_icons/rc/toolbar_separator_horizontal.svg");
 }
 
 /* QToolTip ---------------------------------------------------------------
@@ -193,41 +193,41 @@ QCheckBox::indicator {
 }
 
 QCheckBox::indicator:unchecked {
-  image: url(":/qss_icons/rc/checkbox_unchecked.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked.svg");
 }
 
 QCheckBox::indicator:unchecked:hover, QCheckBox::indicator:unchecked:focus, QCheckBox::indicator:unchecked:pressed {
   border: none;
-  image: url(":/qss_icons/rc/checkbox_unchecked_focus.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked_focus.svg");
 }
 
 QCheckBox::indicator:unchecked:disabled {
-  image: url(":/qss_icons/rc/checkbox_unchecked_disabled.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked_disabled.svg");
 }
 
 QCheckBox::indicator:checked {
-  image: url(":/qss_icons/rc/checkbox_checked.png");
+  image: url(":/qss_icons/rc/checkbox_checked.svg");
 }
 
 QCheckBox::indicator:checked:hover, QCheckBox::indicator:checked:focus, QCheckBox::indicator:checked:pressed {
   border: none;
-  image: url(":/qss_icons/rc/checkbox_checked_focus.png");
+  image: url(":/qss_icons/rc/checkbox_checked_focus.svg");
 }
 
 QCheckBox::indicator:checked:disabled {
-  image: url(":/qss_icons/rc/checkbox_checked_disabled.png");
+  image: url(":/qss_icons/rc/checkbox_checked_disabled.svg");
 }
 
 QCheckBox::indicator:indeterminate {
-  image: url(":/qss_icons/rc/checkbox_indeterminate.png");
+  image: url(":/qss_icons/rc/checkbox_indeterminate.svg");
 }
 
 QCheckBox::indicator:indeterminate:disabled {
-  image: url(":/qss_icons/rc/checkbox_indeterminate_disabled.png");
+  image: url(":/qss_icons/rc/checkbox_indeterminate_disabled.svg");
 }
 
 QCheckBox::indicator:indeterminate:focus, QCheckBox::indicator:indeterminate:hover, QCheckBox::indicator:indeterminate:pressed {
-  image: url(":/qss_icons/rc/checkbox_indeterminate_focus.png");
+  image: url(":/qss_icons/rc/checkbox_indeterminate_focus.svg");
 }
 
 /* QGroupBox --------------------------------------------------------------
@@ -261,30 +261,30 @@ QGroupBox::indicator {
 
 QGroupBox::indicator:unchecked {
   border: none;
-  image: url(":/qss_icons/rc/checkbox_unchecked.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked.svg");
 }
 
 QGroupBox::indicator:unchecked:hover, QGroupBox::indicator:unchecked:focus, QGroupBox::indicator:unchecked:pressed {
   border: none;
-  image: url(":/qss_icons/rc/checkbox_unchecked_focus.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked_focus.svg");
 }
 
 QGroupBox::indicator:unchecked:disabled {
-  image: url(":/qss_icons/rc/checkbox_unchecked_disabled.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked_disabled.svg");
 }
 
 QGroupBox::indicator:checked {
   border: none;
-  image: url(":/qss_icons/rc/checkbox_checked.png");
+  image: url(":/qss_icons/rc/checkbox_checked.svg");
 }
 
 QGroupBox::indicator:checked:hover, QGroupBox::indicator:checked:focus, QGroupBox::indicator:checked:pressed {
   border: none;
-  image: url(":/qss_icons/rc/checkbox_checked_focus.png");
+  image: url(":/qss_icons/rc/checkbox_checked_focus.svg");
 }
 
 QGroupBox::indicator:checked:disabled {
-  image: url(":/qss_icons/rc/checkbox_checked_disabled.png");
+  image: url(":/qss_icons/rc/checkbox_checked_disabled.svg");
 }
 
 /* QRadioButton -----------------------------------------------------------
@@ -330,34 +330,34 @@ QRadioButton::indicator {
 }
 
 QRadioButton::indicator:unchecked {
-  image: url(":/qss_icons/rc/radio_unchecked.png");
+  image: url(":/qss_icons/rc/radio_unchecked.svg");
 }
 
 QRadioButton::indicator:unchecked:hover, QRadioButton::indicator:unchecked:focus, QRadioButton::indicator:unchecked:pressed {
   border: none;
   outline: none;
-  image: url(":/qss_icons/rc/radio_unchecked_focus.png");
+  image: url(":/qss_icons/rc/radio_unchecked_focus.svg");
 }
 
 QRadioButton::indicator:unchecked:disabled {
-  image: url(":/qss_icons/rc/radio_unchecked_disabled.png");
+  image: url(":/qss_icons/rc/radio_unchecked_disabled.svg");
 }
 
 QRadioButton::indicator:checked {
   border: none;
   outline: none;
-  image: url(":/qss_icons/rc/radio_checked.png");
+  image: url(":/qss_icons/rc/radio_checked.svg");
 }
 
 QRadioButton::indicator:checked:hover, QRadioButton::indicator:checked:focus, QRadioButton::indicator:checked:pressed {
   border: none;
   outline: none;
-  image: url(":/qss_icons/rc/radio_checked_focus.png");
+  image: url(":/qss_icons/rc/radio_checked_focus.svg");
 }
 
 QRadioButton::indicator:checked:disabled {
   outline: none;
-  image: url(":/qss_icons/rc/radio_checked_disabled.png");
+  image: url(":/qss_icons/rc/radio_checked_disabled.svg");
 }
 
 /* QMenuBar ---------------------------------------------------------------
@@ -438,40 +438,40 @@ QMenu::indicator {
 }
 
 QMenu::indicator:non-exclusive:unchecked {
-  image: url(":/qss_icons/rc/checkbox_unchecked.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked.svg");
 }
 
 QMenu::indicator:non-exclusive:unchecked:selected {
-  image: url(":/qss_icons/rc/checkbox_unchecked_disabled.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked_disabled.svg");
 }
 
 QMenu::indicator:non-exclusive:checked {
-  image: url(":/qss_icons/rc/checkbox_checked.png");
+  image: url(":/qss_icons/rc/checkbox_checked.svg");
 }
 
 QMenu::indicator:non-exclusive:checked:selected {
-  image: url(":/qss_icons/rc/checkbox_checked_disabled.png");
+  image: url(":/qss_icons/rc/checkbox_checked_disabled.svg");
 }
 
 QMenu::indicator:exclusive:unchecked {
-  image: url(":/qss_icons/rc/radio_unchecked.png");
+  image: url(":/qss_icons/rc/radio_unchecked.svg");
 }
 
 QMenu::indicator:exclusive:unchecked:selected {
-  image: url(":/qss_icons/rc/radio_unchecked_disabled.png");
+  image: url(":/qss_icons/rc/radio_unchecked_disabled.svg");
 }
 
 QMenu::indicator:exclusive:checked {
-  image: url(":/qss_icons/rc/radio_checked.png");
+  image: url(":/qss_icons/rc/radio_checked.svg");
 }
 
 QMenu::indicator:exclusive:checked:selected {
-  image: url(":/qss_icons/rc/radio_checked_disabled.png");
+  image: url(":/qss_icons/rc/radio_checked_disabled.svg");
 }
 
 QMenu::right-arrow {
   margin: 5px;
-  image: url(":/qss_icons/rc/arrow_right.png");
+  image: url(":/qss_icons/rc/arrow_right.svg");
   height: 12px;
   width: 12px;
 }
@@ -578,7 +578,7 @@ QScrollBar::handle:vertical:focus {
 
 QScrollBar::add-line:horizontal {
   margin: 0px 0px 0px 0px;
-  border-image: url(":/qss_icons/rc/arrow_right_disabled.png");
+  border-image: url(":/qss_icons/rc/arrow_right_disabled.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: right;
@@ -586,7 +586,7 @@ QScrollBar::add-line:horizontal {
 }
 
 QScrollBar::add-line:horizontal:hover, QScrollBar::add-line:horizontal:on {
-  border-image: url(":/qss_icons/rc/arrow_right.png");
+  border-image: url(":/qss_icons/rc/arrow_right.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: right;
@@ -595,7 +595,7 @@ QScrollBar::add-line:horizontal:hover, QScrollBar::add-line:horizontal:on {
 
 QScrollBar::add-line:vertical {
   margin: 3px 0px 3px 0px;
-  border-image: url(":/qss_icons/rc/arrow_down_disabled.png");
+  border-image: url(":/qss_icons/rc/arrow_down_disabled.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: bottom;
@@ -603,7 +603,7 @@ QScrollBar::add-line:vertical {
 }
 
 QScrollBar::add-line:vertical:hover, QScrollBar::add-line:vertical:on {
-  border-image: url(":/qss_icons/rc/arrow_down.png");
+  border-image: url(":/qss_icons/rc/arrow_down.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: bottom;
@@ -612,7 +612,7 @@ QScrollBar::add-line:vertical:hover, QScrollBar::add-line:vertical:on {
 
 QScrollBar::sub-line:horizontal {
   margin: 0px 3px 0px 3px;
-  border-image: url(":/qss_icons/rc/arrow_left_disabled.png");
+  border-image: url(":/qss_icons/rc/arrow_left_disabled.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: left;
@@ -620,7 +620,7 @@ QScrollBar::sub-line:horizontal {
 }
 
 QScrollBar::sub-line:horizontal:hover, QScrollBar::sub-line:horizontal:on {
-  border-image: url(":/qss_icons/rc/arrow_left.png");
+  border-image: url(":/qss_icons/rc/arrow_left.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: left;
@@ -629,7 +629,7 @@ QScrollBar::sub-line:horizontal:hover, QScrollBar::sub-line:horizontal:on {
 
 QScrollBar::sub-line:vertical {
   margin: 3px 0px 3px 0px;
-  border-image: url(":/qss_icons/rc/arrow_up_disabled.png");
+  border-image: url(":/qss_icons/rc/arrow_up_disabled.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: top;
@@ -637,7 +637,7 @@ QScrollBar::sub-line:vertical {
 }
 
 QScrollBar::sub-line:vertical:hover, QScrollBar::sub-line:vertical:on {
-  border-image: url(":/qss_icons/rc/arrow_up.png");
+  border-image: url(":/qss_icons/rc/arrow_up.svg");
   height: 12px;
   width: 12px;
   subcontrol-position: top;
@@ -719,7 +719,7 @@ QSizeGrip {
   background: transparent;
   width: 12px;
   height: 12px;
-  image: url(":/qss_icons/rc/window_grip.png");
+  image: url(":/qss_icons/rc/window_grip.svg");
 }
 
 /* QStackedWidget ---------------------------------------------------------
@@ -746,29 +746,29 @@ QToolBar {
 
 QToolBar::handle:horizontal {
   width: 16px;
-  image: url(":/qss_icons/rc/toolbar_move_horizontal.png");
+  image: url(":/qss_icons/rc/toolbar_move_horizontal.svg");
 }
 
 QToolBar::handle:vertical {
   height: 16px;
-  image: url(":/qss_icons/rc/toolbar_move_vertical.png");
+  image: url(":/qss_icons/rc/toolbar_move_vertical.svg");
 }
 
 QToolBar::separator:horizontal {
   width: 16px;
-  image: url(":/qss_icons/rc/toolbar_separator_horizontal.png");
+  image: url(":/qss_icons/rc/toolbar_separator_horizontal.svg");
 }
 
 QToolBar::separator:vertical {
   height: 16px;
-  image: url(":/qss_icons/rc/toolbar_separator_vertical.png");
+  image: url(":/qss_icons/rc/toolbar_separator_vertical.svg");
 }
 
 QToolButton#qt_toolbar_ext_button {
   background: #32414B;
   border: 0px;
   color: #F0F0F0;
-  image: url(":/qss_icons/rc/arrow_right.png");
+  image: url(":/qss_icons/rc/arrow_right.svg");
 }
 
 QToolBar QLabel {
@@ -833,25 +833,25 @@ QToolBar QAbstractSpinBox:down-button {
 QToolBar QAbstractSpinBox::up-arrow,
 QToolBar QAbstractSpinBox::up-arrow:disabled,
 QToolBar QAbstractSpinBox::up-arrow:off {
-  image: url(":/qss_icons/rc/arrow_up.png");
+  image: url(":/qss_icons/rc/arrow_up.svg");
   height: 8px;
   width: 8px;
 }
 
 QToolBar QAbstractSpinBox::up-arrow:hover {
-  image: url(":/qss_icons/rc/arrow_up_focus.png");
+  image: url(":/qss_icons/rc/arrow_up_focus.svg");
 }
 
 QToolBar QAbstractSpinBox::down-arrow,
 QToolBar QAbstractSpinBox::down-arrow:disabled,
 QToolBar QAbstractSpinBox::down-arrow:off {
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
   height: 8px;
   width: 8px;
 }
 
 QToolBar QAbstractSpinBox::down-arrow:hover {
-  image: url(":/qss_icons/rc/arrow_down_focus.png");
+  image: url(":/qss_icons/rc/arrow_down_focus.svg");
 }
 
 
@@ -886,13 +886,13 @@ QAbstractSpinBox:up-button {
 }
 
 QAbstractSpinBox::up-arrow, QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::up-arrow:off {
-  image: url(":/qss_icons/rc/arrow_up_disabled.png");
+  image: url(":/qss_icons/rc/arrow_up_disabled.svg");
   height: 8px;
   width: 8px;
 }
 
 QAbstractSpinBox::up-arrow:hover {
-  image: url(":/qss_icons/rc/arrow_up.png");
+  image: url(":/qss_icons/rc/arrow_up.svg");
 }
 
 QAbstractSpinBox:down-button {
@@ -909,13 +909,13 @@ QAbstractSpinBox:down-button {
 }
 
 QAbstractSpinBox::down-arrow, QAbstractSpinBox::down-arrow:disabled, QAbstractSpinBox::down-arrow:off {
-  image: url(":/qss_icons/rc/arrow_down_disabled.png");
+  image: url(":/qss_icons/rc/arrow_down_disabled.svg");
   height: 8px;
   width: 8px;
 }
 
 QAbstractSpinBox::down-arrow:hover {
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
 }
 
 QAbstractSpinBox:hover {
@@ -1226,7 +1226,7 @@ QToolButton::menu-button:checked:hover {
 }
 
 QToolButton::menu-indicator {
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
   height: 8px;
   width: 8px;
   top: 0;
@@ -1236,13 +1236,13 @@ QToolButton::menu-indicator {
 }
 
 QToolButton::menu-arrow {
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
   height: 8px;
   width: 8px;
 }
 
 QToolButton::menu-arrow:hover {
-  image: url(":/qss_icons/rc/arrow_down_focus.png");
+  image: url(":/qss_icons/rc/arrow_down_focus.svg");
 }
 
 /* QCommandLinkButton -----------------------------------------------------
@@ -1357,13 +1357,13 @@ QComboBox::drop-down {
 }
 
 QComboBox::down-arrow {
-  image: url(":/qss_icons/rc/arrow_down_disabled.png");
+  image: url(":/qss_icons/rc/arrow_down_disabled.svg");
   height: 8px;
   width: 8px;
 }
 
 QComboBox::down-arrow:on, QComboBox::down-arrow:hover, QComboBox::down-arrow:focus {
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
 }
 
 /* QSlider ----------------------------------------------------------------
@@ -1547,15 +1547,15 @@ QTabBar::close-button {
   border: 0;
   margin: 2px;
   padding: 2px;
-  image: url(":/qss_icons/rc/window_close.png");
+  image: url(":/qss_icons/rc/window_close.svg");
 }
 
 QTabBar::close-button:hover {
-  image: url(":/qss_icons/rc/window_close_focus.png");
+  image: url(":/qss_icons/rc/window_close_focus.svg");
 }
 
 QTabBar::close-button:pressed {
-  image: url(":/qss_icons/rc/window_close_pressed.png");
+  image: url(":/qss_icons/rc/window_close_pressed.svg");
 }
 
 /* QTabBar::tab - selected ------------------------------------------------
@@ -1762,19 +1762,19 @@ QTabBar QToolButton:pressed:hover {
 }
 
 QTabBar QToolButton::left-arrow:enabled {
-  image: url(":/qss_icons/rc/arrow_left.png");
+  image: url(":/qss_icons/rc/arrow_left.svg");
 }
 
 QTabBar QToolButton::left-arrow:disabled {
-  image: url(":/qss_icons/rc/arrow_left_disabled.png");
+  image: url(":/qss_icons/rc/arrow_left_disabled.svg");
 }
 
 QTabBar QToolButton::right-arrow:enabled {
-  image: url(":/qss_icons/rc/arrow_right.png");
+  image: url(":/qss_icons/rc/arrow_right.svg");
 }
 
 QTabBar QToolButton::right-arrow:disabled {
-  image: url(":/qss_icons/rc/arrow_right_disabled.png");
+  image: url(":/qss_icons/rc/arrow_right_disabled.svg");
 }
 
 /* QDockWiget -------------------------------------------------------------
@@ -1785,8 +1785,8 @@ QDockWidget {
   background-color: #19232D;
   border: 1px solid #32414B;
   border-radius: 4px;
-  titlebar-close-icon: url(":/qss_icons/rc/transparent.png");
-  titlebar-normal-icon: url(":/qss_icons/rc/transparent.png");
+  titlebar-close-icon: url(":/qss_icons/rc/transparent.svg");
+  titlebar-normal-icon: url(":/qss_icons/rc/transparent.svg");
 }
 
 QDockWidget::title {
@@ -1803,15 +1803,15 @@ QDockWidget::close-button {
   border-radius: 4px;
   border: none;
   padding: 2px;
-  image: url(":/qss_icons/rc/window_close.png");
+  image: url(":/qss_icons/rc/window_close.svg");
 }
 
 QDockWidget::close-button:hover {
-  image: url(":/qss_icons/rc/window_close_focus.png");
+  image: url(":/qss_icons/rc/window_close_focus.svg");
 }
 
 QDockWidget::close-button:pressed {
-  image: url(":/qss_icons/rc/window_close_pressed.png");
+  image: url(":/qss_icons/rc/window_close_pressed.svg");
 }
 
 QDockWidget::float-button {
@@ -1819,15 +1819,15 @@ QDockWidget::float-button {
   border-radius: 4px;
   border: none;
   padding: 2px;
-  image: url(":/qss_icons/rc/window_undock.png");
+  image: url(":/qss_icons/rc/window_undock.svg");
 }
 
 QDockWidget::float-button:hover {
-  image: url(":/qss_icons/rc/window_undock_focus.png");
+  image: url(":/qss_icons/rc/window_undock_focus.svg");
 }
 
 QDockWidget::float-button:pressed {
-  image: url(":/qss_icons/rc/window_undock_pressed.png");
+  image: url(":/qss_icons/rc/window_undock_pressed.svg");
 }
 
 /* QTreeView QListView QTableView -----------------------------------------
@@ -1838,47 +1838,47 @@ https://doc.qt.io/qt-5/stylesheet-examples.html#customizing-qtableview
 
 --------------------------------------------------------------------------- */
 QTreeView:branch:selected, QTreeView:branch:hover {
-  background: url(":/qss_icons/rc/transparent.png");
+  background: url(":/qss_icons/rc/transparent.svg");
 }
 
 QTreeView:branch:has-siblings:!adjoins-item {
-  border-image: url(":/qss_icons/rc/branch_line.png") 0;
+  border-image: url(":/qss_icons/rc/branch_line.svg") 0;
 }
 
 QTreeView:branch:has-siblings:adjoins-item {
-  border-image: url(":/qss_icons/rc/branch_more.png") 0;
+  border-image: url(":/qss_icons/rc/branch_more.svg") 0;
 }
 
 QTreeView:branch:!has-children:!has-siblings:adjoins-item {
-  border-image: url(":/qss_icons/rc/branch_end.png") 0;
+  border-image: url(":/qss_icons/rc/branch_end.svg") 0;
 }
 
 QTreeView:branch:has-children:!has-siblings:closed,
 QTreeView:branch:closed:has-children:has-siblings {
   border-image: none;
-  image: url(":/qss_icons/rc/branch_closed.png");
+  image: url(":/qss_icons/rc/branch_closed.svg");
 }
 
 QTreeView:branch:open:has-children:!has-siblings,
 QTreeView:branch:open:has-children:has-siblings {
   border-image: none;
-  image: url(":/qss_icons/rc/branch_open.png");
+  image: url(":/qss_icons/rc/branch_open.svg");
 }
 
 QTreeView:branch:has-children:!has-siblings:closed:hover,
 QTreeView:branch:closed:has-children:has-siblings:hover {
-  image: url(":/qss_icons/rc/branch_closed_focus.png");
+  image: url(":/qss_icons/rc/branch_closed_focus.svg");
 }
 
 QTreeView:branch:open:has-children:!has-siblings:hover,
 QTreeView:branch:open:has-children:has-siblings:hover {
-  image: url(":/qss_icons/rc/branch_open_focus.png");
+  image: url(":/qss_icons/rc/branch_open_focus.svg");
 }
 
 QTreeView::indicator:checked,
 QListView::indicator:checked,
 QTableView::indicator:checked {
-  image: url(":/qss_icons/rc/checkbox_checked.png");
+  image: url(":/qss_icons/rc/checkbox_checked.svg");
 }
 
 QTreeView::indicator:checked:hover,
@@ -1890,13 +1890,13 @@ QListView::indicator:checked:pressed,
 QTableView::indicator:checked:hover,
 QTableView::indicator:checked:focus,
 QTableView::indicator:checked:pressed {
-  image: url(":/qss_icons/rc/checkbox_checked_focus.png");
+  image: url(":/qss_icons/rc/checkbox_checked_focus.svg");
 }
 
 QTreeView::indicator:unchecked,
 QListView::indicator:unchecked,
 QTableView::indicator::unchecked {
-  image: url(":/qss_icons/rc/checkbox_unchecked.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked.svg");
 }
 
 QTreeView::indicator:unchecked:hover,
@@ -1908,13 +1908,13 @@ QListView::indicator:unchecked:pressed,
 QTableView::indicator:unchecked:hover,
 QTableView::indicator:unchecked:focus,
 QTableView::indicator:unchecked:pressed {
-  image: url(":/qss_icons/rc/checkbox_unchecked_focus.png");
+  image: url(":/qss_icons/rc/checkbox_unchecked_focus.svg");
 }
 
 QTreeView::indicator:indeterminate,
 QListView::indicator:indeterminate,
 QTableView::indicator::indeterminate {
-  image: url(":/qss_icons/rc/checkbox_indeterminate.png");
+  image: url(":/qss_icons/rc/checkbox_indeterminate.svg");
 }
 
 QTreeView::indicator:indeterminate:hover,
@@ -1926,7 +1926,7 @@ QListView::indicator:indeterminate:pressed,
 QTableView::indicator:indeterminate:hover,
 QTableView::indicator:indeterminate:focus,
 QTableView::indicator:indeterminate:pressed {
-  image: url(":/qss_icons/rc/checkbox_indeterminate_focus.png");
+  image: url(":/qss_icons/rc/checkbox_indeterminate_focus.svg");
 }
 
 QTableView {
@@ -2091,7 +2091,7 @@ QHeaderView::down-arrow {
   width: 12px;
   padding-left: 2px;
   padding-right: 2px;
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
 }
 
 QHeaderView::up-arrow {
@@ -2101,7 +2101,7 @@ QHeaderView::up-arrow {
   width: 12px;
   padding-left: 2px;
   padding-right: 2px;
-  image: url(":/qss_icons/rc/arrow_up.png");
+  image: url(":/qss_icons/rc/arrow_up.svg");
 }
 
 /* QToolBox --------------------------------------------------------------
@@ -2233,12 +2233,12 @@ QSplitter::handle:pressed {
 
 QSplitter::handle:horizontal {
   width: 3px;
-  image: url(":/qss_icons/rc/line_vertical.png");
+  image: url(":/qss_icons/rc/line_vertical.svg");
 }
 
 QSplitter::handle:vertical {
   height: 3px;
-  image: url(":/qss_icons/rc/line_horizontal.png");
+  image: url(":/qss_icons/rc/line_horizontal.svg");
 }
 
 /* QDateEdit, QDateTimeEdit -----------------------------------------------
@@ -2270,13 +2270,13 @@ QDateEdit::drop-down, QDateTimeEdit::drop-down {
 }
 
 QDateEdit::down-arrow, QDateTimeEdit::down-arrow {
-  image: url(":/qss_icons/rc/arrow_down_disabled.png");
+  image: url(":/qss_icons/rc/arrow_down_disabled.svg");
   height: 8px;
   width: 8px;
 }
 
 QDateEdit::down-arrow:on, QDateEdit::down-arrow:hover, QDateEdit::down-arrow:focus, QDateTimeEdit::down-arrow:on, QDateTimeEdit::down-arrow:hover, QDateTimeEdit::down-arrow:focus {
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
 }
 
 QDateEdit QAbstractItemView, QDateTimeEdit QAbstractItemView {
@@ -2290,11 +2290,11 @@ QTimeEdit::down-arrow,
 QTimeEdit::down-arrow:on,
 QTimeEdit::down-arrow:off,
 QTimeEdit::down-arrow:focus {
-  image: url(":/qss_icons/rc/arrow_down_disabled.png");
+  image: url(":/qss_icons/rc/arrow_down_disabled.svg");
 }
 
 QTimeEdit::down-arrow:hover {
-  image: url(":/qss_icons/rc/arrow_down.png");
+  image: url(":/qss_icons/rc/arrow_down.svg");
 }
 
 /* QAbstractView ----------------------------------------------------------
@@ -2407,39 +2407,39 @@ RangeSlider::groove:vertical {
 }
 
 ito--FoldingPanel:branch:selected, ito--FoldingPanel:branch:hover {
-  background: url(":/qss_icons/rc/transparent.png");
+  background: url(":/qss_icons/rc/transparent.svg");
 }
 
 ito--FoldingPanel:branch:has-siblings:!adjoins-item {
-  border-image: url(":/qss_icons/rc/branch_line.png") 0;
+  border-image: url(":/qss_icons/rc/branch_line.svg") 0;
 }
 
 ito--FoldingPanel:branch:has-siblings:adjoins-item {
-  border-image: url(":/qss_icons/rc/branch_more.png") 0;
+  border-image: url(":/qss_icons/rc/branch_more.svg") 0;
 }
 
 ito--FoldingPanel:branch:!has-children:!has-siblings:adjoins-item {
-  border-image: url(":/qss_icons/rc/branch_end.png") 0;
+  border-image: url(":/qss_icons/rc/branch_end.svg") 0;
 }
 
 ito--FoldingPanel:branch:has-children:!has-siblings:closed,
 ito--FoldingPanel:branch:closed:has-children:has-siblings {
   border-image: none;
-  image: url(":/qss_icons/rc/branch_closed.png");
+  image: url(":/qss_icons/rc/branch_closed.svg");
 }
 
 ito--FoldingPanel:branch:open:has-children:!has-siblings,
 ito--FoldingPanel:branch:open:has-children:has-siblings {
   border-image: none;
-  image: url(":/qss_icons/rc/branch_open.png");
+  image: url(":/qss_icons/rc/branch_open.svg");
 }
 
 ito--FoldingPanel:branch:has-children:!has-siblings:closed:hover,
 ito--FoldingPanel:branch:closed:has-children:has-siblings:hover {
-  image: url(":/qss_icons/rc/branch_closed_focus.png");
+  image: url(":/qss_icons/rc/branch_closed_focus.svg");
 }
 
 ito--FoldingPanel:branch:open:has-children:!has-siblings:hover,
 ito--FoldingPanel:branch:open:has-children:has-siblings:hover {
-  image: url(":/qss_icons/rc/branch_open_focus.png");
+  image: url(":/qss_icons/rc/branch_open_focus.svg");
 }

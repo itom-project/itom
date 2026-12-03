@@ -50,7 +50,7 @@ QString brushCreatorButtonFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon brushCreatorButtonFactory::icon() const
 {
-    return QIcon(":/icons/bucket.png");
+    return QIcon(":/icons/bucket.svg");
 }
 
 // --------------------------------------------------------------------------

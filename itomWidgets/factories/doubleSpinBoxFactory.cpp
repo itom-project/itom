@@ -49,7 +49,7 @@ QString DoubleSpinBoxFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon DoubleSpinBoxFactory::icon() const
 {
-  return QIcon(":/icons/doublespinbox.png");
+  return QIcon(":/icons/doublespinbox.svg");
 }
 
 // --------------------------------------------------------------------------

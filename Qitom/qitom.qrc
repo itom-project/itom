@@ -63,9 +63,7 @@
         <file>icons/showAllPlots.svg</file>
         <file>icons/hideAllPlots.svg</file>
         <file>icons/showPlot.svg</file>
-        <file>icons/itomicon/itomLogo.svg</file>
         <file>icons/adBlockAction.svg</file>
-        <file>icons/itomicon/itomLogo.svg</file>
         <file>icons/list.svg</file>
         <file>icons/kdb_form.svg</file>
         <file>icons/reload.svg</file>
@@ -158,7 +156,7 @@
         <file>icons/navigateBackward.svg</file>
         <file>icons/navigateForward.svg</file>
         <file>icons/runCodeCell.svg</file>
-        <file>icons/runAndAdvance.svg</file>
+        <file>icons/runCodeCellAndAdvance.svg</file>
     </qresource>
     <qresource prefix="/script">
         <file>icons/continue.svg</file>
@@ -219,7 +217,7 @@
         <file>icons/pluginGrabber.svg</file>
         <file>icons/pluginRawIO.svg</file>
         <file>icons/pluginADDA.svg</file>
-        <file>icons/plugin-configure.svg</file>
+        <file>icons/pluginConfigure.svg</file>
         <file>icons/pluginToolbox.svg</file>
         <file>icons/pluginNewInstance.svg</file>
         <file>icons/pluginCloseInstance.svg</file>

@@ -1,50 +1,50 @@
 <!DOCTYPE RCC><RCC version="1.0">
   <qresource>
-    <file>icons/bucket.png</file>
-    <file>icons/combobox.png</file>
-    <file>icons/doublespinbox.png</file>
-    <file>icons/groupbox.png</file>
-    <file>icons/groupboxcollapsible.png</file>
-    <file>icons/hrangeslider.png</file>
-    <file>icons/hslider.png</file>
-    <file>icons/listbox.png</file>
-    <file>icons/listview.png</file>
-    <file>icons/pen.png</file>
-    <file>icons/pushbutton.png</file>
-    <file>icons/sliderspinbox.png</file>
-    <file>icons/rangespinbox.png</file>
-    <file>icons/table.png</file>
-    <file>icons/textedit.png</file>
-    <file>icons/vspacer.png</file>
+    <file>icons/bucket.svg</file>
+    <file>icons/combobox.svg</file>
+    <file>icons/doublespinbox.svg</file>
+    <file>icons/groupbox.svg</file>
+    <file>icons/groupboxcollapsible.svg</file>
+    <file>icons/hrangeslider.svg</file>
+    <file>icons/hslider.svg</file>
+    <file>icons/listbox.svg</file>
+    <file>icons/listview.svg</file>
+    <file>icons/pen.svg</file>
+    <file>icons/pushbutton.svg</file>
+    <file>icons/sliderspinbox.svg</file>
+    <file>icons/rangespinbox.svg</file>
+    <file>icons/table.svg</file>
+    <file>icons/textedit.svg</file>
+    <file>icons/vspacer.svg</file>
     <file>icons/widget.png</file>
     <file>icons/clear.svg</file>
     <file>icons/search.svg</file>
-    <file>icons/up.png</file>
-    <file>icons/down.png</file>
+    <file>icons/up.svg</file>
+    <file>icons/down.svg</file>
     <file>icons/run.png</file>
-    <file>icons/motorAxisController.png</file>
-    <file>icons/statusLed.png</file>
-    <file>icons/paramEditorWidget.png</file>
-    <file>icons/dataObjectTable.png</file>
+    <file>icons/motorAxisController.svg</file>
+    <file>icons/statusLed.svg</file>
+    <file>icons/paramEditorWidget.svg</file>
+    <file>icons/dataObjectTable.svg</file>
   </qresource>
   <qresource prefix="/trolltech/qtpropertybrowser">
-    <file>icons/cursor-arrow.png</file>
-    <file>icons/cursor-busy.png</file>
-    <file>icons/cursor-closedhand.png</file>
-    <file>icons/cursor-cross.png</file>
-    <file>icons/cursor-forbidden.png</file>
-    <file>icons/cursor-hand.png</file>
-    <file>icons/cursor-hsplit.png</file>
-    <file>icons/cursor-ibeam.png</file>
-    <file>icons/cursor-openhand.png</file>
-    <file>icons/cursor-sizeall.png</file>
-    <file>icons/cursor-sizeb.png</file>
-    <file>icons/cursor-sizef.png</file>
-    <file>icons/cursor-sizeh.png</file>
-    <file>icons/cursor-sizev.png</file>
-    <file>icons/cursor-uparrow.png</file>
-    <file>icons/cursor-vsplit.png</file>
-    <file>icons/cursor-wait.png</file>
-    <file>icons/cursor-whatsthis.png</file>
+    <file>icons/cursor-arrow.svg</file>
+    <file>icons/cursor-busy.svg</file>
+    <file>icons/cursor-closedhand.svg</file>
+    <file>icons/cursor-cross.svg</file>
+    <file>icons/cursor-forbidden.svg</file>
+    <file>icons/cursor-hand.svg</file>
+    <file>icons/cursor-hsplit.svg</file>
+    <file>icons/cursor-ibeam.svg</file>
+    <file>icons/cursor-openhand.svg</file>
+    <file>icons/cursor-sizeall.svg</file>
+    <file>icons/cursor-sizeb.svg</file>
+    <file>icons/cursor-sizef.svg</file>
+    <file>icons/cursor-sizeh.svg</file>
+    <file>icons/cursor-sizev.svg</file>
+    <file>icons/cursor-uparrow.svg</file>
+    <file>icons/cursor-vsplit.svg</file>
+    <file>icons/cursor-wait.svg</file>
+    <file>icons/cursor-whatsthis.svg</file>
   </qresource>
 </RCC>

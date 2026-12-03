@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   version="1.1"
+   id="svg8"
+   sodipodi:docname="coating.svg"
+   inkscape:version="1.4.2 (ebf0e94, 2025-05-08)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview8"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="28.359375"
+     inkscape:cx="11.001653"
+     inkscape:cy="13.311295"
+     inkscape:window-width="3840"
+     inkscape:window-height="2054"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
+  <path
+     d="M4.5,2 L15.5,12.6"
+     stroke="#000"
+     stroke-width="2.6"
+     id="path1" />
+  <path
+     d="M 14.636088,13.440771 27,1.8"
+     stroke="#808080"
+     stroke-width="1"
+     id="path2"
+     sodipodi:nodetypes="cc" />
+  <defs
+     id="defs8">
+    <linearGradient
+       id="g"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="1">
+      <stop
+         offset="0"
+         stop-color="#00ffff"
+         id="stop2" />
+      <stop
+         offset="0.15"
+         stop-color="#00ffff"
+         id="stop3" />
+      <stop
+         offset="0.35"
+         stop-color="#60e0ff"
+         id="stop4" />
+      <stop
+         offset="0.55"
+         stop-color="#6060ff"
+         id="stop5" />
+      <stop
+         offset="0.75"
+         stop-color="#0000ff"
+         id="stop6" />
+      <stop
+         offset="0.78"
+         stop-color="#000080"
+         id="stop7" />
+      <stop
+         offset="1"
+         stop-color="#000080"
+         id="stop8" />
+    </linearGradient>
+  </defs>
+  <rect
+     x="4"
+     y="13"
+     width="23"
+     height="14"
+     fill="url(#g)"
+     id="rect8" />
+</svg>

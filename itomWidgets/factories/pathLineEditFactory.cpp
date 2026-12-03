@@ -50,7 +50,7 @@ QString PathLineEditFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon PathLineEditFactory::icon() const
 {
-  return QIcon(":/icons/pushbutton.png");
+  return QIcon(":/icons/pushbutton.svg");
 }
 
 // --------------------------------------------------------------------------

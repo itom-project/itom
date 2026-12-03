@@ -24,12 +24,10 @@ _g["__file__"] = _oldFile
 
 # -- HTML specific overrides ---------------------------------------------------
 
-logo = "../../../../Qitom/icons/itomicon/itomLogo4_128.png"
+logo = "../../../../Qitom/icons/itomicon/itomLogo4.svg"
 extensions += ["sphinx_favicon", "sphinx_copybutton"]
 
 toc_object_entries = True
-
-logo = "../../../../Qitom/icons/itomicon/itomLogo3_128.png"
 
 html_theme = "pydata_sphinx_theme"
 html_theme_path = []

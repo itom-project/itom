@@ -50,7 +50,7 @@ QString TreeComboBoxFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon TreeComboBoxFactory::icon() const
 {
-  return QIcon(":/icons/combobox.png");
+  return QIcon(":/icons/combobox.svg");
 }
 
 // --------------------------------------------------------------------------

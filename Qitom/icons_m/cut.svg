@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="cut.svg"
+   inkscape:version="1.4.2 (ebf0e94, 2025-05-08)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="22.627417"
+     inkscape:cx="-26.162951"
+     inkscape:cy="22.163378"
+     inkscape:window-width="3840"
+     inkscape:window-height="2054"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <path
+     d="M12.5,3 L16,13.5 L19.5,3"
+     fill="none"
+     stroke="#000"
+     stroke-width="1.1"
+     id="path1" />
+  <path
+     d="m 16,13.5 -2.805282,5.810273 M 16,13.5 l 1.609346,4.96836"
+     fill="none"
+     stroke="#000080"
+     stroke-width="1.1"
+     id="path2"
+     sodipodi:nodetypes="cccc" />
+  <ellipse
+     cx="11.5"
+     cy="21.2"
+     rx="2.1"
+     ry="3.2"
+     fill="none"
+     stroke="#000080"
+     id="ellipse2" />
+  <ellipse
+     cx="19.5"
+     cy="19.6"
+     rx="2.1"
+     ry="2.6"
+     fill="none"
+     stroke="#000080"
+     id="ellipse3" />
+</svg>
