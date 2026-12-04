@@ -1167,7 +1167,8 @@ if(MSVC)
 
     # PATH of itom.bat / itomd.bat (ITOM_LAUNCHER_PATH_RELEASE / _DEBUG):
     # - ENABLE_ITOM_EXTERNAL: all directories of the external installation of this
-    #   platform (<build>/external/Install/<platform>/<name>-<version>) that contain
+    #   platform (EXTERNAL_INSTALL_PREFIX = itomProject/3rdParty/<platform>, with the
+    #   externals in <name>-<version>) that contain
     #   DLLs, i.e. also the runtime dependencies of PCL (Boost, lz4 of FLANN, qhull,
     #   libusb), VTK, GLEW, GenICam, ...
     # - otherwise: the directories of the individual dependencies as before
@@ -1175,8 +1176,8 @@ if(MSVC)
     set(ITOM_LAUNCHER_PATH_RELEASE "${QT_BINARY_DIR};${QTADS_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_RELEASE};${VTK_DIR}/../../../bin")
     set(ITOM_LAUNCHER_PATH_DEBUG "${QT_BINARY_DIR};${QTADS_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_DEBUG};${VTK_DIR}/../../../bin")
     if(ENABLE_ITOM_EXTERNAL)
-        set(_itom_external_install "${CMAKE_BINARY_DIR}/external/Install/${EXTERNAL_PLATFORM_NAME}")
-        if(EXTERNAL_PLATFORM_NAME AND IS_DIRECTORY "${_itom_external_install}")
+        set(_itom_external_install "${EXTERNAL_INSTALL_PREFIX}")
+        if(EXTERNAL_INSTALL_PREFIX AND IS_DIRECTORY "${_itom_external_install}")
             # <pkg>/*.dll (Python), <pkg>/bin, <pkg>/lib (Boost), <pkg>/x64/vcNN/bin (OpenCV),
             # <pkg>/bin/<platform> (GenICam); vcpkg is only used to build FLANN (its lz4.dll
             # is copied into the FLANN installation).

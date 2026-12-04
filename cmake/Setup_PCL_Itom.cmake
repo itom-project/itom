@@ -32,8 +32,12 @@ or set Eigen3_DIR to the folder that contains Eigen3Config.cmake.")
     endif()
 endif()
 
-# Boost use only Static Libs, also used as a search parameter
-set(Boost_USE_STATIC_LIBS ON)
+# Do not force Boost_USE_STATIC_LIBS: if it is not set, BoostConfig.cmake accepts the
+# variant that is installed (the itom externals build shared Boost libraries only).
+# Requiring static libraries that do not exist makes PCLConfig's (QUIET)
+# find_package(Boost) fail silently and drop the Boost include directories
+# (e.g. "boost/mpl/assert.hpp: No such file or directory").
+# Set Boost_USE_STATIC_LIBS yourself if both variants are installed.
 
 if(NOT EXISTS "${Boost_INCLUDE_DIR}")
     if(EXISTS "$ENV{BOOST_ROOT}")
