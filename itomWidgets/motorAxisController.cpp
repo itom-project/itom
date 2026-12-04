@@ -351,7 +351,7 @@ void MotorAxisController::setNumAxis(int numAxis)
         runSingle = new QToolButton(this);
         runSingle->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         runSingle->setText(tr("go"));
-        runSingle->setIcon(QIcon(":/icons/run.png"));
+        runSingle->setIcon(QIcon(":/icons/run.svg"));
         connect(runSingle, &QToolButton::clicked, [=]() { runSingleClicked(i); });
         runSingle->setEnabled(d->axisEnabled[i]);
 

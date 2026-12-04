@@ -52,7 +52,7 @@ QString PopupWidgetFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon PopupWidgetFactory::icon() const
 {
-  return QIcon(":/icons/widget.png");
+  return QIcon(":/icons/widget.svg");
 }
 
 // --------------------------------------------------------------------------

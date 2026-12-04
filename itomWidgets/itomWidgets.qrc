@@ -16,12 +16,12 @@
     <file>icons/table.svg</file>
     <file>icons/textedit.svg</file>
     <file>icons/vspacer.svg</file>
-    <file>icons/widget.png</file>
+    <file>icons/widget.svg</file>
     <file>icons/clear.svg</file>
     <file>icons/search.svg</file>
     <file>icons/up.svg</file>
     <file>icons/down.svg</file>
-    <file>icons/run.png</file>
+    <file>icons/run.svg</file>
     <file>icons/motorAxisController.svg</file>
     <file>icons/statusLed.svg</file>
     <file>icons/paramEditorWidget.svg</file>
