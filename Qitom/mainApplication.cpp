@@ -39,8 +39,11 @@
 #include "widgets/scriptDockWidget.h"
 
 #include <qdir.h>
+#include <qdom.h>
+#include <qfile.h>
 #include <qfileinfo.h>
 #include <qlibraryinfo.h>
+#include <qmap.h>
 #include <qmessagebox.h>
 #include <qpainter.h>
 #include <qresource.h>
@@ -49,6 +52,7 @@
 #include <qsplashscreen.h>
 #include <qstringlist.h>
 #include <qstylefactory.h>
+#include <qsvgrenderer.h>
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #include <qtextcodec.h>
@@ -199,10 +203,8 @@ void MainApplication::setSplashScreenMessage(const QString& text)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-QString MainApplication::getSplashScreenFileName() const
+MainApplication::SplashScreenEvent MainApplication::getSplashScreenEvent() const
 {
-    QString fileName;
-
     QDate currentDate = QDate::currentDate();
     int currentMonth = currentDate.month();
     int currentYear = currentDate.year();
@@ -246,57 +248,124 @@ QString MainApplication::getSplashScreenFileName() const
     qint64 daysDiffToEaster =
         currentDate.toJulianDay() - QDate(currentYear, easterMonth, easterDay).toJulianDay();
 
-    if (!m_devFlag)
+    if (currentMonth == 12)
     {
-        if (currentMonth == 12)
-        {
-            // Christmas splashScreen whole december of each year
-            fileName = ":/application/icons/itomicon/splashScreen5Christmas.png";
-        }
-        else if (qAbs(daysDiffToEaster) <= 7)
-        {
-            // Easter splashScreen one week before and after easter day
-            fileName = ":/application/icons/itomicon/splashScreen5Easter.png";
-        }
-        else // default splashScreen
-        {
-            fileName = ":/application/icons/itomicon/splashScreen5.png";
-        }
+        // Christmas splashScreen whole december of each year
+        return SplashScreenEvent::Christmas;
     }
-    else
+    else if (qAbs(daysDiffToEaster) <= 7)
     {
-        if (currentMonth == 12)
-        {
-            // Christmas splashScreen whole december of each year
-            fileName = ":/application/icons/itomicon/splashScreen5devChristmas.png";
-        }
-        else if (qAbs(daysDiffToEaster) <= 7)
-        {
-            // Easter splashScreen one week before and after easter day
-            fileName = ":/application/icons/itomicon/splashScreen5devEaster.png";
-        }
-        else // default splashScreen
-        {
-            fileName = ":/application/icons/itomicon/splashScreen5dev.png";
-        }
+        // Easter splashScreen one week before and after easter day
+        return SplashScreenEvent::Easter;
     }
 
-    return fileName;
+    return SplashScreenEvent::Default;
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+//! renders the splash screen from the layers of splashScreen5.svg
+/*!
+    The Inkscape layers (groups with an inkscape:label) Background_Modern,
+    Background_Modern_Dev, Text Green dev, Christmas and Easteregg are shown or hidden
+    depending on the dev flag and the current season, then the svg is rendered with the
+    given width.
+*/
 QPixmap MainApplication::getSplashScreenPixmap() const
 {
 #ifdef USEGIMMICKS
-    QString splashScreenFileName =
-        getSplashScreenFileName(); // get the fileName of splashScreen. Different at easter and
-                                   // christmas time
+    // different at easter and christmas time
+    const SplashScreenEvent event = getSplashScreenEvent();
 #else
-    QString splashScreenFileName =
-        ":/application/icons/itomicon/splashScreen5.png"; // only default splashScreen
-#endif // USEUSEGIMMICKS
+    const SplashScreenEvent event = SplashScreenEvent::Default;
+#endif // USEGIMMICKS
 
-    QPixmap pixmap(splashScreenFileName);
+    QMap<QString, bool> layerVisibility;
+    layerVisibility["Background_Modern"] = !m_devFlag;
+    layerVisibility["Background_Modern_Dev"] = m_devFlag;
+    layerVisibility["Text Green dev"] = m_devFlag;
+    layerVisibility["Christmas"] = (event == SplashScreenEvent::Christmas);
+    layerVisibility["Easteregg"] = (event == SplashScreenEvent::Easter);
+
+    QDomDocument svgDoc;
+    QFile svgFile(":/application/icons/itomicon/splashScreen5.svg");
+    bool svgLoaded = svgFile.open(QIODevice::ReadOnly);
+
+    if (svgLoaded)
+    {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+        svgLoaded = static_cast<bool>(
+            svgDoc.setContent(&svgFile, QDomDocument::ParseOption::UseNamespaceProcessing));
+#else
+        svgLoaded = svgDoc.setContent(&svgFile, true);
+#endif
+        svgFile.close();
+    }
+
+    if (svgLoaded)
+    {
+        const QString svgNamespace = "http://www.w3.org/2000/svg";
+        const QString inkscapeNamespace = "http://www.inkscape.org/namespaces/inkscape";
+        const QDomNodeList groups = svgDoc.elementsByTagNameNS(svgNamespace, "g");
+
+        for (int i = 0; i < groups.length(); ++i)
+        {
+            QDomElement group = groups.at(i).toElement();
+            const QString label = group.attributeNS(inkscapeNamespace, "label");
+
+            if (layerVisibility.contains(label))
+            {
+                // replace the display property in the style attribute
+                QStringList style;
+                const QStringList styleItems = group.attribute("style").split(';');
+
+                for (const QString& item : styleItems)
+                {
+                    if (!item.trimmed().isEmpty() && !item.trimmed().startsWith("display"))
+                    {
+                        style << item;
+                    }
+                }
+
+                style << (layerVisibility[label] ? "display:inline" : "display:none");
+                group.setAttribute("style", style.join(';'));
+            }
+        }
+    }
+
+    QSvgRenderer renderer(svgLoaded ? svgDoc.toByteArray() : QByteArray());
+
+    // 30% of screen size
+    int pimaryScreenWidth = QGuiApplication::primaryScreen()->geometry().width();
+    int width = 1100;
+
+    if (pimaryScreenWidth < 1280) // HDReady screen
+    {
+        width = 550;
+    }
+    else if (pimaryScreenWidth <= 3840) // 30% of screen width
+    {
+        width = pimaryScreenWidth * 0.3;
+    }
+
+    QSize defaultSize = renderer.isValid() ? renderer.defaultSize() : QSize(1500, 1000);
+    int height = qRound(width * defaultSize.height() / (double)defaultSize.width());
+
+    QPixmap pixmap(width, height);
+
+    if (renderer.isValid())
+    {
+        pixmap.fill(Qt::transparent);
+        QPainter svgPainter(&pixmap);
+        svgPainter.setRenderHint(QPainter::Antialiasing);
+        svgPainter.setRenderHint(QPainter::SmoothPixmapTransform);
+        renderer.render(&svgPainter, QRectF(0, 0, width, height));
+    }
+    else
+    {
+        // the splash screen svg could not be loaded, show at least the texts
+        pixmap.fill(QColor(27, 27, 75));
+    }
+
     QString versionText;
     QString buildText;
     QString bitTextShort;
@@ -304,18 +373,6 @@ QPixmap MainApplication::getSplashScreenPixmap() const
     QString revisionText = "";
     QString editionText = "";
     QString dateText;
-
-    // 30% of screen size
-    int pimaryScreenWidth = QGuiApplication::primaryScreen()->geometry().width();
-
-    if (pimaryScreenWidth < 1280) // HDReady screen
-    {
-        pixmap = pixmap.scaledToWidth(550, Qt::SmoothTransformation);
-    }
-    else if (pimaryScreenWidth <= 3840) // 30% of screen width
-    {
-        pixmap = pixmap.scaledToWidth(pimaryScreenWidth * 0.3, Qt::SmoothTransformation);
-    }
 
     QPainter p;
     p.begin(&pixmap);

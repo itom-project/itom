@@ -99,7 +99,15 @@ class MainApplication : public QObject
         QDebugStream *m_pQerr;                                /*!< std::cerr is redirected to this instance*/
         PythonLogger m_pythonLogger;                          /*!< copies std::cerr to log*/
 
-        QString getSplashScreenFileName() const;
+        //! seasonal variants of the splash screen
+        enum class SplashScreenEvent
+        {
+            Default,
+            Christmas,
+            Easter
+        };
+
+        SplashScreenEvent getSplashScreenEvent() const;
         QPixmap getSplashScreenPixmap() const;
 
     signals:
