@@ -56,10 +56,12 @@ endif(WIN32)
 ###############################################################################
 # QT Definitions
 
-if(NOT EXISTS BUILD_QTVERSION)
-    SET(BUILD_QTVERSION "Qt6" CACHE STRING "Qt Version to be used, currently only Qt6 and Qt5 is supported.Qt6 by default.")
-endif(NOT EXISTS BUILD_QTVERSION)
-set_property(CACHE BUILD_QTVERSION PROPERTY STRINGS Qt6 Qt5)
+# Every itom release is built with exactly one Qt version; this release uses Qt6.
+# BUILD_QTVERSION is therefore no user option, but a fixed variable evaluated by the
+# CMake scripts of itom, plugins and designer plugins. A value from an older CMake
+# cache is removed.
+unset(BUILD_QTVERSION CACHE)
+set(BUILD_QTVERSION "Qt6")
 
 if(NOT EXISTS ${Qt_Prefix_DIR})
     if(EXISTS $ENV{QT_ROOT})

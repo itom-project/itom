@@ -1256,6 +1256,7 @@ void PipManager::finalizeTaskListPackages(const QString& error, const QString& o
                     it->m_requires = "";
                     it->m_status = PythonPackage::Unknown;
                     it->m_summary = "";
+                    it->m_editable = false;
                 }
 
                 // remove package from "new list", since it has been handled
@@ -1633,6 +1634,7 @@ void PipManager::finalizeTaskCheckUpdates(const QString& error, const QString& o
     {
         QMap<QString, QString> outdated;
         QMap<QString, QString> unknown;
+        QSet<QString> editable; // outdated packages, that are installed in editable mode
 
         if (m_pipVersion >= 0x120000)
         {
@@ -1649,6 +1651,12 @@ void PipManager::finalizeTaskCheckUpdates(const QString& error, const QString& o
                 if (items.size() >= 4)
                 {
                     outdated[items[0]] = items[2];
+
+                    if (items.size() >= 5)
+                    {
+                        // 5th column: 'Editable project location'
+                        editable.insert(items[0]);
+                    }
                 }
             }
         }
@@ -1691,6 +1699,7 @@ void PipManager::finalizeTaskCheckUpdates(const QString& error, const QString& o
             {
                 m_pythonPackages[i].m_newVersion = outdated[m_pythonPackages[i].m_name];
                 m_pythonPackages[i].m_status = PythonPackage::Outdated;
+                m_pythonPackages[i].m_editable = editable.contains(m_pythonPackages[i].m_name);
             }
             else if (unknown.contains(m_pythonPackages[i].m_name))
             {
@@ -1706,6 +1715,22 @@ void PipManager::finalizeTaskCheckUpdates(const QString& error, const QString& o
 
         emit pipRequestFinished(taskCheckUpdates, "Packages checked.\n", true);
     }
+}
+
+//-------------------------------------------------------------------------------------
+QList<PythonPackage> PipManager::outdatedPackages() const
+{
+    QList<PythonPackage> packages;
+
+    foreach (const PythonPackage& package, m_pythonPackages)
+    {
+        if (package.m_status == PythonPackage::Outdated)
+        {
+            packages.append(package);
+        }
+    }
+
+    return packages;
 }
 
 //-------------------------------------------------------------------------------------

@@ -34,9 +34,9 @@ namespace ito
 struct PythonPackage
 {
     enum Status {Unknown, Uptodate, Outdated};
-    PythonPackage() : m_status(Unknown), m_detailsFetched(false) {};
+    PythonPackage() : m_status(Unknown), m_detailsFetched(false), m_editable(false) {};
     PythonPackage(const QString &name, const QString &version) :
-        m_name(name), m_version(version), m_location(""), m_requires(""), m_status(Unknown), m_newVersion(""), m_detailsFetched(false)
+        m_name(name), m_version(version), m_location(""), m_requires(""), m_status(Unknown), m_newVersion(""), m_detailsFetched(false), m_editable(false)
     {}
     QString m_name;
     QString m_version;
@@ -48,6 +48,7 @@ struct PythonPackage
     QString m_homepage;
     QString m_license;
     bool m_detailsFetched;
+    bool m_editable; //!< true if installed in editable (development) mode. Only valid after a check for updates.
 };
 
 struct PipGeneralOptions
@@ -132,6 +133,9 @@ class PipManager : public QAbstractItemModel
         void interruptPipProcess();
 
         bool isPackageInUseByOther(const QModelIndex &index);
+
+        //!< returns all packages, that are marked as outdated by the last check for updates
+        QList<PythonPackage> outdatedPackages() const;
 
 
     private:

@@ -33,6 +33,7 @@
 #include <qclipboard.h>
 #include <qfile.h>
 #include <qsortfilterproxymodel.h>
+#include <qtimer.h>
 
 #include "../global.h"
 #include "../AppManagement.h"
@@ -52,6 +53,7 @@ DialogPipManager::DialogPipManager(QWidget *parent /*= NULL*/, bool standalone /
     m_lastLogEntry(-1),
     m_outputSilent(false),
     m_standalone(standalone),
+    m_updateAllPending(false),
     m_colorMessage(), // invalid: derived from the palette unless set by a stylesheet
     m_colorError(),   // invalid: derived from the palette unless set by a stylesheet
     m_currentTask(PipManager::taskNo),
@@ -113,6 +115,7 @@ DialogPipManager::DialogPipManager(QWidget *parent /*= NULL*/, bool standalone /
         ui.tablePackages->setEnabled(false);
         ui.btnInstall->setEnabled(false);
         ui.btnUpdate->setEnabled(false);
+        ui.btnUpdateAll->setEnabled(false);
         ui.btnUninstall->setEnabled(false);
         ui.btnSudoUninstall->setEnabled(false);
         ui.btnReload->setEnabled(false);
@@ -356,6 +359,7 @@ void DialogPipManager::pipRequestStarted(const PipManager::Task &task, const QSt
 
     ui.btnInstall->setEnabled(false);
     ui.btnUpdate->setEnabled(false);
+    ui.btnUpdateAll->setEnabled(false);
     ui.btnUninstall->setEnabled(false);
     ui.btnSudoUninstall->setEnabled(false);
     ui.btnReload->setEnabled(false);
@@ -378,7 +382,12 @@ void DialogPipManager::pipRequestFinished(const PipManager::Task &task, const QS
 
     m_currentTask = PipManager::taskNo;
 
+    // only a finished check for updates may continue with 'update all'
+    const bool updateAll = m_updateAllPending && task == PipManager::taskCheckUpdates && success;
+    m_updateAllPending = false;
+
     ui.btnInstall->setEnabled(true);
+    ui.btnUpdateAll->setEnabled(m_pPipManager->rowCount() > 0);
     ui.btnUninstall->setEnabled(m_pPipManager->rowCount() > 0);
     ui.btnSudoUninstall->setEnabled(m_pPipManager->rowCount() > 0);
     ui.btnReload->setEnabled(true);
@@ -395,6 +404,12 @@ void DialogPipManager::pipRequestFinished(const PipManager::Task &task, const QS
         QModelIndex mi = ui.tablePackages->currentIndex();
         QItemSelection selectedItems(mi, mi);
         treeViewSelectionChanged(selectedItems, selectedItems);
+
+        if (updateAll)
+        {
+            // leave this slot first, such that the pip manager has finished its current task
+            QTimer::singleShot(0, this, &DialogPipManager::updateAllOutdatedPackages);
+        }
     }
 }
 
@@ -461,6 +476,110 @@ void DialogPipManager::on_btnUpdate_clicked()
 {
     installOrUpdatePackage(true);
 }
+
+//---------------------------------------------------------------------------------
+//! checks for updates (if no outdated package is known yet) and then updates all outdated packages
+void DialogPipManager::on_btnUpdateAll_clicked()
+{
+    bool updatesKnown = false;
+
+    foreach (const PythonPackage &package, m_pPipManager->outdatedPackages())
+    {
+        if (!package.m_editable)
+        {
+            updatesKnown = true;
+            break;
+        }
+    }
+
+    if (updatesKnown)
+    {
+        // the result of the last check for updates is still available
+        updateAllOutdatedPackages();
+    }
+    else
+    {
+        m_pPipManager->checkPackageUpdates(createOptions());
+
+        // pipRequestStarted is emitted synchronously if the check could be started
+        m_updateAllPending = (m_currentTask == PipManager::taskCheckUpdates);
+    }
+}
+
+//---------------------------------------------------------------------------------
+//! asks the user to update all packages, that are marked as outdated, and starts the update
+void DialogPipManager::updateAllOutdatedPackages()
+{
+    if (m_currentTask != PipManager::taskNo)
+    {
+        return;
+    }
+
+    QStringList names;
+    QStringList details;
+    QStringList skipped;
+
+    foreach (const PythonPackage &package, m_pPipManager->outdatedPackages())
+    {
+        if (package.m_editable)
+        {
+            // an update would replace the local sources by the released package
+            skipped << package.m_name;
+        }
+        else
+        {
+            names << package.m_name;
+            details << QString("%1: %2 -> %3")
+                           .arg(package.m_name, package.m_version, package.m_newVersion);
+        }
+    }
+
+    QString skippedText;
+
+    if (skipped.size() > 0)
+    {
+        skippedText =
+            tr("The following packages are installed in editable (development) mode and are not updated: %1")
+                .arg(skipped.join(", "));
+    }
+
+    if (names.size() == 0)
+    {
+        QMessageBox msgBox(this);
+        msgBox.setWindowTitle(tr("Update all packages"));
+        msgBox.setIcon(QMessageBox::Information);
+        msgBox.setText(tr("All packages are up to date."));
+        msgBox.setInformativeText(skippedText);
+        msgBox.exec();
+        return;
+    }
+
+    QMessageBox msgBox(this);
+    msgBox.setWindowTitle(tr("Update all packages"));
+    msgBox.setIcon(QMessageBox::Question);
+    msgBox.setText(
+        tr("Updates are available for %1 package(s). Do you want to update them now?")
+            .arg(names.size()));
+    msgBox.setInformativeText(skippedText);
+    msgBox.setDetailedText(details.join("\n"));
+    msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+    msgBox.setDefaultButton(QMessageBox::Yes);
+
+    if (msgBox.exec() == QMessageBox::Yes)
+    {
+        PipInstall install;
+        install.type = PipInstall::typeSearchIndex;
+        install.packageName = names.join(" ");
+        install.upgrade = true;
+        install.installDeps = true;
+        install.findLinks = "";
+        install.ignoreIndex = false;
+        install.runAsSudo = false;
+
+        startInstall(install);
+    }
+}
+
 //---------------------------------------------------------------------------------
 void DialogPipManager::installOrUpdatePackage(bool update /*=false*/)
 {
@@ -492,15 +611,40 @@ void DialogPipManager::installOrUpdatePackage(bool update /*=false*/)
         PipInstall install;
         dpmi->getResult(*((int*)&install.type), install.packageName, install.upgrade, install.installDeps, install.findLinks, install.ignoreIndex, install.runAsSudo);
 
-        if (!m_standalone && \
-            ((install.type == ito::PipInstall::typeWhl && install.packageName.indexOf("numpy-", 0, Qt::CaseInsensitive) >= 0) \
-            || (install.type != ito::PipInstall::typeWhl && install.packageName.compare("numpy", Qt::CaseInsensitive) == 0)))
-        {
-             QMessageBox msgBox(this);
-             msgBox.setWindowTitle(tr("Pip Manager"));
-             msgBox.setIcon(QMessageBox::Warning);
-             msgBox.setText(tr("Warning installing Numpy if itom is already running."));
-             msgBox.setInformativeText(tr("If you try to install / upgrade Numpy if itom is already running, \
+        startInstall(install);
+    }
+
+    DELETE_AND_SET_NULL(dpmi);
+}
+
+//---------------------------------------------------------------------------------
+//! starts the installation. Warns before, if Numpy should be changed while itom is running.
+void DialogPipManager::startInstall(const PipInstall &install)
+{
+    bool numpy = false;
+
+    if (install.type == ito::PipInstall::typeWhl)
+    {
+        numpy = install.packageName.indexOf("numpy-", 0, Qt::CaseInsensitive) >= 0;
+    }
+    else if (install.type == ito::PipInstall::typeSearchIndex)
+    {
+        // multiple packages can be given, separated by spaces
+        numpy = install.packageName.split(" ", Qt::SkipEmptyParts)
+                    .contains("numpy", Qt::CaseInsensitive);
+    }
+    else
+    {
+        numpy = install.packageName.compare("numpy", Qt::CaseInsensitive) == 0;
+    }
+
+    if (!m_standalone && numpy)
+    {
+         QMessageBox msgBox(this);
+         msgBox.setWindowTitle(tr("Pip Manager"));
+         msgBox.setIcon(QMessageBox::Warning);
+         msgBox.setText(tr("Warning installing Numpy if itom is already running."));
+         msgBox.setInformativeText(tr("If you try to install / upgrade Numpy if itom is already running, \
 a file access error might occur, since itom already uses parts of Numpy. \n\n\
 You have now three possibilities: \n\
 1. Try to continue the installation in spite of possible problems by clicking 'Ignore' \n\
@@ -513,34 +657,31 @@ If the case of the restart ('OK'), an empty file 'restart_itom_with_pip_manager.
 If itom locates this file at startup, the pip manager is directly started. \n\
 \n\
 It is also possible to directly start the package manager by calling the itom application with the argument 'pipManager'.").arg(QDir::tempPath()));
-             msgBox.setStandardButtons(QMessageBox::Ignore | QMessageBox::Ok | QMessageBox::Cancel);
-             msgBox.setDefaultButton(QMessageBox::Ok);
-             int ret = msgBox.exec();
+         msgBox.setStandardButtons(QMessageBox::Ignore | QMessageBox::Ok | QMessageBox::Cancel);
+         msgBox.setDefaultButton(QMessageBox::Ok);
+         int ret = msgBox.exec();
 
-             if (ret == QMessageBox::Ok)
+         if (ret == QMessageBox::Ok)
+         {
+             QDir tmp(QDir::tempPath());
+             if (!tmp.exists("restart_itom_with_pip_manager.txt"))
              {
-                 QDir tmp(QDir::tempPath());
-                 if (!tmp.exists("restart_itom_with_pip_manager.txt"))
+                 QFile file(tmp.absoluteFilePath("restart_itom_with_pip_manager.txt"));
+                 if (file.open(QIODevice::ReadWrite))
                  {
-                     QFile file(tmp.absoluteFilePath("restart_itom_with_pip_manager.txt"));
-                     if (file.open(QIODevice::ReadWrite))
-                     {
-                         file.close();
-                     }
+                     file.close();
                  }
              }
-             else if (ret == QMessageBox::Ignore)
-             {
-                 m_pPipManager->installPackage(install, createOptions());
-             }
-        }
-        else
-        {
-            m_pPipManager->installPackage(install, createOptions());
-        }
+         }
+         else if (ret == QMessageBox::Ignore)
+         {
+             m_pPipManager->installPackage(install, createOptions());
+         }
     }
-
-    DELETE_AND_SET_NULL(dpmi);
+    else
+    {
+        m_pPipManager->installPackage(install, createOptions());
+    }
 }
 
 //---------------------------------------------------------------------------------

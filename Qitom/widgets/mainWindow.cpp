@@ -801,12 +801,21 @@ void MainWindow::addAbstractDock(
         }
         else
         {
-            // Script editors are put to their position of the last session, if the saved layout
-            // contains a dock widget with the same object name. restoreDockWidget has to be called
-            // before addDockWidget, else the dock widget stays in the given area.
-            AbstractDockWidget::setLayoutRestoring(true);
-            bool restored = sdw && restoreDockWidget(dockWidget);
-            AbstractDockWidget::setLayoutRestoring(false);
+            // Script editors, that are restored from the last session, are put to their position
+            // of the saved layout, if it contains a dock widget with the same object name.
+            // restoreDockWidget has to be called before addDockWidget, else the dock widget stays
+            // in the given area. New script editors (e.g. created by a drop) must not be restored,
+            // since their object name can be the one of an older, closed script editor. Then,
+            // restoreDockWidget would move them to the position of this old editor.
+            bool restored = false;
+
+            if (sdw && sdw->property("itomRestoreDockPosition").toBool())
+            {
+                sdw->setProperty("itomRestoreDockPosition", QVariant());
+                AbstractDockWidget::setLayoutRestoring(true);
+                restored = restoreDockWidget(dockWidget);
+                AbstractDockWidget::setLayoutRestoring(false);
+            }
 
             if (!restored)
             {

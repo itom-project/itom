@@ -57,6 +57,19 @@
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="btnUpdateAll">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+          <property name="toolTip">
+           <string>Check for updates and update all outdated packages.</string>
+          </property>
+          <property name="text">
+           <string>Update All...</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QPushButton" name="btnUninstall">
           <property name="enabled">
            <bool>false</bool>

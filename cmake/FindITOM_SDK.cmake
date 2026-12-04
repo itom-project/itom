@@ -102,7 +102,6 @@ if(EXISTS ${ITOM_SDK_CONFIG_FILE})
             # EIGEN_INCLUDE_DIRS was for PCL 1.9, PCL 1.11 now requires EIGEN_INCLUDE_DIR!
             set(CACHE_VARIABLES
                 Qt_Prefix_DIR
-                BUILD_QTVERSION
                 OpenCV_DIR
                 Boost_INCLUDE_DIR
                 FLANN_ROOT
@@ -126,7 +125,7 @@ if(EXISTS ${ITOM_SDK_CONFIG_FILE})
                         if(DEFINED ${CACHE_VAR} AND ${CACHE_VAR})
                             message(STATUS "    -> This variable is not copied since it already is defined and valid in this project: ${${CACHE_VAR}}")
                         else()
-                        if(EXISTS "${ITOMCACHE_${CACHE_VAR}}" OR ${CACHE_VAR} MATCHES BUILD_QTVERSION OR ${CACHE_VAR} MATCHES Qt_Prefix_DIR)
+                        if(EXISTS "${ITOMCACHE_${CACHE_VAR}}" OR ${CACHE_VAR} MATCHES Qt_Prefix_DIR)
                                 message(STATUS "    -> This variable is copied to this project.")
                                 set(${CACHE_VAR} "${ITOMCACHE_${CACHE_VAR}}" CACHE PATH "Variable obtained from CMakeCache of itom project." FORCE)
                             else()
