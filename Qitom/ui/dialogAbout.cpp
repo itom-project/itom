@@ -26,6 +26,8 @@
 
 #include <QClipboard>
 #include <qicon.h>
+#include <qmath.h>
+#include <qtextdocument.h>
 #include <qmessagebox.h>
 
 namespace ito {
@@ -55,8 +57,8 @@ DialogAboutQItom::DialogAboutQItom(
     bool hasAdditionalEdition = false;
 
     ui.setupUi(this);
-    ui.itomLogo->setPixmap(QPixmap(QString::fromUtf8(":/application/icons/itomicon/itomLogo.svg")));
-    ui.ITOLogo->setPixmap(QPixmap(QString::fromUtf8(":/application/icons/itomicon/itologo.svg")));
+    setLogo(ui.itomLogo, ":/application/icons/itomicon/itomLogo.svg");
+    setLogo(ui.ITOLogo, ":/application/icons/itomicon/itologo.svg");
 
     QMapIterator<QString, QString> i(versionMap);
     while (i.hasNext())
@@ -166,7 +168,44 @@ DialogAboutQItom::DialogAboutQItom(
     }
 
     ui.itoText->setText(m_addressText);
+    adjustAddressTextHeight();
 };
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------
+//! renders the svg file in the (maximum) size of the label
+/*
+    QPixmap(svgFile) renders the svg in its own size (e.g. 95.25mm for the itom logo), the label
+    then only shows a part of it. QIcon renders the svg in the requested size and considers the
+    device pixel ratio of the screen.
+*/
+void DialogAboutQItom::setLogo(QLabel* label, const QString& svgFile)
+{
+    const QSize size = label->maximumSize().boundedTo(QSize(64, 64));
+    label->setScaledContents(false);
+    label->setAlignment(Qt::AlignCenter);
+    label->setPixmap(QIcon(svgFile).pixmap(size, devicePixelRatioF()));
+}
+
+//-------------------------------------------------------------------------------------------------------------------------------------------------
+//! sets the height of the address text browser to the height of its text
+/*
+    The address consists of several lines, whose height depends on the font (size). Lines are not
+    wrapped, therefore the height does not depend on the width of the browser.
+*/
+void DialogAboutQItom::adjustAddressTextHeight()
+{
+    QTextDocument* doc = ui.itoText->document();
+    ui.itoText->setLineWrapMode(QTextEdit::NoWrap);
+    ui.itoText->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    doc->adjustSize();
+
+    const QMargins margins = ui.itoText->contentsMargins();
+    const int frame = 2 * ui.itoText->frameWidth();
+    ui.itoText->setFixedHeight(
+        qCeil(doc->size().height()) + frame + margins.top() + margins.bottom());
+    ui.itoText->setMinimumWidth(
+        qCeil(doc->size().width()) + frame + margins.left() + margins.right());
+}
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
 void DialogAboutQItom::styleTexts()
@@ -191,6 +230,7 @@ void DialogAboutQItom::styleTexts()
     temp.replace("#textColor", m_textColor.name());
     temp.replace("#linkColor", m_linkColor.name());
     ui.itoText->setHtml(temp);
+    adjustAddressTextHeight();
 }
 
 //-------------------------------------------------------------------------------------------------------------------------------------------------
