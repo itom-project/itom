@@ -882,7 +882,8 @@ class NavigationToolbar2Itom(NavigationToolbar2):
 
     def _icon_filename(self, name):
         if name.startswith(":"):
-            return name
+            # itom resources are provided as svg files
+            return name.replace(".png", ".svg")
         return name.replace(".png", "_large.png")
 
     def _action_name(self, name):

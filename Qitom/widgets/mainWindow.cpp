@@ -117,7 +117,7 @@ MainWindow::MainWindow() :
     // qDebug() << "mainWindow. Thread: " << QThread::currentThreadId ();
 #ifdef __APPLE__
     // Setting high res icon for OS X
-    QApplication::setWindowIcon(QIcon(":/application/icons/itomicon/itomIcon1024"));
+    QApplication::setWindowIcon(QIcon(":/application/icons/itomicon/itomLogo.svg"));
 #else
     QApplication::setWindowIcon(QIcon(":/application/icons/itomicon/itomLogo.svg"));
 #endif
@@ -1091,7 +1091,7 @@ void MainWindow::createActions()
     connect(m_actions["reset_layout"], &QAction::triggered, this, &MainWindow::mnuResetLayout);
 
     a = m_actions["minimize_all_plots"] = new QAction(
-        QIcon(":/application/icons/hideAllPlots"), tr("Minimize All Floatable Figures"), this);
+        QIcon(":/application/icons/hideAllPlots.svg"), tr("Minimize All Floatable Figures"), this);
     connect(
         m_actions["minimize_all_plots"],
         SIGNAL(triggered(bool)),
