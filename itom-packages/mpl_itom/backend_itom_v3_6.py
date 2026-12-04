@@ -322,8 +322,19 @@ class FigureCanvasItom(FigureCanvasBase):
             return True"""
         return False
 
-    def get_width_height(self):
+    def get_width_height(self, *, physical=False):
+        """Return the canvas size in logical pixels (default) or in
+        physical pixels (physical=True).
+
+        Matplotlib >= 3.11 calls this method with physical=True to get the
+        size of the Agg renderer (see FigureCanvasAgg.get_renderer).
+        """
+        # the device pixel ratio of the base class is always 1 in this
+        # backend (the ratio is contained in figure.dpi). Therefore, the
+        # base class returns the size of the figure in physical pixels.
         w, h = FigureCanvasBase.get_width_height(self)
+        if physical:
+            return w, h
         if self.matplotlibWidgetUiItem.exists():
             return int(w / self._dpi_ratio), int(h / self._dpi_ratio)
         else:
