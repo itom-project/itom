@@ -595,7 +595,7 @@ RetVal AbstractDockWidget::addToolBar(QToolBar *tb, const QString &key, Qt::Tool
         }
     }
 
-    if (!m_docked && m_floatingStyle == floatingWindow)
+    if ((!m_docked && m_floatingStyle == floatingWindow) || (m_docked && m_dockedLargeIcons))
     {
         tb->setIconSize(QSize(style()->pixelMetric(QStyle::PM_ToolBarIconSize), style()->pixelMetric(QStyle::PM_ToolBarIconSize)));
     }
@@ -791,132 +791,117 @@ void AbstractDockWidget::pythonStateChanged(tPythonTransitions pyTransition)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-int AbstractDockWidget::s_layoutRestoring = 0;
-
-//----------------------------------------------------------------------------------------------------------------------------------
-/*static*/ void AbstractDockWidget::setLayoutRestoring(bool restoring)
+void AbstractDockWidget::setDockContainer(
+    QWidget* container, bool containerHandlesFloating /*= true*/)
 {
-    s_layoutRestoring = qMax(0, s_layoutRestoring + (restoring ? 1 : -1));
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------
-void AbstractDockWidget::setDragDockingEnabled(bool enabled)
-{
-    enabled = enabled && m_dockAvailable && m_floatingStyle == floatingWindow;
-
-    if (enabled == m_dragDockingEnabled)
+    if (container == m_dockContainer)
     {
         return;
     }
 
-    m_dragDockingEnabled = enabled;
+    m_dockContainer = container;
+    m_containerHandlesFloating = containerHandlesFloating;
 
-    // the floatable feature allows dragging the dock widget out of the main window.
-    // The floating dock widget is then converted into an undocked window (see onTopLevelChanged).
-    if (enabled)
+    if (container)
     {
-        setFeatures(features() | QDockWidget::DockWidgetFloatable);
+        // the container is responsible for moving and closing
+        setFeatures(QDockWidget::NoDockWidgetFeatures);
+        setTitleBarWidget(new QWidget(this));
 
-        if (!m_undockDragTimer)
+        if (m_dockToolbar && m_containerHandlesFloating)
         {
-            m_undockDragTimer = new QTimer(this);
-            m_undockDragTimer->setInterval(40);
-            connect(m_undockDragTimer, &QTimer::timeout, this, &AbstractDockWidget::pollUndockDrag);
+            // docking and floating is done by the container only
+            m_dockToolbar->setVisible(false);
         }
 
-        connect(
-            this, &QDockWidget::topLevelChanged, this, &AbstractDockWidget::onTopLevelChanged,
-            Qt::UniqueConnection);
+        if (m_docked)
+        {
+            const bool hidden = QDockWidget::isHidden();
+            attachToDockContainer();
+            QDockWidget::setVisible(!hidden);
+        }
+        else if (m_containerHandlesFloating)
+        {
+            // the undocked state is not available then
+            dockWidget();
+        }
     }
     else
     {
-        setFeatures(features() & ~QDockWidget::DockWidgetFloatable);
-        disconnect(this, &QDockWidget::topLevelChanged, this, &AbstractDockWidget::onTopLevelChanged);
+        QWidget* emptyTitleBar = titleBarWidget();
+        setTitleBarWidget(nullptr);
+        delete emptyTitleBar;
 
-        if (m_undockDragTimer)
+        if (m_dockToolbar)
         {
-            m_undockDragTimer->stop();
+            m_dockToolbar->setVisible(true);
         }
     }
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-//! slot, invoked if Qt detaches this dock widget from the main window (drag out or float button)
-void AbstractDockWidget::onTopLevelChanged(bool floating)
+void AbstractDockWidget::setDockedMenuBarVisible(bool visible)
 {
-    if (!floating || !m_docked || !m_dragDockingEnabled || s_layoutRestoring > 0)
+    if (!m_docked || !m_pWindow)
     {
         return;
     }
 
-    if (QApplication::mouseButtons() & Qt::LeftButton)
+    QMenuBar* menuBar = m_pWindow->menuBar();
+    visible = visible && !menuBar->actions().isEmpty();
+
+    if (menuBar->isHidden() == visible)
     {
-        // the dock widget is dragged. Qt can still dock it again at another position of the main
-        // window, as long as the mouse button is pressed. Convert it to a window after the release.
-        m_undockDragTimer->start();
-    }
-    else
-    {
-        // float button of the title bar
-        QTimer::singleShot(0, this, [this]() {
-            if (m_docked && isFloating())
-            {
-                undockToFloatingGeometry();
-            }
-        });
+        // inside of the dock widget, never as native menu bar of the desktop (e.g. macOS)
+        menuBar->setNativeMenuBar(false);
+        menuBar->setVisible(visible);
     }
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-void AbstractDockWidget::pollUndockDrag()
+void AbstractDockWidget::setDockedLargeIcons(bool large)
 {
-    if (!m_docked || !isFloating())
-    {
-        // it has been docked again or converted already
-        m_undockDragTimer->stop();
-        return;
-    }
-
-    if (QApplication::mouseButtons() & Qt::LeftButton)
+    if (m_dockedLargeIcons == large)
     {
         return;
     }
 
-    m_undockDragTimer->stop();
-    undockToFloatingGeometry();
+    m_dockedLargeIcons = large;
+
+    if (!m_docked)
+    {
+        return; // the size is set when the widget is docked or undocked
+    }
+
+    const int largeSize = style()->pixelMetric(QStyle::PM_ToolBarIconSize);
+    const float dpiFactor = GuiHelper::screenDpiFactor();
+    const QSize size = large ? QSize(largeSize, largeSize) : QSize(16 * dpiFactor, 16 * dpiFactor);
+
+    for (const Toolbar& t : m_toolbars)
+    {
+        t.tb->setIconSize(size);
+    }
+
+    if (m_dockToolbar)
+    {
+        m_dockToolbar->setIconSize(large ? QSize(largeSize, largeSize) : QSize(20 * dpiFactor, 15 * dpiFactor));
+    }
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-//! converts the floating dock widget to an undocked window at the position of the floating dock widget
-void AbstractDockWidget::undockToFloatingGeometry()
+//! puts this dock widget into the layout of the external container
+void AbstractDockWidget::attachToDockContainer()
 {
-    const QRect floatingGeometry = QDockWidget::geometry();
-
-    if (!floatingGeometry.isEmpty())
-    {
-        m_lastUndockedSize = floatingGeometry;
-    }
-
-    undockWidget(true);
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------
-//! called for every move event of the undocked window
-void AbstractDockWidget::windowMoved()
-{
-    if (!(QApplication::mouseButtons() & Qt::LeftButton))
+    if (!m_dockContainer)
     {
         return;
     }
 
-    // only if the title bar is dragged (not if the window is moved programmatically)
-    const QRect fg = m_pWindow->frameGeometry();
-    const QRect g = m_pWindow->geometry();
-    const QRect titleRect(fg.left(), fg.top(), fg.width(), qMax(1, g.top() - fg.top()));
+    setParent(m_dockContainer);
 
-    if (titleRect.contains(QCursor::pos()))
+    if (m_dockContainer->layout() && m_dockContainer->layout()->indexOf(this) < 0)
     {
-        undockedWindowDragged();
+        m_dockContainer->layout()->addWidget(this);
     }
 }
 
@@ -954,8 +939,17 @@ void AbstractDockWidget::dockWidget()
     m_pWindow->setWindowFlags(flags);
     m_pWindow->setParent(this);
     setWidget(m_pWindow);
-    setParent(m_overallParent);
-    setFloating(false);
+
+    if (m_dockContainer)
+    {
+        attachToDockContainer();
+    }
+    else
+    {
+        setParent(m_overallParent);
+        setFloating(false);
+    }
+
     QDockWidget::setVisible(true);
     raiseAndActivate();
 
@@ -988,6 +982,8 @@ void AbstractDockWidget::dockWidget()
         it->tb->setIconSize(QSize(16 * dpiScale, 16 * dpiScale));
     }
 
+    m_dockedLargeIcons = false; // a container sets it again, if necessary
+
     setAdvancedWindowTitle();
 
     toggleViewAction()->setVisible(true);
@@ -1003,6 +999,12 @@ void AbstractDockWidget::dockWidget()
 */
 void AbstractDockWidget::undockWidget(bool show_it /*= true*/)
 {
+    if (m_dockContainer && m_containerHandlesFloating)
+    {
+        // the external container is responsible for floating windows (see setDockContainer)
+        return;
+    }
+
     bool m_docked_old = m_docked;
     m_docked = false;
     float dpiFactor = GuiHelper::screenDpiFactor();
@@ -1058,7 +1060,11 @@ void AbstractDockWidget::undockWidget(bool show_it /*= true*/)
 
         setTopLevel(m_recentTopLevelStyle, show_it);
 
-        setFloating(true);
+        if (!m_dockContainer)
+        {
+            setFloating(true);
+        }
+
         QDockWidget::hide();
 
         if (show_it)
@@ -1207,6 +1213,7 @@ void AbstractDockWidget::raiseAndActivate()
         activateWindow();
         QDockWidget::show();
         QDockWidget::raise();
+        emit activationRequested();
     }
     else if (m_floatingStyle == floatingWindow)
     {

@@ -75,6 +75,52 @@ else()
     itom_find_package_qt(ON Core Widgets UiTools PrintSupport Network Sql Xml OpenGL Svg Designer LinguistTools)
 endif()
 
+# Qt Advanced Docking System (ADS, https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System),
+# LGPL 2.1: docking system of the main window. It is found by its CMake package, like Qt or
+# OpenCV. In itomProject it is built by the 'external' project (qtads-host). Else set
+# qtadvanceddocking-qt6_DIR, CMAKE_PREFIX_PATH or the environment variable QTADS_ROOT to its
+# installation directory. Supported versions: 5.1 or higher of the major version 5.
+if(NOT qtadvanceddocking-qt6_DIR AND EXISTS "$ENV{QTADS_ROOT}")
+    list(APPEND CMAKE_PREFIX_PATH "$ENV{QTADS_ROOT}")
+endif()
+
+find_package(qtadvanceddocking-qt6 5.1 QUIET)
+
+if(NOT qtadvanceddocking-qt6_FOUND)
+    message(FATAL_ERROR "Dependencies missing for the Qt Advanced Docking System (ADS, >= 5.1). \
+Please make sure that the CMake variable qtadvanceddocking-qt6_DIR points to the directory, \
+that contains the file qtadvanceddocking-qt6Config.cmake (<ADS install directory>/lib/cmake/qtadvanceddocking-qt6), \
+or that CMAKE_PREFIX_PATH or the environment variable QTADS_ROOT contain the install directory of ADS. \
+ADS must be built with the same Qt version as itom.")
+endif()
+
+message(STATUS "Qt Advanced Docking System ${qtadvanceddocking-qt6_VERSION} found (${qtadvanceddocking-qt6_DIR})")
+
+# QTADS_BINARY_DIR: directory of the shared library of ADS (Windows: the dll). Like the
+# directories of Qt or OpenCV, it has to be part of the PATH to run itom. It is added to
+# itom.bat, itomd.bat, to the environment of the Visual Studio debugger and to the settings of
+# the Google Test Adapter, and it is used by the Windows setup.
+set(_qtads_location "")
+get_target_property(_qtads_configs ads::qtadvanceddocking-qt6 IMPORTED_CONFIGURATIONS)
+
+foreach(_qtads_config IN LISTS _qtads_configs)
+    get_target_property(_qtads_config_location ads::qtadvanceddocking-qt6 IMPORTED_LOCATION_${_qtads_config})
+
+    if(_qtads_config_location AND NOT _qtads_location)
+        set(_qtads_location "${_qtads_config_location}")
+    endif()
+endforeach()
+
+if(_qtads_location)
+    get_filename_component(_qtads_binary_dir "${_qtads_location}" DIRECTORY)
+else()
+    # default layout of an installation of ADS: <prefix>/lib/cmake/qtadvanceddocking-qt6, <prefix>/bin
+    get_filename_component(_qtads_binary_dir "${qtadvanceddocking-qt6_DIR}/../../../bin" ABSOLUTE)
+endif()
+
+set(QTADS_BINARY_DIR "${_qtads_binary_dir}" CACHE INTERNAL "Directory of the shared library of the Qt Advanced Docking System")
+message(STATUS "Qt Advanced Docking System, directory of the shared library: ${QTADS_BINARY_DIR}")
+
 find_package(Python 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
 
 if (${Python_VERSION} VERSION_LESS "3.5.0")
@@ -422,7 +468,7 @@ set(qitom_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/menuOnlyForEnter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/outlineSelectorWidget.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptDockWidget.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/dockDragDrop.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsDockHost.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorWidget.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorPrinter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/shortcutAction.h
@@ -686,7 +732,7 @@ set(qitom_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/mainWindow.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/outlineSelectorWidget.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptDockWidget.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/dockDragDrop.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/widgets/adsDockHost.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorWidget.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorWidget_file.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/widgets/scriptEditorPrinter.cpp
@@ -778,6 +824,13 @@ itom_add_source_group(textdiff)
 
 #Define Version in global.h
 configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/global.h.in ${CMAKE_CURRENT_BINARY_DIR}/global.h)
+
+if(BUILD_UNITTEST)
+    # self tests, that need the whole application (start them with: qitom selftest=dock)
+    set_property(SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp APPEND PROPERTY COMPILE_DEFINITIONS ITOM_SELFTEST)
+    list(APPEND qitom_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/selftest/dockSelfTest.h)
+    list(APPEND qitom_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/selftest/dockSelfTest.cpp)
+endif()
 
 if(APPLE)
     # Set meta data for OS X bundle
@@ -930,6 +983,33 @@ else()
         qpropertyeditor
         itomShapeLib
         ${PYMATLAB_LIBRARIES})
+endif()
+
+# docking system of the main window
+target_link_libraries(${target_name} ads::qtadvanceddocking-qt6)
+
+if(MSVC)
+    # Visual Studio: the debugger (F5) starts itom with the same PATH as itom.bat / itomd.bat,
+    # such that the dlls of Qt, the Qt Advanced Docking System, OpenCV, Python, ... are found.
+    set_target_properties(${target_name} PROPERTIES
+        VS_DEBUGGER_ENVIRONMENT "PATH=${QT_BINARY_DIR};${QTADS_BINARY_DIR};${OpenCV_DIR}/../bin;${PCL_DIR}/../bin;${Python_ROOT_DIR};$<IF:$<CONFIG:Debug>,${Boost_LIBRARY_DIR_DEBUG},${Boost_LIBRARY_DIR_RELEASE}>;${VTK_DIR}/../../../bin;%PATH%")
+endif()
+
+if(BUILD_UNITTEST)
+    # register the self tests of the docking system with ctest (only effective if
+    # enable_testing() is called in a parent directory). They run in the real application.
+    foreach(_selftest dock dockSession1 dockSession2)
+        add_test(
+            NAME qitom_selftest_${_selftest}
+            COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen $<TARGET_FILE:${target_name}> nolog selftest=${_selftest}
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    endforeach()
+
+    # they share the settings file and the second session run needs the first one
+    set_tests_properties(qitom_selftest_dock qitom_selftest_dockSession1 qitom_selftest_dockSession2
+        PROPERTIES RUN_SERIAL TRUE)
+    set_tests_properties(qitom_selftest_dockSession1 PROPERTIES DEPENDS qitom_selftest_dock)
+    set_tests_properties(qitom_selftest_dockSession2 PROPERTIES DEPENDS qitom_selftest_dockSession1)
 endif()
 
 #translation
@@ -1091,9 +1171,10 @@ if(MSVC)
     #   externals in <name>-<version>) that contain
     #   DLLs, i.e. also the runtime dependencies of PCL (Boost, lz4 of FLANN, qhull,
     #   libusb), VTK, GLEW, GenICam, ...
-    # - otherwise: the directories of the individual dependencies as before.
-    set(ITOM_LAUNCHER_PATH_RELEASE "${QT_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_RELEASE};${VTK_DIR}/../../../bin")
-    set(ITOM_LAUNCHER_PATH_DEBUG "${QT_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_DEBUG};${VTK_DIR}/../../../bin")
+    # - otherwise: the directories of the individual dependencies as before
+    #   (incl. the Qt Advanced Docking System, QTADS_BINARY_DIR).
+    set(ITOM_LAUNCHER_PATH_RELEASE "${QT_BINARY_DIR};${QTADS_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_RELEASE};${VTK_DIR}/../../../bin")
+    set(ITOM_LAUNCHER_PATH_DEBUG "${QT_BINARY_DIR};${QTADS_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_DEBUG};${VTK_DIR}/../../../bin")
     if(ENABLE_ITOM_EXTERNAL)
         set(_itom_external_install "${EXTERNAL_INSTALL_PREFIX}")
         if(EXTERNAL_INSTALL_PREFIX AND IS_DIRECTORY "${_itom_external_install}")
