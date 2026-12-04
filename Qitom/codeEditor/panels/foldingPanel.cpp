@@ -65,10 +65,10 @@ FoldingPanel::FoldingPanel(bool highlightCaretScope /*= false*/, const QString &
     m_pHighlightRunner(NULL),
     m_mouseOverLine(-1)
 {
-    m_customIndicators << ":/pyqode-icons/rc/arrow_right_off.png" << \
-            ":/pyqode-icons/rc/arrow_right_on.png" << \
-            ":/pyqode-icons/rc/arrow_down_off.png" << \
-            ":/pyqode-icons/rc/arrow_down_on.png";
+    m_customIndicators << ":/arrows/icons/1rightarrow.svg" << \
+            ":/arrows/icons/1rightarrow.svg" << \
+            ":/arrows/icons/1downarrow.svg" << \
+            ":/arrows/icons/1downarrow.svg";
 
     //: the list of deco used to highlight the current fold region (
     //: surrounding regions are darker)
