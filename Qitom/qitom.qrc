@@ -223,6 +223,7 @@
         <file>icons/pluginCloseInstance.svg</file>
         <file>icons/info.svg</file>
         <file>icons/sendToPython.svg</file>
+        <file>icons/sendToPython_lt.svg</file>
         <file>icons/window.svg</file>
         <file>icons/pluginAlgo.svg</file>
         <file>icons/ignored.svg</file>

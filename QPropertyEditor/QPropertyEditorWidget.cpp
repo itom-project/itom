@@ -118,7 +118,7 @@ QPropertyEditorWidget::QPropertyEditorWidget(QWidget* parent /*= 0*/) : QTreeVie
     ito::itomCustomTypes::registerTypes();
     registerCustomPropertyCB(ito::itomCustomTypes::createCustomProperty);
 
-    QAction* action = new QAction(QIcon(":/classNavigator/icons/sortAZAsc.png"), tr("Enable sorting"), this);
+    QAction* action = new QAction(QIcon(":/classNavigator/icons/sortAZAsc.svg"), tr("Enable sorting"), this);
     action->setCheckable(true);
     action->setChecked(isSortingEnabled());
     connect(action, &QAction::triggered, this, &QPropertyEditorWidget::sortedAction);

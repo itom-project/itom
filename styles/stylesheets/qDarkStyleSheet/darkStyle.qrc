@@ -208,7 +208,7 @@
     <file>rc/window_undock_focus.svg</file>
     <file>rc/window_undock_focus@2x.svg</file>
     <file>rc/window_undock_pressed.svg</file>
-    <file>rc/window_undock_pressed@2x.png</file>
+    <file>rc/window_undock_pressed@2x.svg</file>
   </qresource>
   <qresource prefix="qdarkstyle">
       <file>darkStyle.qss</file>

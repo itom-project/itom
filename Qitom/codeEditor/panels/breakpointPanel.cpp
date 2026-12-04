@@ -70,7 +70,7 @@ BreakpointPanel::BreakpointPanel(const QString &description /*= ""*/, QWidget *p
     m_icons[TextBlockUserData::TypeBpEdit] = QIcon(":/breakpoints/icons/itomcBreak.svg");
     m_icons[TextBlockUserData::TypeBpEditDisabled] = QIcon(":/breakpoints/icons/itomCBreakDisabled.svg");
 
-    m_currentLineIcon = QIcon(":/script/icons/currentLine.png"); //yellow arrow
+    m_currentLineIcon = QIcon(":/script/icons/currentLine.svg"); //yellow arrow
     m_selectedCallstackLineIcon = QIcon(":/script/icons/callstackLine.svg"); //green arrow
 
     m_pContextMenu = new QMenu(this);

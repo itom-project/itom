@@ -750,7 +750,7 @@ QWidget* ParamInputParser::renderTypeGenericArray(
     lineEdit->setText(getTypeGenericArrayPreview(param));
 
     QToolButton* tool = new QToolButton(container);
-    tool->setIcon(QIcon(":/application/icons/list.png"));
+    tool->setIcon(QIcon(":/application/icons/list.svg"));
     connect(tool, &QToolButton::clicked, [=]() { browseArrayPicker(virtualIndex); });
 
     layout->addWidget(lineEdit);

@@ -71,10 +71,10 @@ dataObject.ones([2, 2])"""
                     "def base(self) -> Optional[Union[dataObject, np.ndarray]]:"
                 )
             )
-            self.assertEqual(item[2], ":/classNavigator/icons/var.png")
+            self.assertEqual(item[2], ":/classNavigator/icons/var.svg")
         else:
             self.assertEqual(item[1], "def base")
-            self.assertEqual(item[2], ":/classNavigator/icons/var.png")
+            self.assertEqual(item[2], ":/classNavigator/icons/var.svg")
 
         # check method
         result = jedilib.completions(text, 4, 8, path="", prefix="")

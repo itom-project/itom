@@ -97,7 +97,7 @@ addButton(
     "demobar",
     "call bounded method",
     code=myTest.doit,
-    icon=":/classNavigator/icons/class.png",
+    icon=":/classNavigator/icons/class.svg",
 )
 
 ###############################################################################

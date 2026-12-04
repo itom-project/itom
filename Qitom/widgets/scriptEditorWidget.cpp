@@ -762,7 +762,7 @@ void ScriptEditorWidget::initMenus()
         QKeySequence(tr("Ctrl+Shift+R", "QShortcut")));
 
     m_editorMenuActions["formatFile"] = editorMenu->addAction(
-        QIcon(":/editor/icons/leftAlign.png"),
+        QIcon(":/editor/icons/leftAlign.svg"),
         tr("Auto Format File"),
         this,
         SLOT(menuPyCodeFormatting()),
@@ -770,7 +770,7 @@ void ScriptEditorWidget::initMenus()
     m_editorMenuActions["formatFile"]->setVisible(false);
 
     m_editorMenuActions["referenceRenameing"] = editorMenu->addAction(
-        QIcon(":/editor/icons/rename.png"),
+        QIcon(":/editor/icons/rename.svg"),
         tr("Rename..."),
         this,
         SLOT(menuPyCodeReferenceRenaming()),

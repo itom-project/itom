@@ -1926,7 +1926,7 @@ void ScriptDockWidget::createActions()
     m_tabCloseAllAction = new ShortcutAction(QIcon(":/plugins/icons/closeAll.svg"), tr("Close All"), this);
     m_tabCloseAllAction->connectTrigger(this, SLOT(mnuTabCloseAll()));
 
-    m_tabDockAction = new ShortcutAction(QIcon(":/dockWidget/icons/dockButtonGlyph.png"), tr("Dock"), this);
+    m_tabDockAction = new ShortcutAction(QIcon(":/dockWidget/icons/dockButtonGlyph.svg"), tr("Dock"), this);
     m_tabDockAction->connectTrigger(this, SLOT(mnuTabDock()));
 
     m_tabUndockAction = new ShortcutAction(QIcon(":/dockWidget/icons/undockButtonGlyph.svg"), tr("Undock"), this);

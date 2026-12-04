@@ -79,7 +79,7 @@ OutlineSelectorWidget::OutlineSelectorWidget(
     layout->setContentsMargins(f * 4, f*4, f*4, f*4);
 
     QAction *act = toolBar->addAction(
-        QIcon(":/classNavigator/icons/sortAZAsc.png"),
+        QIcon(":/classNavigator/icons/sortAZAsc.svg"),
         tr("Sort alphabetically"),
         this, SLOT(actSort(bool))
     );

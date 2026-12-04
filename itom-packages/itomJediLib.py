@@ -54,8 +54,8 @@ ICON_FUNC_PROTECTED = (
     ":/classNavigator/icons/method_protected.svg",
 )
 ICON_NAMESPACE = ("code-context", ":/classNavigator/icons/namespace.svg")
-ICON_VAR = ("code-variable", ":/classNavigator/icons/var.png")
-ICON_KEYWORD = ("quickopen", ":/classNavigator/icons/var.png")
+ICON_VAR = ("code-variable", ":/classNavigator/icons/var.svg")
+ICON_KEYWORD = ("quickopen", ":/classNavigator/icons/var.svg")
 
 # parses the stubs file for the itom module (if not up-to-date)
 with warnings.catch_warnings():
