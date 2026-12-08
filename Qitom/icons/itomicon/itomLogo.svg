@@ -1,376 +1,871 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
 <svg
-   width="95.25mm"
-   height="95.25mm"
-   viewBox="0 0 95.25 95.25"
+   width="240"
+   height="240"
+   viewBox="52.6923 134.121 240 240"
+   id="svg2"
    version="1.1"
-   id="svg1"
-   inkscape:version="1.4.2 (ebf0e94, 2025-05-08)"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
    sodipodi:docname="itomLogo.svg"
-   xml:space="preserve"
+   inkscape:export-filename="itomLogo4_32.png"
+   inkscape:export-xdpi="12.8"
+   inkscape:export-ydpi="12.8"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
      id="namedview1"
      pagecolor="#ffffff"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
-     inkscape:pagecheckerboard="0"
+     bordercolor="#666666"
+     borderopacity="1"
+     inkscape:pageopacity="0"
+     inkscape:showpageshadow="0"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:document-units="mm"
-     inkscape:zoom="2.4471094"
-     inkscape:cx="-2.043227"
-     inkscape:cy="120.75472"
+     inkscape:current-layer="logo"
+     showgrid="false"
+     inkscape:pagecheckerboard="0"
+     inkscape:zoom="1.7270834"
+     inkscape:cx="-11.290712"
+     inkscape:cy="152.27985"
      inkscape:window-width="3840"
-     inkscape:window-height="2054"
-     inkscape:window-x="-11"
-     inkscape:window-y="-11"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="layer1"
-     showguides="true" /><defs
-     id="defs1"><linearGradient
-       id="linearGradient2"
-       inkscape:collect="always"><stop
-         style="stop-color:#404040;stop-opacity:1;"
-         offset="0.34265736"
-         id="stop2" /><stop
-         style="stop-color:#808080;stop-opacity:0.5;"
-         offset="0.90318882"
-         id="stop4" /><stop
+     inkscape:window-height="1974"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1" />
+  <defs
+     id="defs4">
+    <linearGradient
+       id="linearGradient1"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#808080;stop-opacity:1;"
+         offset="0.25"
+         id="stop1" />
+      <stop
          style="stop-color:#808080;stop-opacity:0;"
          offset="1"
-         id="stop3" /></linearGradient><filter
-       inkscape:collect="always"
+         id="stop2" />
+    </linearGradient>
+    <filter
        style="color-interpolation-filters:sRGB"
-       id="filter3805-6-9-2"
-       x="-0.048014486"
-       width="1.1417024"
-       y="-0.02821784"
-       height="1.0591412"><feGaussianBlur
-         inkscape:collect="always"
-         stdDeviation="0.0053353332"
-         id="feGaussianBlur3807-7-4-4" /></filter><filter
-       inkscape:collect="always"
+       inkscape:label="Colorize"
+       id="filter6"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite5"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix5" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(221,104,255)"
+         result="flood1"
+         id="feFlood5" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend5" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend6" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix6" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         result="composite2"
+         id="feComposite6" />
+    </filter>
+    <filter
        style="color-interpolation-filters:sRGB"
-       id="filter3805-6-6-8"
-       x="-0.00049603124"
-       width="1.0009921"
-       y="-0.0021238856"
-       height="1.0042478"><feGaussianBlur
-         inkscape:collect="always"
-         stdDeviation="0.0053353332"
-         id="feGaussianBlur3807-7-6-2" /></filter><radialGradient
+       inkscape:label="Colorize"
+       id="filter8"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite7"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix7" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(104,246,255)"
+         result="flood1"
+         id="feFlood7" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend7" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend8" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix8" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         result="composite2"
+         id="feComposite8" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB"
+       inkscape:label="Colorize"
+       id="filter12"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite11"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix11" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(50,255,61)"
+         result="flood1"
+         id="feFlood11" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend11" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend12" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix12" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         result="composite2"
+         id="feComposite12" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB;"
+       inkscape:label="Colorize"
+       id="filter15"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite14" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix14" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(38,255,49)"
+         result="flood1"
+         id="feFlood14" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend14" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend15" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix15" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         k2="1"
+         result="fbSourceGraphic"
+         id="feComposite15" />
+      <feColorMatrix
+         result="fbSourceGraphicAlpha"
+         in="fbSourceGraphic"
+         values="0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 1 0"
+         id="feColorMatrix16" />
+      <feComposite
+         id="feComposite16"
+         in2="fbSourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         in="fbSourceGraphic" />
+      <feColorMatrix
+         id="feColorMatrix17"
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1" />
+      <feFlood
+         id="feFlood17"
+         flood-opacity="1"
+         flood-color="rgb(38,255,49)"
+         result="flood1" />
+      <feBlend
+         id="feBlend17"
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1" />
+      <feBlend
+         id="feBlend18"
+         in2="blend1"
+         mode="screen"
+         result="blend2" />
+      <feColorMatrix
+         id="feColorMatrix18"
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2" />
+      <feComposite
+         id="feComposite18"
+         in="colormatrix2"
+         in2="fbSourceGraphic"
+         operator="in"
+         k2="1"
+         result="composite2" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB"
+       inkscape:label="Colorize"
+       id="filter15-8"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite14-6"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix14-4" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(38,255,49)"
+         result="flood1"
+         id="feFlood14-7" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend14-1" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend15-7" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix15-8" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         result="fbSourceGraphic"
+         id="feComposite15-4" />
+      <feColorMatrix
+         result="fbSourceGraphicAlpha"
+         in="fbSourceGraphic"
+         values="0 0 0 -1 0 0 0 0 -1 0 0 0 0 -1 0 0 0 0 1 0"
+         id="feColorMatrix16-3" />
+      <feComposite
+         id="feComposite16-7"
+         in2="fbSourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         in="fbSourceGraphic"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         id="feColorMatrix17-1"
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1" />
+      <feFlood
+         id="feFlood17-8"
+         flood-opacity="1"
+         flood-color="rgb(38,255,49)"
+         result="flood1" />
+      <feBlend
+         id="feBlend17-6"
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1" />
+      <feBlend
+         id="feBlend18-0"
+         in2="blend1"
+         mode="screen"
+         result="blend2" />
+      <feColorMatrix
+         id="feColorMatrix18-7"
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2" />
+      <feComposite
+         id="feComposite18-0"
+         in="colormatrix2"
+         in2="fbSourceGraphic"
+         operator="in"
+         result="composite2" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB"
+       inkscape:label="Colorize"
+       id="filter6-8"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite5-9"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix5-4" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(221,104,255)"
+         result="flood1"
+         id="feFlood5-1" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend5-5" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend6-0" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix6-6" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         result="composite2"
+         id="feComposite6-3" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB"
+       inkscape:label="Colorize"
+       id="filter12-3"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite11-9"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix11-6" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(50,255,61)"
+         result="flood1"
+         id="feFlood11-5" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend11-1" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend12-9" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix12-3" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         result="composite2"
+         id="feComposite12-4" />
+    </filter>
+    <filter
+       style="color-interpolation-filters:sRGB"
+       inkscape:label="Colorize"
+       id="filter8-4"
+       x="0"
+       y="0"
+       width="1"
+       height="1">
+      <feComposite
+         in2="SourceGraphic"
+         operator="arithmetic"
+         k1="0"
+         k2="1"
+         result="composite1"
+         id="feComposite7-6"
+         k3="0"
+         k4="0" />
+      <feColorMatrix
+         in="composite1"
+         values="1"
+         type="saturate"
+         result="colormatrix1"
+         id="feColorMatrix7-4" />
+      <feFlood
+         flood-opacity="1"
+         flood-color="rgb(104,246,255)"
+         result="flood1"
+         id="feFlood7-4" />
+      <feBlend
+         in="flood1"
+         in2="colormatrix1"
+         mode="multiply"
+         result="blend1"
+         id="feBlend7-8" />
+      <feBlend
+         in2="blend1"
+         mode="screen"
+         result="blend2"
+         id="feBlend8-0" />
+      <feColorMatrix
+         in="blend2"
+         values="1"
+         type="saturate"
+         result="colormatrix2"
+         id="feColorMatrix8-7" />
+      <feComposite
+         in="colormatrix2"
+         in2="SourceGraphic"
+         operator="in"
+         result="composite2"
+         id="feComposite8-9" />
+    </filter>
+    <radialGradient
        inkscape:collect="always"
-       xlink:href="#linearGradient2"
-       id="radialGradient4"
-       cx="65.11541"
-       cy="62.177086"
-       fx="65.11541"
-       fy="62.177086"
-       r="47.5"
-       gradientTransform="matrix(1,0,0,1.0026316,0,-0.16362391)"
-       gradientUnits="userSpaceOnUse" /></defs><g
-     inkscape:label="Ebene 1"
+       xlink:href="#linearGradient1"
+       id="radialGradient2"
+       cx="172.69231"
+       cy="254.121"
+       fx="172.69231"
+       fy="254.121"
+       r="120"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <g
      inkscape:groupmode="layer"
-     id="layer1"
-     transform="translate(-17.462502,-14.552086)"><ellipse
-       style="fill:url(#radialGradient4);fill-opacity:1;stroke:none;stroke-width:3.1194;stroke-dasharray:none;stroke-opacity:1"
-       id="path29"
-       cx="65.11541"
-       cy="62.177086"
-       rx="47.5"
-       ry="47.625" /><path
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       d="m -727.84007,-107.20985 c 0,33.695183 -4.63868,110.0110321 -27.44365,112.5661191 -26.03382,2.9168467 -26.11144,-80.8747081 -26.11144,-107.8905991 0,-27.01587 -1.4238,-118.53456 26.11144,-117.24162 24.98176,1.17304 27.44365,78.87093 27.44365,112.5661 z"
-       id="path5493-3-6-2"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="zsssz"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,104.98551)" /><path
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       d="m -745.41559,-131.27075 c 29.91,21.92706 82.48849,74.437697 72.96805,92.873412 -11.48658,22.243059 -79.19784,-32.145731 -100.24151,-49.458465 -21.04365,-17.312757 -93.02851,-80.607837 -74.78914,-94.480477 14.48039,-11.01361 72.15259,29.13844 102.0626,51.06553 z"
-       id="path5493-5-0-0-7"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="zsssz"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,104.98551)" /><path
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       d="m -756.47909,-83.100678 c -34.26798,11.487895 -116.80551,33.948918 -118.86589,16.498548 -2.91167,-24.660483 79.17336,-52.33959 106.2524,-61.15602 27.87419,-9.07534 107.35406,-37.18714 115.81888,-15.58489 8.13025,20.74842 -68.9374,48.754439 -103.20539,60.242362 z"
-       id="path5493-0-7-0-2"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="zsssz"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,104.98551)" /><path
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       d="m -742.06121,-93.807525 c -19.52327,26.092864 -65.36472,85.7962061 -84.08401,73.528224 -17.71455,-11.609527 26.28396,-81.023699 41.9372,-101.944269 15.6532,-20.92054 70.2211,-86.28379 89.19699,-71.70394 14.97324,11.50446 -27.52692,74.02707 -47.05018,100.119985 z"
-       id="path5493-56-60-5-4"
-       inkscape:connector-curvature="0"
-       sodipodi:nodetypes="zsssz"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,104.98551)" /><path
-       inkscape:connector-curvature="0"
-       id="path4588-1-5-9"
-       d="m -213.3969,221.92958 33.41509,13.15408 45.48478,-14.35549 -34.51264,-9.85996 z"
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4590-4-9-5"
-       d="m -169.00967,210.86821 -27.13109,-7.57356 26.45779,-5.23171 z"
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4592-93-3-4"
-       d="m -134.49703,220.72817 33.63471,-10.6842 42.777323,9.47748 -31.35564,13.95642 z"
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4594-14-4-0"
-       d="m -99.685767,161.16676 -35.746703,-2.3792 -36.37011,2.7778 36.37011,3.25115 z"
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4596-6-2-8"
-       d="m -100.86232,210.04397 25.814503,-8.24436 -25.457463,-4.53396 z"
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4598-1-8-0"
-       d="m -134.49703,220.72817 45.060213,12.73926 -2.1947,55.25914 -42.099043,-18.86434 z"
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4600-73-7-5"
-       d="m -133.73056,269.86223 0.68382,43.48286 -31.11761,-18.52003 -0.45647,-9.16799 z"
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4602-09-6-7"
-       d="m -175.84232,291.18776 -4.13949,-56.1041 -33.41509,-13.15408 5.5858,49.77621 z"
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4604-2-9-2"
-       d="m -196.14076,203.29465 1.33412,13.98867 25.79697,-6.41511 z"
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4606-8-6-6"
-       d="m -169.00967,210.86821 -2.79291,-49.30285 36.37011,3.25115 0.93544,55.91166 z"
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4608-8-8-8"
-       d="m -175.84232,291.18776 42.11176,-21.32553 -0.76647,-49.13406 -45.48478,14.35549 z"
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4610-7-9-3"
-       d="m -133.04674,313.34509 30.06933,-20.50518 0.24599,-9.01946 -30.99914,-13.95822 z"
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4612-5-3-3"
-       d="m -58.084997,219.52145 -3.63237,48.51493 -29.91415,20.69019 2.1947,-55.25914 z"
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4614-9-9-4"
-       d="m -75.047817,201.79961 -0.77583,13.77583 -25.038673,-5.53147 z"
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       inkscape:connector-curvature="0"
-       id="path4616-6-2-0"
-       d="m -135.43247,164.81651 0.93544,55.91166 33.63471,-10.6842 1.176553,-48.87721 z"
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -213.3969,221.92958 33.41509,13.15408 45.48477,-14.35549 -34.51263,-9.85996 z"
-       id="path4620-7-5-1"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -169.00967,210.86821 -27.13109,-7.57356 26.45779,-5.23171 z"
-       id="path4622-8-9-9"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -134.49704,220.72817 33.63471,-10.6842 42.777333,9.47748 -31.35564,13.95642 z"
-       id="path4624-4-2-0"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -99.685777,161.16676 -35.746693,-2.3792 -36.37011,2.7778 36.37011,3.25115 z"
-       id="path4626-1-0-8"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#2b93d9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -100.86233,210.04397 25.814513,-8.24436 -25.457473,-4.53396 z"
-       id="path4628-7-3-6"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -134.49704,220.72817 45.060223,12.73926 -2.19471,55.25912 -42.099043,-18.86433 z"
-       id="path4630-0-1-2"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -133.73057,269.86222 0.68383,43.48287 -31.11761,-18.52004 -0.45647,-9.16798 z"
-       id="path4632-5-4-5"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -175.84232,291.18776 -4.13949,-56.1041 -33.41509,-13.15408 5.5858,49.77621 z"
-       id="path4634-04-3-7"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -196.14076,203.29465 1.33412,13.98867 25.79697,-6.41511 z"
-       id="path4636-2-1-7"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#59aae1;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -169.00967,210.86821 -2.79291,-49.30285 36.37011,3.25115 0.93543,55.91166 z"
-       id="path4638-6-2-1"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -175.84232,291.18776 42.11175,-21.32554 -0.76647,-49.13405 -45.48477,14.35549 z"
-       id="path4640-2-9-8"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -133.04674,313.34509 30.06931,-20.50518 0.24601,-9.01947 -30.99915,-13.95822 z"
-       id="path4642-6-6-2"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -58.084997,219.52145 -3.63237,48.51493 -29.91416,20.69017 2.19471,-55.25912 z"
-       id="path4644-9-7-1"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -75.047817,201.79961 -0.77584,13.77583 -25.038673,-5.53147 z"
-       id="path4646-9-4-0"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       style="display:inline;fill:#9bccee;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.981518;filter:url(#filter3805-6-6-8)"
-       d="m -135.43247,164.81651 0.93543,55.91166 33.63471,-10.6842 1.176553,-48.87721 z"
-       id="path4648-4-2-0"
-       inkscape:connector-curvature="0"
-       inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itomicon\itomLogo3_256.png"
-       inkscape:export-xdpi="103.59908"
-       inkscape:export-ydpi="103.59908"
-       transform="matrix(0.38038566,0,0,0.4025337,116.55839,-30.540696)" /><path
-       sodipodi:nodetypes="csc"
-       inkscape:connector-curvature="0"
-       id="path5462-5-0-2"
-       d="m -672.44754,-38.397338 c -11.48658,22.243059 -79.19784,-32.145731 -100.24151,-49.458465 -21.04365,-17.312757 -93.02851,-80.607837 -74.78914,-94.480477"
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,104.98551)" /><path
-       sodipodi:nodetypes="czc"
-       inkscape:connector-curvature="0"
-       id="path5464-2-7-9"
-       d="m -653.2737,-143.34304 c 8.13025,20.74842 -68.9374,48.754439 -103.20539,60.242362 -34.26798,11.487895 -116.80551,33.948918 -118.86589,16.498548"
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,104.98551)" /><path
-       sodipodi:nodetypes="czc"
-       inkscape:connector-curvature="0"
-       id="path5466-6-2-0"
-       d="m -695.01103,-193.92751 c 14.97324,11.50446 -27.52692,74.02707 -47.05018,100.119985 -19.52327,26.092864 -65.36472,85.7962061 -84.08401,73.528224"
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,104.98551)" /><path
-       sodipodi:nodetypes="czc"
-       inkscape:connector-curvature="0"
-       id="path5460-5-3-3"
-       d="m -755.33786,-220.08375 c 24.98176,1.17304 27.44365,78.87093 27.44365,112.5661 0,33.695188 -4.58454,109.9268989 -27.38951,112.4819859"
-       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:5.11666564;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;filter:url(#filter3805-6-9-2)"
-       transform="matrix(0.3804945,0,0,0.40154806,354.02726,105.14289)" /></g></svg>
+     id="logo"
+     inkscape:label="Logo_High_Res"
+     style="display:inline">
+    <circle
+       style="fill:url(#radialGradient2);stroke-width:1.07183"
+       id="path1"
+       cx="172.69231"
+       cy="254.121"
+       r="120" />
+    <g
+       id="g58"
+       style="display:inline;fill:#232495;stroke:#b78438;stroke-width:0.793018;filter:url(#filter8-4)"
+       transform="matrix(1.2607271,0,0,1.2607263,-48.217519,-53.386728)"
+       inkscape:export-filename="g58.png"
+       inkscape:export-xdpi="599"
+       inkscape:export-ydpi="599">
+      <path
+         id="path63"
+         style="fill:#e9e9ff;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="M 207.88109,216.87202 169.31051,239.14076 130.77234,216.89073 169.34292,194.622 Z" />
+      <path
+         id="path58"
+         style="fill:#353564;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="M 207.88109,172.37111 169.34292,150.12108 V 194.622 l 38.53817,22.25002 z" />
+      <path
+         id="path62"
+         style="fill:#afafde;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 169.34292,150.12108 -38.57058,22.26873 v 44.50092 L 169.34292,194.622 Z" />
+      <path
+         id="path59"
+         style="fill:#4d4d9f;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 207.88109,172.37111 -38.57058,22.26873 v 44.50092 l 38.57058,-22.26874 z" />
+      <path
+         id="path61"
+         style="fill:#d7d7ff;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 169.31051,194.63984 -38.53817,-22.25003 v 44.50092 l 38.53817,22.25003 z" />
+      <path
+         id="path60-5"
+         style="fill:#8686bf;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 207.88109,172.37111 -38.57058,22.26873 -38.53817,-22.25003 38.57058,-22.26873 z" />
+    </g>
+    <g
+       id="g58-2-1"
+       style="display:inline;fill:#232495;stroke:#b78438;stroke-width:0.793018;filter:url(#filter12-3)"
+       transform="matrix(1.2620269,0,0,1.262026,-48.361927,-53.664313)">
+      <path
+         id="path63-4-4"
+         style="fill:#e9e9ff;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 182.73045,297.58555 -38.48329,22.21834 -38.51735,-22.23801 38.48329,-22.21834 z" />
+      <path
+         id="path58-5-2"
+         style="fill:#353564;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 182.73045,253.1139 -38.51735,-22.238 v 44.47164 l 38.51735,22.23801 z" />
+      <path
+         id="path62-5-3"
+         style="fill:#afafde;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 144.2131,230.8759 -38.48329,22.21834 v 44.47164 l 38.48329,-22.21834 z" />
+      <path
+         id="path59-1-2"
+         style="fill:#4d4d9f;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 182.73045,253.1139 -38.48329,22.21834 v 44.47165 l 38.48329,-22.21834 z" />
+      <path
+         id="path61-7-2"
+         style="fill:#d7d7ff;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 144.24716,275.33224 -38.51735,-22.238 v 44.47164 l 38.51735,22.23801 z" />
+      <path
+         id="path60-1-1"
+         style="fill:#8686bf;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 182.73045,253.1139 -38.48329,22.21834 -38.51735,-22.238 38.48329,-22.21834 z" />
+    </g>
+    <g
+       id="g58-2"
+       style="display:inline;fill:#232495;stroke:#b78438;stroke-width:0.793018;filter:url(#filter6-8)"
+       transform="matrix(1.3434463,0,0,1.3434454,-47.240933,-44.229386)">
+      <path
+         id="path63-4"
+         style="fill:#e9e9ff;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 235.04183,251.16853 -36.17078,20.88321 -36.17449,-20.88535 36.17078,-20.88321 z" />
+      <path
+         id="path58-5"
+         style="fill:#353564;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 235.04183,209.39856 -36.17449,-20.88535 v 41.76997 l 36.17449,20.88535 z" />
+      <path
+         id="path62-5"
+         style="fill:#afafde;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 198.86734,188.51321 -36.17078,20.88321 v 41.76997 l 36.17078,-20.88321 z" />
+      <path
+         id="path59-1"
+         style="fill:#4d4d9f;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 235.04183,209.39856 -36.17078,20.88321 v 41.76997 l 36.17078,-20.88321 z" />
+      <path
+         id="path61-7"
+         style="fill:#d7d7ff;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 198.87105,230.28177 -36.17449,-20.88535 v 41.76997 l 36.17449,20.88535 z" />
+      <path
+         id="path60-1"
+         style="fill:#8686bf;fill-rule:evenodd;stroke:none;stroke-width:0.793018;stroke-linejoin:round"
+         d="m 235.04183,209.39856 -36.17078,20.88321 -36.17449,-20.88535 36.17078,-20.88321 z" />
+    </g>
+    <path
+       d="m 276.94005,308.80592 c -1.06268,20.74174 -7.93689,30.01029 -29.30455,40.7526"
+       fill="none"
+       stroke="#ffb03b"
+       stroke-width="11.2114"
+       stroke-linecap="round"
+       id="path7"
+       style="display:inline;stroke-width:11;stroke-dasharray:none"
+       sodipodi:nodetypes="cc" />
+    <circle
+       cx="106.83212"
+       cy="186.55194"
+       r="10"
+       fill="#ffd93b"
+       id="circle16"
+       style="display:inline;stroke-width:0.793018;filter:url(#filter15-8)"
+       transform="matrix(1.2610059,0,0,1.2610049,-48.253966,-53.428566)" />
+    <g
+       id="g18"
+       transform="matrix(0.88138454,0.90182922,-0.90182982,0.88138394,320.54623,-59.745481)"
+       style="display:inline;stroke-width:0.793018">
+      <path
+         d="M 84.753186,364.94394 H 114.75318"
+         fill="none"
+         stroke="#00c7ff"
+         stroke-width="9.51616"
+         stroke-linecap="round"
+         id="path17"
+         sodipodi:nodetypes="cc" />
+      <path
+         d="m 99.916707,379.88877 v -30"
+         fill="none"
+         stroke="#00c7ff"
+         stroke-width="9.51616"
+         stroke-linecap="round"
+         id="path17-2"
+         sodipodi:nodetypes="cc" />
+    </g>
+    <path
+       d="M 69.546701,276.89433 C 60.506809,267.02672 51.147066,237.86556 80.194328,220.33792"
+       fill="none"
+       stroke="#ffd93b"
+       stroke-width="14"
+       stroke-linecap="round"
+       id="path8"
+       sodipodi:nodetypes="cc"
+       style="display:inline;stroke-width:11;stroke-dasharray:none" />
+    <path
+       d="m 231.39108,157.65567 c 7.3731,1.44875 31.45727,1.65177 34.77733,31.14118"
+       fill="none"
+       stroke="#25d1a7"
+       stroke-width="10.8942"
+       stroke-linecap="round"
+       id="path6"
+       sodipodi:nodetypes="cc"
+       style="display:inline;stroke-width:11;stroke-dasharray:none" />
+    <ellipse
+       cx="279.10168"
+       cy="224.38286"
+       fill="#ff9a2b"
+       id="circle17"
+       style="display:inline;stroke-width:1"
+       rx="10.088046"
+       ry="10.08804" />
+    <ellipse
+       cx="194.24297"
+       cy="355.81909"
+       fill="#78e2ff"
+       id="circle8"
+       style="display:inline;stroke-width:1"
+       rx="12.610059"
+       ry="12.61005" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="g24738"
+     inkscape:label="Logo_Low_Res"
+     style="display:none">
+    <g
+       id="g24690"
+       style="display:inline;fill:#232495;stroke:#b78438;stroke-width:0.669168;filter:url(#filter8-4)"
+       transform="matrix(1.4942297,0,0,1.4938928,-92.0519,-87.794779)"
+       inkscape:export-filename="g58.png"
+       inkscape:export-xdpi="599"
+       inkscape:export-ydpi="599">
+      <path
+         id="path24678"
+         style="fill:#e9e9ff;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="M 207.88109,216.87202 169.31051,239.14076 130.77234,216.89073 169.34292,194.622 Z" />
+      <path
+         id="path24680"
+         style="fill:#353564;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="M 207.88109,172.37111 169.34292,150.12108 V 194.622 l 38.53817,22.25002 z" />
+      <path
+         id="path24682"
+         style="fill:#afafde;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 169.34292,150.12108 -38.57058,22.26873 v 44.50092 L 169.34292,194.622 Z" />
+      <path
+         id="path24684"
+         style="fill:#4d4d9f;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 207.88109,172.37111 -38.57058,22.26873 v 44.50092 l 38.57058,-22.26874 z" />
+      <path
+         id="path24686"
+         style="fill:#d7d7ff;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 169.31051,194.63984 -38.53817,-22.25003 v 44.50092 l 38.53817,22.25003 z" />
+      <path
+         id="path24688"
+         style="fill:#8686bf;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 207.88109,172.37111 -38.57058,22.26873 -38.53817,-22.25003 38.57058,-22.26873 z" />
+    </g>
+    <g
+       id="g24704"
+       style="display:inline;fill:#232495;stroke:#b78438;stroke-width:0.669168;filter:url(#filter12-3)"
+       transform="matrix(1.4957702,0,0,1.4954327,-98.22305,-108.1237)">
+      <path
+         id="path24692"
+         style="fill:#e9e9ff;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 182.73045,297.58555 -38.48329,22.21834 -38.51735,-22.23801 38.48329,-22.21834 z" />
+      <path
+         id="path24694"
+         style="fill:#353564;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 182.73045,253.1139 -38.51735,-22.238 v 44.47164 l 38.51735,22.23801 z" />
+      <path
+         id="path24696"
+         style="fill:#afafde;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 144.2131,230.8759 -38.48329,22.21834 v 44.47164 l 38.48329,-22.21834 z" />
+      <path
+         id="path24698"
+         style="fill:#4d4d9f;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 182.73045,253.1139 -38.48329,22.21834 v 44.47165 l 38.48329,-22.21834 z" />
+      <path
+         id="path24700"
+         style="fill:#d7d7ff;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 144.24716,275.33224 -38.51735,-22.238 v 44.47164 l 38.51735,22.23801 z" />
+      <path
+         id="path24702"
+         style="fill:#8686bf;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 182.73045,253.1139 -38.48329,22.21834 -38.51735,-22.238 38.48329,-22.21834 z" />
+    </g>
+    <g
+       id="g24718"
+       style="display:inline;fill:#232495;stroke:#b78438;stroke-width:0.669168;filter:url(#filter6-8)"
+       transform="matrix(1.5922695,0,0,1.5919104,-84.89443,-92.943823)">
+      <path
+         id="path24706"
+         style="fill:#e9e9ff;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 235.04183,251.16853 -36.17078,20.88321 -36.17449,-20.88535 36.17078,-20.88321 z" />
+      <path
+         id="path24708"
+         style="fill:#353564;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 235.04183,209.39856 -36.17449,-20.88535 v 41.76997 l 36.17449,20.88535 z" />
+      <path
+         id="path24710"
+         style="fill:#afafde;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 198.86734,188.51321 -36.17078,20.88321 v 41.76997 l 36.17078,-20.88321 z" />
+      <path
+         id="path24712"
+         style="fill:#4d4d9f;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 235.04183,209.39856 -36.17078,20.88321 v 41.76997 l 36.17078,-20.88321 z" />
+      <path
+         id="path24714"
+         style="fill:#d7d7ff;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 198.87105,230.28177 -36.17449,-20.88535 v 41.76997 l 36.17449,20.88535 z" />
+      <path
+         id="path24716"
+         style="fill:#8686bf;fill-rule:evenodd;stroke:none;stroke-width:0.669168;stroke-linejoin:round"
+         d="m 235.04183,209.39856 -36.17078,20.88321 -36.17449,-20.88535 36.17078,-20.88321 z" />
+    </g>
+    <path
+       d="m 261.70736,333.17705 c -8.09329,21.368 -18.41431,28.76291 -44.41578,32.82422"
+       fill="none"
+       stroke="#ffb03b"
+       stroke-width="11.2114"
+       stroke-linecap="round"
+       id="path24720"
+       style="display:inline;stroke-width:12.3;stroke-dasharray:none"
+       sodipodi:nodetypes="cc" />
+    <path
+       d="M 67.252254,248.91349 C 59.119955,236.63929 53.951241,203.34398 88.532038,189.28087"
+       fill="none"
+       stroke="#ffd93b"
+       stroke-width="14"
+       stroke-linecap="round"
+       id="path24730"
+       sodipodi:nodetypes="cc"
+       style="display:inline;stroke-width:12.3;stroke-dasharray:none" />
+    <path
+       d="m 243.56993,165.29808 c 7.92687,2.35182 34.29002,5.07328 34.86648,37.71618"
+       fill="none"
+       stroke="#25d1a7"
+       stroke-width="10.8942"
+       stroke-linecap="round"
+       id="path24732"
+       sodipodi:nodetypes="cc"
+       style="display:inline;stroke-width:12.3;stroke-dasharray:none" />
+  </g>
+</svg>

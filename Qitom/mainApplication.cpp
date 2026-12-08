@@ -263,7 +263,7 @@ MainApplication::SplashScreenEvent MainApplication::getSplashScreenEvent() const
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-//! renders the splash screen from the layers of splashScreen5.svg
+//! renders the splash screen from the layers of splashScreen.svg
 /*!
     The Inkscape layers (groups with an inkscape:label) Background_Modern,
     Background_Modern_Dev, Text Green dev, Christmas and Easteregg are shown or hidden
@@ -287,7 +287,7 @@ QPixmap MainApplication::getSplashScreenPixmap() const
     layerVisibility["Easteregg"] = (event == SplashScreenEvent::Easter);
 
     QDomDocument svgDoc;
-    QFile svgFile(":/application/icons/itomicon/splashScreen5.svg");
+    QFile svgFile(":/application/icons/itomicon/splashScreen.svg");
     bool svgLoaded = svgFile.open(QIODevice::ReadOnly);
 
     if (svgLoaded)

@@ -24,7 +24,7 @@ _g["__file__"] = _oldFile
 
 # -- HTML specific overrides ---------------------------------------------------
 
-logo = "../../../../Qitom/icons/itomicon/itomLogo4.svg"
+logo = "../../../../Qitom/icons/itomicon/itomLogo.svg"
 extensions += ["sphinx_favicon", "sphinx_copybutton"]
 
 toc_object_entries = True
