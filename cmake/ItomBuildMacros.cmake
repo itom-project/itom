@@ -708,6 +708,12 @@ macro(itom_find_package_qt SET_AUTOMOC)
 
         find_package(Qt6 COMPONENTS ${COMPONENTS_FILTERED} REQUIRED)
 
+        # optional dependency of Qt6Qml (commercial Qt Quick Compiler extensions only),
+        # usually NOTFOUND with open-source Qt. Hide it from the default cache view.
+        if(DEFINED Qt6QmlCompilerPlusPrivateTools_DIR)
+            mark_as_advanced(Qt6QmlCompilerPlusPrivateTools_DIR)
+        endif()
+
         set(QT6_FOUND TRUE)
 
         if(${SET_AUTOMOC})
