@@ -294,7 +294,9 @@ const RetVal AddInManager::scanAddInDir(const QString &path, const int checkQCor
             pluginsDir.cdUp();
         }
 #elif defined(__APPLE__)
-        if (pluginsDir.dirName() == "MacOS")
+        // plugins inside of the bundle (itom.app/Contents/MacOS/plugins, installed package)
+        // or next to itom.app (build directory)
+        if (pluginsDir.dirName() == "MacOS" && !pluginsDir.exists("plugins"))
         {
             pluginsDir.cdUp();
             pluginsDir.cdUp();
