@@ -979,9 +979,20 @@ void MainApplication::setupApplication(
             this,
             &MainApplication::mainWindowCloseRequest);
 
+        if (!m_scriptEditorOrganizer && m_mainWin)
+        {
+            m_mainWin->restoreDockLayout();
+        }
+
         if (m_scriptEditorOrganizer)
         {
             m_scriptEditorOrganizer->restoreScriptState();
+
+            if (m_mainWin)
+            {
+                // the positions of the script editors are restored after they have been loaded
+                m_mainWin->restoreDockLayout();
+            }
 
             foreach (const QString& script, scriptsToOpen)
             {

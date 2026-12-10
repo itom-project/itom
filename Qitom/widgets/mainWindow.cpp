@@ -53,6 +53,11 @@
 #include <qstatusbar.h>
 
 #include "../organizer/scriptEditorOrganizer.h"
+
+#include "adsDockHost.h"
+
+//! default width of the toolbox columns left and right of the console in pixels
+static const int AdsToolColumnWidth = 300;
 #include "../languageServer/languageServerManager.h"
 
 
@@ -111,9 +116,6 @@ MainWindow::MainWindow() :
     m_pythonInWaitingMode(false), m_isFullscreen(false), m_userDefinedActionCounter(0),
     m_plastFilesMenu(nullptr)
 {
-    // script tabs can be dropped to the main window (see DockDragDropController)
-    setAcceptDrops(true);
-
     // qDebug() << "mainWindow. Thread: " << QThread::currentThreadId ();
 #ifdef __APPLE__
     // Setting high res icon for OS X
@@ -139,22 +141,17 @@ MainWindow::MainWindow() :
 
     setUnifiedTitleAndToolBarOnMac(true);
 
-    setCorner(Qt::TopLeftCorner, Qt::LeftDockWidgetArea);
-    setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
-    setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
-    setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
-
-    // allow to split docking areas (nested docks) and to tabify dock widgets.
-    // GroupedDragging is not enabled, since floating tab groups are not compatible with the
-    // window mode of AbstractDockWidget (floatingWindow).
-    setDockOptions(QMainWindow::AnimatedDocks | QMainWindow::AllowNestedDocks |
-                   QMainWindow::AllowTabbedDocks);
-
     // content
     m_contentLayout = new QVBoxLayout();
     m_contentSplitter = new QSplitter(this);
     m_contentSplitter->setOrientation(Qt::Vertical);
     m_contentLayout->addWidget(m_contentSplitter);
+
+    // the console, the toolboxes, the script editors and the figures are docked by one dock
+    // manager of the Qt Advanced Docking System. The console is its fixed central widget.
+    m_dockHost = new AdsDockHost(this);
+    m_contentSplitter->addWidget(m_dockHost->widget());
+    m_contentSplitter->setCollapsible(0, false);
 
     // user
     ito::UserOrganizer* uOrg = (UserOrganizer*)AppManagement::getUserOrganizer();
@@ -177,7 +174,8 @@ MainWindow::MainWindow() :
                         // the console.
         // setCentralWidget(m_console);
         qDebug(".. console widget loaded");
-        m_contentSplitter->addWidget(m_console);
+
+        m_dockHost->setCentralWidget(m_console, "itomConsoleDock");
     }
 
     m_contentLayout->setContentsMargins(0, 0, 0, 0);
@@ -200,7 +198,7 @@ MainWindow::MainWindow() :
         m_lastCommandDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_lastCommandDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_lastCommandDock);
     }
 
     if (uOrg && uOrg->currentUserHasFeature(featFileSystem))
@@ -218,7 +216,7 @@ MainWindow::MainWindow() :
             Qt::TopDockWidgetArea);
         connect(
             m_fileSystemDock, SIGNAL(currentDirChanged()), this, SLOT(currentDirectoryChanged()));
-        addDockWidget(Qt::LeftDockWidgetArea, m_fileSystemDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_fileSystemDock);
     }
 
     if (uOrg && uOrg->currentUserHasFeature(featDeveloper))
@@ -234,7 +232,7 @@ MainWindow::MainWindow() :
         m_breakPointDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_breakPointDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_breakPointDock);
 
         // breakPointDock
         m_bookmarkDock = new BookmarkDockWidget(
@@ -247,7 +245,7 @@ MainWindow::MainWindow() :
         m_bookmarkDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_bookmarkDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_bookmarkDock);
 
         // helpDock
         m_helpDock = new HelpDockWidget(
@@ -260,7 +258,7 @@ MainWindow::MainWindow() :
         m_helpDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::RightDockWidgetArea, m_helpDock);
+        addToolDock(Qt::RightDockWidgetArea, m_helpDock);
 
         // CallStack-Dock
         m_callStackDock = new CallStackDockWidget(
@@ -273,22 +271,22 @@ MainWindow::MainWindow() :
         m_callStackDock->setAllowedAreas(
             Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea |
             Qt::TopDockWidgetArea);
-        addDockWidget(Qt::LeftDockWidgetArea, m_callStackDock);
+        addToolDock(Qt::LeftDockWidgetArea, m_callStackDock);
 
         if (m_fileSystemDock)
         {
             // tabify file-directory and breakpoints
-            tabifyDockWidget(m_fileSystemDock, m_callStackDock);
-            tabifyDockWidget(m_callStackDock, m_breakPointDock);
+            tabifyToolDocks(m_fileSystemDock, m_callStackDock);
+            tabifyToolDocks(m_callStackDock, m_breakPointDock);
         }
         else
         {
-            tabifyDockWidget(m_callStackDock, m_breakPointDock);
+            tabifyToolDocks(m_callStackDock, m_breakPointDock);
         }
 
         if (m_breakPointDock && m_bookmarkDock)
         {
-            tabifyDockWidget(m_breakPointDock, m_bookmarkDock);
+            tabifyToolDocks(m_breakPointDock, m_bookmarkDock);
         }
 
         if (m_fileSystemDock)
@@ -306,7 +304,7 @@ MainWindow::MainWindow() :
             true,
             AbstractDockWidget::floatingStandard);
         m_globalWorkspaceDock->setAllowedAreas(Qt::AllDockWidgetAreas);
-        addDockWidget(Qt::RightDockWidgetArea, m_globalWorkspaceDock);
+        addToolDock(Qt::RightDockWidgetArea, m_globalWorkspaceDock);
         connect(
             m_globalWorkspaceDock,
             SIGNAL(setStatusInformation(QString, int)),
@@ -323,7 +321,7 @@ MainWindow::MainWindow() :
             true,
             AbstractDockWidget::floatingStandard);
         m_localWorkspaceDock->setAllowedAreas(Qt::AllDockWidgetAreas);
-        addDockWidget(Qt::RightDockWidgetArea, m_localWorkspaceDock);
+        addToolDock(Qt::RightDockWidgetArea, m_localWorkspaceDock);
         connect(
             m_localWorkspaceDock,
             SIGNAL(setStatusInformation(QString, int)),
@@ -331,7 +329,7 @@ MainWindow::MainWindow() :
             SLOT(setStatusText(QString, int)));
 
         // tabify global and local workspace
-        tabifyDockWidget(m_globalWorkspaceDock, m_localWorkspaceDock);
+        tabifyToolDocks(m_globalWorkspaceDock, m_localWorkspaceDock);
         // splitDockWidget(m_globalWorkspaceDock, m_localWorkspaceDock, Qt::Horizontal);
         m_globalWorkspaceDock->raise();
     }
@@ -349,11 +347,11 @@ MainWindow::MainWindow() :
             AbstractDockWidget::movingEnabled);
         qDebug(".. plugin manager widget loaded");
 
-        addDockWidget(Qt::RightDockWidgetArea, m_pAIManagerWidget);
+        addToolDock(Qt::RightDockWidgetArea, m_pAIManagerWidget);
 
         if (m_helpDock)
         {
-            tabifyDockWidget(m_pAIManagerWidget, m_helpDock);
+            tabifyToolDocks(m_pAIManagerWidget, m_helpDock);
             m_pAIManagerWidget->raise();
         }
     }
@@ -521,10 +519,11 @@ MainWindow::MainWindow() :
     // the layout after the creation of all built-in docks is the default layout (see mnuResetLayout)
     m_defaultLayoutState = saveState(LayoutStateVersion);
 
-    AbstractDockWidget::setLayoutRestoring(true);
+    m_defaultAdsState = m_dockHost->saveState();
+    m_dockHost->setSideWidths(AdsToolColumnWidth);
+
     const bool layoutRestored =
         restoreState(settings.value("state", "").toByteArray(), LayoutStateVersion);
-    AbstractDockWidget::setLayoutRestoring(false);
 
     if (!layoutRestored)
     {
@@ -609,6 +608,10 @@ MainWindow::~MainWindow()
     QByteArray state =
         m_keptLayoutState.isEmpty() ? saveState(LayoutStateVersion) : m_keptLayoutState;
     settings->setValue("state", state);
+
+    settings->setValue(
+        "adsDockState", m_keptAdsState.isEmpty() ? m_dockHost->saveState() : m_keptAdsState);
+
     settings->endGroup();
 
     delete settings;
@@ -757,115 +760,146 @@ void MainWindow::scriptEditorOrganizerAvailable()
 void MainWindow::addAbstractDock(
     AbstractDockWidget* dockWidget, Qt::DockWidgetArea area /*= Qt::TopDockWidgetArea*/)
 {
-    if (dockWidget)
+    if (!dockWidget)
     {
-        bool hadParent = dockWidget->parent();
-        dockWidget->setParent(this);
+        return;
+    }
 
-        if (!hadParent)
+    ScriptDockWidget* scriptDock = qobject_cast<ScriptDockWidget*>(dockWidget);
+    const bool hadParent = dockWidget->parent();
+    dockWidget->setParent(this);
+
+    if (scriptDock)
+    {
+        // one tab of the docking system per script. The docking system is also responsible
+        // for floating script windows.
+        scriptDock->setSingleEditorMode(true);
+        m_dockHost->addDock(dockWidget, area, AdsDockHost::Document, true);
+        // files, that are dragged over a script, show where they will be opened
+        m_dockHost->setFileDropPreview(dockWidget, true);
+    }
+    else
+    {
+        // other dock widgets (e.g. figures) keep their own undocked window mode
+        m_dockHost->addDock(dockWidget, area, AdsDockHost::Document, false);
+    }
+
+    if (!hadParent)
+    {
+        if (dockWidget->docked())
         {
-            if (dockWidget->docked())
-            {
-                dockWidget->dockWidget();
-            }
-            else
-            {
-                dockWidget->undockWidget();
-            }
-        }
-
-        ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(dockWidget);
-
-        if (sdw)
-        {
-            connect(sdw, &ScriptDockWidget::dockStateChanged, [=](bool docked) {
-                if (docked)
-                {
-                    connect(
-                        sdw,
-                        &ScriptDockWidget::statusBarInformationChanged,
-                        this,
-                        &MainWindow::scriptStatusBarInformationChanged);
-                }
-                else
-                {
-                    disconnect(sdw, &ScriptDockWidget::statusBarInformationChanged, this, 0);
-                }
-            });
-        }
-
-        if (area == Qt::NoDockWidgetArea)
-        {
-            addDockWidget(Qt::TopDockWidgetArea, dockWidget);
-            dockWidget->setFloating(true);
+            dockWidget->dockWidget();
         }
         else
         {
-            // Script editors, that are restored from the last session, are put to their position
-            // of the saved layout, if it contains a dock widget with the same object name.
-            // restoreDockWidget has to be called before addDockWidget, else the dock widget stays
-            // in the given area. New script editors (e.g. created by a drop) must not be restored,
-            // since their object name can be the one of an older, closed script editor. Then,
-            // restoreDockWidget would move them to the position of this old editor.
-            bool restored = false;
+            dockWidget->undockWidget();
+        }
+    }
 
-            if (sdw && sdw->property("itomRestoreDockPosition").toBool())
+    if (scriptDock)
+    {
+        connect(scriptDock, &ScriptDockWidget::dockStateChanged, [=](bool docked) {
+            if (docked)
             {
-                sdw->setProperty("itomRestoreDockPosition", QVariant());
-                AbstractDockWidget::setLayoutRestoring(true);
-                restored = restoreDockWidget(dockWidget);
-                AbstractDockWidget::setLayoutRestoring(false);
-            }
-
-            if (!restored)
-            {
-                addDockWidget(area, dockWidget);
-            }
-
-            dockWidget->setFloating(false);
-
-            if (restored)
-            {
-                // restoreDockWidget hides the dock widget
-                dockWidget->show();
-            }
-
-            if (sdw)
-            {
-                // make the connection right here, since dockStateChanged is only called after the
-                // next change
                 connect(
-                    sdw,
+                    scriptDock,
                     &ScriptDockWidget::statusBarInformationChanged,
                     this,
-                    &MainWindow::scriptStatusBarInformationChanged);
+                    &MainWindow::scriptStatusBarInformationChanged,
+                    Qt::UniqueConnection);
             }
+            else
+            {
+                disconnect(scriptDock, &ScriptDockWidget::statusBarInformationChanged, this, 0);
+            }
+        });
+
+        if (dockWidget->docked())
+        {
+            // make the connection right here, since dockStateChanged is only emitted after
+            // the next change
+            connect(
+                scriptDock,
+                &ScriptDockWidget::statusBarInformationChanged,
+                this,
+                &MainWindow::scriptStatusBarInformationChanged,
+                Qt::UniqueConnection);
         }
     }
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-//! slot invoked by ScriptEditorOrganizer, if any ScriptDockWidget should be removed from docking
-//! area
+//! slot invoked by ScriptEditorOrganizer or UiOrganizer, if a dock widget should be removed from
+//! the docking system
 /*!
-    notice, that even a ScriptDockWidget is actually undocked, it belongs to the docking area
-   NoDockWidgetArea
-
-    \param dockWidget ScriptDockWidget to remove from docking area
+    \param dockWidget dock widget to remove
 */
 void MainWindow::removeAbstractDock(AbstractDockWidget* dockWidget)
 {
+    if (!dockWidget)
+    {
+        return;
+    }
+
+    ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(dockWidget);
+
+    if (sdw)
+    {
+        disconnect(sdw, &ScriptDockWidget::statusBarInformationChanged, this, 0);
+    }
+
+    m_dockHost->removeDock(dockWidget);
+    dockWidget->setDockContainer(nullptr);
+    dockWidget->setParent(nullptr);
+}
+
+//-------------------------------------------------------------------------------------
+void MainWindow::addExternalDockWidget(int area, QDockWidget* dockWidget)
+{
     if (dockWidget)
     {
-        ScriptDockWidget* sdw = qobject_cast<ScriptDockWidget*>(dockWidget);
+        m_dockHost->addPlainDock(dockWidget, (Qt::DockWidgetArea)area);
+    }
+}
 
-        if (sdw)
-        {
-            disconnect(sdw, &ScriptDockWidget::statusBarInformationChanged, this, 0);
-        }
+//-------------------------------------------------------------------------------------
+void MainWindow::removeExternalDockWidget(QDockWidget* dockWidget)
+{
+    if (dockWidget)
+    {
+        m_dockHost->removePlainDock(dockWidget);
+    }
+}
 
-        dockWidget->setParent(nullptr);
-        removeDockWidget(dockWidget);
+//-------------------------------------------------------------------------------------
+//! adds a built-in toolbox to the given docking area
+void MainWindow::addToolDock(Qt::DockWidgetArea area, AbstractDockWidget* dock)
+{
+    m_dockHost->addDock(dock, area, AdsDockHost::Tool);
+}
+
+//-------------------------------------------------------------------------------------
+//! moves the built-in toolbox second as tab to the toolbox first
+void MainWindow::tabifyToolDocks(AbstractDockWidget* first, AbstractDockWidget* second)
+{
+    m_dockHost->tabify(first, second);
+}
+
+//-------------------------------------------------------------------------------------
+//! restores the layout of the docking system (toolboxes, script editors) of the last session.
+/*!
+    Call this method after the script editors of the last session have been loaded.
+*/
+void MainWindow::restoreDockLayout()
+{
+    QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
+    settings.beginGroup("MainWindow");
+    const QByteArray state = settings.value("adsDockState").toByteArray();
+    settings.endGroup();
+
+    if (!state.isEmpty())
+    {
+        m_dockHost->restoreState(state);
     }
 }
 
@@ -873,20 +907,21 @@ void MainWindow::removeAbstractDock(AbstractDockWidget* dockWidget)
 void MainWindow::keepLayoutStateForNextSession()
 {
     m_keptLayoutState = saveState(LayoutStateVersion);
+    m_keptAdsState = m_dockHost->saveState();
 }
 
 //-------------------------------------------------------------------------------------
 void MainWindow::discardKeptLayoutState()
 {
     m_keptLayoutState.clear();
+    m_keptAdsState.clear();
 }
 
 //-------------------------------------------------------------------------------------
 //! resets the position and visibility of all toolboxes and toolbars to the default layout
 /*!
-    Undocked built-in toolboxes are docked again. Script editors, that are docked, are
-    moved to the top docking area and tabified. Undocked script editors and figures
-    are not changed.
+    Undocked built-in toolboxes are docked again. Script editors and docked figures are
+    moved to the area above the console and tabified. Undocked figures are not changed.
 */
 void MainWindow::mnuResetLayout()
 {
@@ -903,37 +938,16 @@ void MainWindow::mnuResetLayout()
         }
     }
 
-    AbstractDockWidget::setLayoutRestoring(true);
-    const bool defaultLayoutRestored = restoreState(m_defaultLayoutState, LayoutStateVersion);
-    AbstractDockWidget::setLayoutRestoring(false);
+    // the default layout contains the toolboxes only. The script editors and docked figures
+    // are put to the document area above the console again.
+    m_dockHost->restoreState(m_defaultAdsState);
+    m_dockHost->setSideWidths(AdsToolColumnWidth);
+    m_dockHost->moveAllToDocumentArea();
 
-    if (!defaultLayoutRestored)
+    // tool bars of the main window
+    if (!restoreState(m_defaultLayoutState, LayoutStateVersion))
     {
-        qDebug() << "the default layout could not be restored";
-        return;
-    }
-
-    // script editors are not part of the default layout
-    ScriptDockWidget* firstScriptDock = nullptr;
-
-    foreach (ScriptDockWidget* sdw, findChildren<ScriptDockWidget*>())
-    {
-        if (sdw->docked())
-        {
-            removeDockWidget(sdw);
-            addDockWidget(Qt::TopDockWidgetArea, sdw);
-
-            if (firstScriptDock)
-            {
-                tabifyDockWidget(firstScriptDock, sdw);
-            }
-            else
-            {
-                firstScriptDock = sdw;
-            }
-
-            sdw->show();
-        }
+        qDebug() << "the default layout of the tool bars could not be restored";
     }
 }
 
@@ -1465,6 +1479,25 @@ void MainWindow::mnuViewAboutToShow()
         m_pMenuView->clear();
 
         QMenu* dockWidgets = createPopupMenu();
+
+        if (m_dockHost && !m_dockHost->toolViewActions().isEmpty())
+        {
+            // the toolboxes of the docking system are not known by the main window
+            if (!dockWidgets)
+            {
+                dockWidgets = new QMenu(this);
+                dockWidgets->setAttribute(Qt::WA_DeleteOnClose);
+            }
+
+            QAction* firstAction = dockWidgets->actions().value(0, nullptr);
+            dockWidgets->insertActions(firstAction, m_dockHost->toolViewActions());
+
+            if (firstAction && !firstAction->isSeparator())
+            {
+                dockWidgets->insertSeparator(firstAction);
+            }
+        }
+
         if (dockWidgets)
         {
             dockWidgets->menuAction()->setIcon(

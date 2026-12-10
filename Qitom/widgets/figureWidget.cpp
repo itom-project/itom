@@ -23,6 +23,7 @@
 #include "../global.h"
 
 #include "figureWidget.h"
+#include "adsDockHost.h"
 #include "../AppManagement.h"
 #include "../organizer/designerWidgetOrganizer.h"
 #include "../organizer/uiOrganizer.h"
@@ -49,6 +50,7 @@ FigureWidget::FigureWidget(
                             title, "", parent),
     m_pGrid(NULL),
     m_pCenterWidget(NULL),
+    m_pToolboxHost(NULL),
     m_menuWindow(NULL),
     m_menuSubplot(NULL),
     m_pSubplotActions(NULL),
@@ -89,9 +91,28 @@ FigureWidget::FigureWidget(
 
     resize(defaultSize());
 
-    setContentWidget(m_pCenterWidget);
+    // the plots are the central widget of a docking system, that contains the toolboxes
+    // of the plots (see addToolbox)
+    m_pToolboxHost = new AdsDockHost(this);
+    m_pToolboxHost->setCentralWidget(m_pCenterWidget, "figurePlotArea");
+    setContentWidget(m_pToolboxHost->widget());
     m_pCenterWidget->setContentsMargins(0,0,0,0);
     setFocusPolicy(Qt::StrongFocus);
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+void FigureWidget::addToolbox(QDockWidget* toolbox, Qt::DockWidgetArea area)
+{
+    if (toolbox && m_pToolboxHost && !m_pToolboxHost->containsPlain(toolbox))
+    {
+        if (area != Qt::LeftDockWidgetArea && area != Qt::TopDockWidgetArea &&
+            area != Qt::BottomDockWidgetArea)
+        {
+            area = Qt::RightDockWidgetArea;
+        }
+
+        m_pToolboxHost->addPlainDock(toolbox, area);
+    }
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -747,9 +768,9 @@ QWidget* FigureWidget::prepareWidget(
 
                         foreach(const AbstractFigure::ToolboxItem &t, figWidget->getToolboxes())
                         {
-                            if (t.toolbox && getCanvas())
+                            if (t.toolbox)
                             {
-                                getCanvas()->addDockWidget(t.area, t.toolbox);
+                                addToolbox(t.toolbox, t.area);
                             }
                         }
 

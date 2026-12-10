@@ -47,6 +47,7 @@
 namespace ito {
 
 class WidgetInfoBox; //forward declaration
+class AdsDockHost; //forward declaration
 
 #ifdef ITOM_USEHELPVIEWER
 class HelpViewer; //forward declaration
@@ -168,6 +169,23 @@ private:
     QByteArray m_defaultLayoutState; /*!< layout after the creation of all built-in docks, used to reset the layout */
     QByteArray m_keptLayoutState;    /*!< layout kept for the next session, see keepLayoutStateForNextSession */
 
+    void addToolDock(Qt::DockWidgetArea area, AbstractDockWidget* dock);
+    void tabifyToolDocks(AbstractDockWidget* first, AbstractDockWidget* second);
+
+    AdsDockHost* m_dockHost = nullptr; /*!< docking system of the main window (Qt Advanced Docking System) */
+    QByteArray m_keptAdsState;         /*!< like m_keptLayoutState for the layout of the docking system */
+    QByteArray m_defaultAdsState;      /*!< like m_defaultLayoutState for the layout of the docking system */
+
+public:
+    //! docking system of the main window
+    inline AdsDockHost* dockHost() const { return m_dockHost; }
+
+    //! restores the layout of the docking system of the last session. Call this after the
+    //! script editors of the last session have been loaded.
+    void restoreDockLayout();
+
+private:
+
 signals:
     void mainWindowCloseRequest(bool considerPythonBusy);  /*!<  signal emitted if user would like to close the main window and therefore the entire application */
     void pythonDebugCommand(tPythonDbgCmd cmd); /*!<  will be received by PythonThread, directly */
@@ -175,6 +193,12 @@ signals:
 
 public slots:
     void addAbstractDock(AbstractDockWidget* dockWidget, Qt::DockWidgetArea area = Qt::TopDockWidgetArea);
+
+    //! adds or removes a dock widget, that is not an AbstractDockWidget (dock widget of a plugin or
+    //! of a user interface, that is created by python). The area is a Qt::DockWidgetArea. These
+    //! slots are also invoked by name from the AddInManager library.
+    void addExternalDockWidget(int area, QDockWidget* dockWidget);
+    void removeExternalDockWidget(QDockWidget* dockWidget);
     void removeAbstractDock(AbstractDockWidget* dockWidget);
 
     void pythonStateChanged(tPythonTransitions pyTransition);

@@ -71,6 +71,11 @@ Environment Variables:
    Path to folder containing OpenCVConfig.cmake or
    OpenCVConfig-version.cmake  (e.g. <OpenCV_BuildFolder>/x64/vc##/lib).
 
+.. |cmakelist_qtads_root| replace::
+
+   Path to the install folder of the Qt Advanced Docking System
+   (contains lib/cmake/qtadvanceddocking-qt6).
+
 .. |cmakelist_boost_root| replace::
 
    Path to the boost build folder (e.g. <BOOST_BuildFolder>).
@@ -113,6 +118,8 @@ Environment Variables:
 | **PYTHON_ROOT**   | |cmakelist_python_root|                               |
 +-------------------+-------------------------------------------------------+
 | **OPENCV_ROOT**   | |cmakelist_opencv_root|                               |
++-------------------+-------------------------------------------------------+
+| **QTADS_ROOT**    | |cmakelist_qtads_root|                                |
 +-------------------+-------------------------------------------------------+
 | **BOOST_ROOT**    | |cmakelist_boost_root|                                |
 +-------------------+-------------------------------------------------------+
