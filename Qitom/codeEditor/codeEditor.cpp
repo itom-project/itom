@@ -743,11 +743,11 @@ void CodeEditor::keyReleaseEvent(QKeyEvent* e)
     /*
     Overrides keyReleaseEvent to emit the key_released signal.
     :param e: QKeyEvent
+
+    The signal is also emitted if the editor is read-only (e.g. a script while
+    python is running or waiting at a breakpoint). Else, modes that only read
+    the text, like "goto definition" (F12), would not work then.
     */
-    if (isReadOnly())
-    {
-        return;
-    }
     bool initial_state = e->isAccepted();
     e->ignore();
     emit keyReleased(e);

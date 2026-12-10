@@ -51,3 +51,4 @@ itom
 * The toolboxes of the plots in a figure window (e.g. the properties toolbox) and the toolboxes of the help viewer (content, index, search) are docked by the same docking system. The docking of Qt is not used any more in |itom|.
 * A window that is dragged out of the main window (floating window of the docking system) has large toolbar icons, like an undocked figure window. Docked again, the icons are small again.
 * A floating script window shows its own menu bar. The tabs of the docking system take their colors from the application style (bright and dark styles).
+* Bugfix: the shortcut F12 (go to definition) did not work in a script that is read-only, e.g. while a script is executed or the debugger waits at a breakpoint.
