@@ -540,6 +540,16 @@ void AdsDockHost::addDock(
     entry.kind = kind;
     entry.floatingByHost = hostHandlesFloating;
 
+    // the new dock becomes the current tab of its dock area. If the dock is not shown there
+    // (e.g. a new figure opens in its own window), the tab that was the current one before
+    // has to be the current one again (see the end of this method).
+    QHash<ads::CDockAreaWidget*, QPointer<ads::CDockWidget>> currentTabsBefore;
+
+    foreach (ads::CDockAreaWidget* dockArea, m_manager->openedDockAreas())
+    {
+        currentTabsBefore[dockArea] = dockArea->currentDockWidget();
+    }
+
     if (kind == Document)
     {
         placeDocument(entry.adsDock, area);
@@ -611,6 +621,22 @@ void AdsDockHost::addDock(
     dock->installEventFilter(this);
     dock->setDockContainer(entry.holder, hostHandlesFloating);
     syncViews();
+
+    if (adsDock->isClosed() && adsDock->dockAreaWidget())
+    {
+        // ADS selected the neighbor of the closed tab, which is usually the last tab of the
+        // dock area: e.g. another script was shown whenever a plot was opened.
+        ads::CDockAreaWidget* dockArea = adsDock->dockAreaWidget();
+        ads::CDockWidget* before = currentTabsBefore.value(dockArea).data();
+
+        if (before && before != adsDock && !before->isClosed() &&
+            before->dockAreaWidget() == dockArea && dockArea->currentDockWidget() != before)
+        {
+            m_updating = true;
+            before->setAsCurrentTab();
+            m_updating = false;
+        }
+    }
 }
 
 //-------------------------------------------------------------------------------------
