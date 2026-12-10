@@ -935,6 +935,17 @@ void MainApplication::setupApplication(
             qDebug() << "..python engine destroyed since python could not be properly initialized. "
                         "Unknown reason";
         }
+
+        // Python may already be initialized (an error in a later step of pythonSetup):
+        // it must be finalized in the Python thread, not by the destructor of the engine
+        // in this thread (crash in Py_Finalize)
+        ItomSharedSemaphore* waitCond = new ItomSharedSemaphore();
+        QMetaObject::invokeMethod(
+            m_pyEngine, "pythonShutdown", Q_ARG(ItomSharedSemaphore*, waitCond));
+        waitCond->waitAndProcessEvents(-1);
+        waitCond->deleteSemaphore();
+        waitCond = nullptr;
+
         DELETE_AND_SET_NULL(m_pyEngine);
         AppManagement::setPythonEngine(NULL);
     }
