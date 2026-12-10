@@ -36,7 +36,7 @@
 # https://github.com/Itom
 # and further adopted for the needs of Itom
 
-cmake_minimum_required(VERSION 3.12...3.24)
+cmake_minimum_required(VERSION 3.12...3.29)
 
 include( CMakeParseArguments )
 
