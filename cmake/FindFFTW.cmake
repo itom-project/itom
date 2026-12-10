@@ -18,16 +18,17 @@ if(NOT EXISTS ${FFTW_DIR})
 endif(NOT EXISTS ${FFTW_DIR})
 
 find_path(FFTW_DIR fftw3.h PATHS $ENV{FFTW_ROOT} /usr/local/include /usr/include /opt/local/lib DOC "Root directory of fftw")
-find_path(FFTW_INCLUDE_DIR fftw3.h PATHS $ENV{FFTW_ROOT} /usr/local/include /usr/include /opt/local/lib ${FFTW_DIR})
+find_path(FFTW_INCLUDE_DIR fftw3.h PATHS $ENV{FFTW_ROOT} /usr/local/include /usr/include /opt/local/lib ${FFTW_DIR} PATH_SUFFIXES include)
 
-find_library(FFTW_LIBRARY_F NAMES fftw3f-3 fftw3f libfftw3f-3 PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR})
-find_library(FFTW_LIBRARY_D NAMES fftw3-3 fftw3 libfftw3-3  PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR})
-find_library(FFTW_LIBRARY_L NAMES fftw3l-3 fftw3l libfftw3l-3 PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR})
+# PATH_SUFFIXES: layout of a CMake build of FFTW (include, lib, bin), e.g. of the externals
+find_library(FFTW_LIBRARY_F NAMES fftw3f-3 fftw3f libfftw3f-3 PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR} PATH_SUFFIXES lib)
+find_library(FFTW_LIBRARY_D NAMES fftw3-3 fftw3 libfftw3-3  PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR} PATH_SUFFIXES lib)
+find_library(FFTW_LIBRARY_L NAMES fftw3l-3 fftw3l libfftw3l-3 PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR} PATH_SUFFIXES lib)
 
 if(WIN32)
-  find_file(FFTW_RUNTIME_LIBRARY_F NAMES libfftw3f-3.dll PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR})
-  find_file(FFTW_RUNTIME_LIBRARY_D NAMES libfftw3-3.dll PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR})
-  find_file(FFTW_RUNTIME_LIBRARY_L NAMES libfftw3l-3.dll PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR})
+  find_file(FFTW_RUNTIME_LIBRARY_F NAMES libfftw3f-3.dll fftw3f.dll PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR} PATH_SUFFIXES bin)
+  find_file(FFTW_RUNTIME_LIBRARY_D NAMES libfftw3-3.dll fftw3.dll PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR} PATH_SUFFIXES bin)
+  find_file(FFTW_RUNTIME_LIBRARY_L NAMES libfftw3l-3.dll fftw3l.dll PATHS /usr/lib /usr/local/lib /opt/local/lib ${FFTW_DIR} PATH_SUFFIXES bin)
 endif(WIN32)
 
 if(WIN32)
@@ -48,6 +49,11 @@ else(WIN32)
     set(FFTW_LIBRARIES "")
   endif(FFTW_LIBRARY_D AND FFTW_INCLUDE_DIR)
 endif(WIN32)
+
+# the single and long double precision libraries are optional (e.g. a build of FFTW
+# without long double precision): do not pass NOTFOUND entries to the linker
+list(FILTER FFTW_LIBRARIES EXCLUDE REGEX "-NOTFOUND$")
+list(FILTER FFTW_RUNTIME_LIBRARIES EXCLUDE REGEX "-NOTFOUND$")
 
 if(FFTW_FOUND)
    if(NOT FFTW_FIND_QUIETLY)
