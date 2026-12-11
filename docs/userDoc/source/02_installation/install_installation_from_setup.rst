@@ -3,7 +3,8 @@
 Installation from setup
 ************************
 
-There is a *64bit* setup version of |itom| available (Windows only). For linux users there is no pre-compiled package available.
+There is a *64bit* setup version of |itom| available for Windows. For Ubuntu, Raspberry Pi OS and NVIDIA Jetson, |itom| can be
+installed from a ``.deb`` package, for macOS from a ``.dmg`` disk image (see :doc:`install_setup_creation` how these packages are created).
 The use of the setup version is recommended for users that mainly want to work with |itom| without developing new algorithms or plugins. The setup
 can be downloaded from https://sourceforge.net/projects/itom/files/. The setup installs the core application, a number of useful hardware plugins and the designer plugins which provide plotting functionalities to |itom|.
 

@@ -49,17 +49,96 @@ for the Interface modules in the files **addInInterfaceVersion.h** and
 system.
 
 
-Create Setup for Windows
-------------------------
+Create the installation packages
+--------------------------------
 
-1. Download the latest `InnoSetup <https://jrsoftware.org/isinfo.php>`_ .
-2. Build the Documentation according to :ref:`build-documentation-label` section.
-3. Run the "start_qt_deployment.bat" file in "[itomProject]\build\itom\setup\win64"
-4. Download the mandatory and optional Python wheels:
+The installation packages of all platforms are created with CMake/CPack from the build
+directory of **itomProject**. The configuration is in ``install/ItomPackaging.cmake``
+(included by the top level ``CMakeLists.txt``), the install step in
+``install/cmake/itom_install.cmake.in``. Further details are given in ``install/README.md``.
 
-   - open the command line interface
-   - go to "[itomProject]\build\itom\setup\win64\PythonRequirements"
-   - run: "python -m pip download --prefer-binary -r requirementsMandatory.txt"
-   - run: "python -m pip download --prefer-binary -r requirementsOptional.txt"
+=============================== ========================== ==============================================
+Platform                        Package                    Content
+=============================== ========================== ==============================================
+Windows                         NSIS setup (``.exe``)      itom, Qt runtime and tools, third party DLLs,
+                                                           Python of the build with the packages of
+                                                           ``install/PythonRequirements``, MSVC runtime;
+                                                           optional component *SDK*
+Ubuntu                          ``.deb``                   itom in ``/opt/itom``, launcher
+                                                           ``/usr/bin/itom``; Qt, OpenCV, Python and
+                                                           numpy are package dependencies
+Raspberry Pi OS, NVIDIA Jetson  ``.deb`` (arm64)           like Ubuntu
+macOS                           ``.dmg`` with ``itom.app`` itom with the Qt frameworks (macdeployqt)
+=============================== ========================== ==============================================
 
-5. To create a Windows Setup install open the file build\itom\setup\win64\itom_setup_win64.iss in the InnoSetupCompiler and run it accordingly.
+The install step does not use the ``install()`` rules of the single targets: it copies the
+finished itom folder of the build (``<build>/itom``, Release files only) and adds the runtime
+dependencies. This replaces the former procedure with ``start_qt_deployment.bat`` and the
+InnoSetup script ``itom_setup_win64.iss`` of the build directory. The scripts
+``install/build_stage.ps1`` and ``install/itom_setup.iss`` remain as an alternative way to
+create an InnoSetup based Windows setup.
+
+**Requirements**
+
+* Windows: `NSIS <https://nsis.sourceforge.io>`_ 3.x (e.g. ``winget install NSIS.NSIS``).
+  The Python wheels must be downloaded to ``install/PythonRequirements`` before:
+
+  .. code-block:: bat
+
+      cd [itomProject]\install\PythonRequirements
+      python -m pip download --prefer-binary -r requirementsMandatory.txt
+
+* Ubuntu, Raspberry Pi OS, Jetson: ``dpkg-dev`` and ``file`` (the dependencies of the package
+  are determined with ``dpkg-shlibdeps``).
+* macOS: ``macdeployqt`` of the Qt installation.
+
+**Steps**
+
+1. Build itom, the plugins and the designer plugins in **Release**
+   (``BUILD_ITOM_CORE``, ``BUILD_ITOM_PLUGINS`` and ``BUILD_ITOM_DESIGNERPLUGINS`` set to ``ON``).
+   The plugins that are built by default depend on the platform: the column of the plugin
+   tables (``cmake/plugins_options.cmake`` of plugins, designerplugins and the private plugins)
+   is detected automatically (Windows, macOS, Linux, Raspbian or Jetson) and can be set with the
+   CMake variable ``ITOM_PLUGIN_PLATFORM``, e.g. when building in a container.
+2. Optionally build the documentation according to the :ref:`build-documentation-label` section.
+3. Create the package in the build directory:
+
+   .. code-block:: bash
+
+       cd [build]
+       cpack -C Release
+
+   The package is written to ``[build]/packages/itom-<version>-<platform>.*``. The version is
+   taken from the git tag (see above).
+
+   Without package, the installation can be done with
+   ``cmake --install . --config Release --prefix <folder>``.
+
+**Test**
+
+``install/tests/package_smoke_test.py`` checks an installed itom (Python, numpy, plugins,
+camera, plots):
+
+.. code-block:: bash
+
+    itom run=install/tests/package_smoke_test.py
+
+With the environment variable ``ITOM_SMOKE_TEST_EXIT=1``, itom exits after the test with the
+exit code 0 (passed) or 1.
+
+**Silent installation (Windows)**
+
+.. code-block:: bat
+
+    itom-<version>-win64.exe /S [/D=C:\path\to\itom]
+    "<installation>\Uninstall.exe" /S
+
+``/D`` must be the last argument.
+
+**Continuous integration**
+
+The GitHub workflow ``.github/workflows/packages.yml`` of **itomProject** builds, installs and
+tests the packages for Ubuntu, macOS, Raspberry Pi OS (Debian 13, arm64) and NVIDIA Jetson
+(Ubuntu 22.04, arm64) on every push to the packaging branch; the packages are attached to the
+workflow run as artifacts. The Windows setup is built locally. The private plugins are not
+accessible from GitHub Actions and are therefore not part of these packages.
