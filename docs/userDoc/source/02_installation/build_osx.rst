@@ -178,6 +178,10 @@ macOS specific notes of the superbuild:
   Command Line Tools, only QtWebEngine requires Xcode.
 * **GStreamer** is built without the Video4Linux2 plugin (``v4l2``), which only exists
   on Linux. **GLib** is built from source (there is no system GLib on macOS).
+* **FFTW**: the META file of Homebrew's ``ocaml-num`` does not point to the directory
+  of the library (``nums.cmxa`` is in ``lib/ocaml``, not in ``lib/ocaml/num``). The
+  script that generates the codelets detects this and uses a corrected copy of the META
+  file (``OCAMLPATH``); Homebrew's files are not changed.
 * **OpenCV** uses FFmpeg and GStreamer (via pkg-config) and AVFoundation as video
   backends.
 * **PCL** is built without OpenMP: Apple Clang does not include OpenMP.
