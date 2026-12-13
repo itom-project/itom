@@ -10,6 +10,7 @@ The ``Vtk3dVisualizer`` can be used to visualize the following items:
 """
 
 import numpy as np
+from itom import ui
 
 try:
     from itom import pointCloud
