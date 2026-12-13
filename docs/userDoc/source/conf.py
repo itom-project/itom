@@ -18,6 +18,15 @@ from sphinx_gallery.sorting import FileNameSortKey
 try:
     import plotly.io as pio
 
+    try:
+        # The plotly demos import itomPlotlyRenderer, which sets the renderer "itom"
+        # (QtWebEngine figure in itom) as default. A QtWebEngine figure is not needed
+        # for the documentation, and Chromium may crash itom if its GPU process fails
+        # (e.g. in a virtual machine). Imported here once, the import in the demos
+        # does not change the default renderer anymore.
+        import itomPlotlyRenderer  # noqa: F401
+    except Exception:
+        pass
     pio.renderers.default = "sphinx_gallery"
 except ModuleNotFoundError:
     print("plotly is not installed. Plots will not be added to the sphinx_gallery")
