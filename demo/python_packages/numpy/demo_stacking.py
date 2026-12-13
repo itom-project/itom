@@ -27,4 +27,6 @@ np.column_stack((a[:, np.newaxis], b[:, np.newaxis]))
 np.column_stack is np.hstack
 
 ###############################################################################
-np.row_stack is np.vstack
+# ``np.row_stack`` was an alias of ``np.vstack``. It is deprecated since NumPy 2.0
+# and removed in newer versions, use ``np.vstack`` instead.
+getattr(np, "row_stack", np.vstack) is np.vstack
