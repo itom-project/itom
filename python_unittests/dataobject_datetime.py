@@ -541,7 +541,9 @@ class DataObjectDatetime(unittest.TestCase):
                     self.tdObj, dtype="timedelta64[%s]" % timebase
                 )
 
-        for timebase in ["W", "D", "h", "m", "s", "ms", "us", "ns", "as", "fs", "ps"]:
+        # fs (+-2.6 h) and as (+-9.2 s) cannot represent the values of tdObj (about one day):
+        # older numpy versions overflow silently, newer ones raise an OverflowError
+        for timebase in ["W", "D", "h", "m", "s", "ms", "us", "ns", "ps"]:
             dateNpTimebase = np.array(self.tdObj, dtype="timedelta64[%s]" % timebase)
             dateNpTimebase2 = dateNp.astype("timedelta64[%s]" % timebase)
             nptesting.assert_array_equal(
@@ -579,10 +581,9 @@ class DataObjectDatetime(unittest.TestCase):
             "ms",
             "us",
             "ns",
-            "as",
-            "fs",
-            "ps",
         ]:
+            # ps (+-106 days), fs and as cannot represent the dates around 2000 and 2022
+            # (older numpy versions overflow silently, newer ones raise an OverflowError)
             dateNpTimebase = np.array(dateObjNoTz, dtype="datetime64[%s]" % timebase)
             dateNpTimebase2 = dateNp.astype("datetime64[%s]" % timebase)
             nptesting.assert_array_equal(
