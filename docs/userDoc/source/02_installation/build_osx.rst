@@ -184,7 +184,14 @@ macOS specific notes of the superbuild:
   file (``OCAMLPATH``); Homebrew's files are not changed.
 * **OpenCV** uses FFmpeg and GStreamer (via pkg-config) and AVFoundation as video
   backends.
-* **PCL** is built without OpenMP: Apple Clang does not include OpenMP.
+* **OpenCV**: GStreamer requires GLib, which is built by the superbuild on macOS; its
+  pkg-config directory is part of OpenCV's ``PKG_CONFIG_PATH``.
+* **FLANN**: its headers include ``lz4.h``. On macOS, ``lz4.h`` and ``lz4hc.h`` are
+  copied from Homebrew's lz4 into FLANN's installation (as on Windows), since Apple
+  Clang does not search the Homebrew prefix.
+* **PCL** is built without OpenMP: Apple Clang does not include OpenMP. PCL's fallback
+  to Homebrew's libomp is disabled (``USE_HOMEBREW_FALLBACK=OFF``); it would set the
+  OpenMP flags even if libomp is not installed.
 * Libraries found by the builds in the Homebrew prefix (e.g. x264, x265, lz4, xz, zstd)
   are linked from there, i.e. Homebrew must stay installed.
 * The installation in ``3rdParty`` is not relocatable on macOS: the step *relocate* of
