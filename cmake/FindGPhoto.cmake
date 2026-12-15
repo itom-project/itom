@@ -10,7 +10,9 @@
 set(LIBGPHOTO_FOUND false)
 
 find_path(LIBGPHOTO_DIR gphoto2.h PATHS /usr/local/include /usr/local/include/gphoto2 /usr/include /usr/include/gphoto2 /opt/local/lib /opt/local/lib/gphoto2 DOC "Root directory of libgphoto")
-find_path(LIBGPHOTO_INCLUDE_DIR gphoto2.h PATHS /usr/local/include /usr/local/include/gphoto /usr/include /usr/include/gphoto2 /opt/local/lib /opt/local/lib/gphoto2 ${LIBGPHOTO_DIR})
+# the plugins include <gphoto2/...>: LIBGPHOTO_INCLUDE_DIR is the directory that contains the
+# directory gphoto2 (e.g. /usr/include, /opt/homebrew/include of Homebrew on macOS)
+find_path(LIBGPHOTO_INCLUDE_DIR gphoto2/gphoto2.h PATHS /usr/local/include /usr/include /opt/local/include ${LIBGPHOTO_DIR}/..)
 
 find_library(LIBGPHOTO_LIBRARY NAMES gphoto2 libgphoto2 PATHS /usr/lib /usr/local/lib /opt/locala/lib ${LIBGPHOTO_DIR})
 find_library(LIBGPHOTO_PORT_LIBRARY NAMES gphoto2_port libgphoto2_port PATHS /usr/lib /usr/local/lib /opt/locala/lib ${LIBGPHOTO_DIR})

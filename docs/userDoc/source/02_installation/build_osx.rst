@@ -76,6 +76,9 @@ with Homebrew:
     # FFTW (generation of the codelets with OCaml)
     brew install ocaml ocamlbuild ocaml-findlib ocaml-num
 
+    # optional: libgphoto2 for the plugin DslrRemote (test plugin)
+    brew install libgphoto2
+
 The following table shows which build tool is needed by which external:
 
 =====================  ==============================================================
@@ -216,8 +219,8 @@ configuration fails if a package, e.g. a Homebrew Qt or OpenCV, is found elsewhe
 On macOS, |itom| is built as app bundle ``itom.app``.
 
 Before running |itom| from a terminal, add the library directories of the externals to
-the library search path (``DYLD_LIBRARY_PATH``). The superbuild writes a script for
-this:
+the library search path (``DYLD_FALLBACK_LIBRARY_PATH``). The superbuild writes a script
+for this:
 
 .. code-block:: bash
 
@@ -225,7 +228,12 @@ this:
 
 .. note::
 
-    ``DYLD_LIBRARY_PATH`` is only passed to programs started from this terminal (and not
+    The script sets ``DYLD_FALLBACK_LIBRARY_PATH`` and not ``DYLD_LIBRARY_PATH``: the
+    libraries in ``DYLD_LIBRARY_PATH`` are used instead of any library with the same file
+    name, e.g. the ``libintl.8.dylib`` of the external GLib instead of the one of Homebrew's
+    gettext, which Homebrew's libgphoto2 (plugin DslrRemote) needs.
+
+    ``DYLD_FALLBACK_LIBRARY_PATH`` is only passed to programs started from this terminal (and not
     to protected system programs). An ``itom.app`` started from the Finder does not see
     it. Use the package (``cpack -G DragNDrop``, see ``install/README.md``) to get an
     ``itom.app`` that contains all libraries.
@@ -282,6 +290,12 @@ Troubleshooting
 **The build is killed or the machine becomes unresponsive while building QtWebEngine**
     Too many parallel jobs for the available memory: reconfigure with a smaller
     ``-DEXTERNAL_PARALLEL_JOBS=<n>`` and run the build command again.
+
+**A plugin is not loaded: "Symbol not found ... Expected in: .../3rdParty/.../libintl.8.dylib"**
+    The library search path was set with ``DYLD_LIBRARY_PATH`` (e.g. by an older
+    ``itom_external_env.sh``), so a library of the externals replaces a Homebrew library with
+    the same name. Configure again, open a new terminal and ``source`` the new script, which
+    uses ``DYLD_FALLBACK_LIBRARY_PATH``.
 
 **itom does not start: "Library not loaded: ...dylib"**
     The library search path is not set: ``source build/external/itom_external_env.sh``
