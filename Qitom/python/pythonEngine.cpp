@@ -364,7 +364,19 @@ void PythonEngine::pythonSetup(ito::RetVal *retValue, QSharedPointer<QVariantMap
                 pythonDirState = 1;
             }
 #else
-            pythonDirState = 1;
+            // a Python, that is shipped with itom (e.g. the Linux package), is in the subfolder
+            // python3 with the standard library in python3/lib/python3.X
+            const QString pythonLandmark =
+                QString("/lib/python%1.%2/os.py").arg(PY_MAJOR_VERSION).arg(PY_MINOR_VERSION);
+
+            if (QFileInfo(pythonSubDir + pythonLandmark).exists())
+            {
+                pythonDirState = 0; // use python3 subdirectory of itom as python home path
+            }
+            else
+            {
+                pythonDirState = 1;
+            }
 #endif
             qDebug() << "pythonDirState:" << pythonDirState;
             qDebug() << "pythonHomeFromSettings:" << pythonHomeFromSettings;

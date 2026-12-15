@@ -4,7 +4,7 @@
 """
 
 import numpy as np
-from itom import plot
+from itom import plot, ui
 
 try:
     from itom import pointCloud
