@@ -207,12 +207,13 @@ for buildername in buildernames:
             "5.12.0"
         ):  # https://blog.qt.io/blog/2018/11/02/whats-new-qt-help/
             if _platform == "darwin":  # OS X
+                # no shell=True: with a list, the shell would only run the first element
+                # (the tool without the project file)
                 ret = subprocess.call(
                     [
                         itom.getQtToolPath("qhelpgenerator"),
                         os.getcwd() + "/" + filenames[0],
-                    ],
-                    shell=True,
+                    ]
                 )
             else:
                 ret = subprocess.call(
@@ -220,12 +221,13 @@ for buildername in buildernames:
                 )
         else:
             if _platform == "darwin":  # OS X
+                # no shell=True: with a list, the shell would only run the first element
+                # (the tool without the project file)
                 ret = subprocess.call(
                     [
                         itom.getQtToolPath("qcollectiongenerator"),
                         os.getcwd() + "/" + filenames[0],
-                    ],
-                    shell=True,
+                    ]
                 )
             else:
                 ret = subprocess.call(
