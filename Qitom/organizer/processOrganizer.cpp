@@ -148,6 +148,8 @@ ProcessOrganizer::~ProcessOrganizer()
 
     dirList.append(QDir(QCoreApplication::applicationDirPath())); // itom app dir
     dirList.append(QDir(QLibraryInfo::location(QLibraryInfo::BinariesPath))); // Qt bin dir
+    // Qt >= 6: tools like qhelpgenerator are in libexec on macOS and Linux
+    dirList.append(QDir(QLibraryInfo::location(QLibraryInfo::LibraryExecutablesPath)));
     dirList.append(QDir(QLibraryInfo::location(QLibraryInfo::PrefixPath))); // Qt master dir
     dirList.append(QDir(QCoreApplication::applicationDirPath())); // bin dir in /Library/ and /usr/
     dirList.append(QDir("/Applications")); // global app dir
@@ -157,6 +159,8 @@ ProcessOrganizer::~ProcessOrganizer()
 
     dirList.append(QDir(QCoreApplication::applicationDirPath())); // itom app dir
     dirList.append(QDir(QLibraryInfo::location(QLibraryInfo::BinariesPath))); // Qt bin dir
+    // Qt >= 6: tools like qhelpgenerator are in libexec
+    dirList.append(QDir(QLibraryInfo::location(QLibraryInfo::LibraryExecutablesPath)));
 #else // WIN32
     if (binaryName.endsWith(".exe"))
     {
