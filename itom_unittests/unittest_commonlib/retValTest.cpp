@@ -129,6 +129,14 @@ TEST(RetValTest, Format)
     EXPECT_STREQ(ret.errorMessage(), "no message");
 }
 
+TEST(RetValTest, FormatLongMessage)
+{
+    // longer than the internal buffer of 2048 characters: the message is truncated
+    const std::string text(5000, 'x');
+    ito::RetVal ret = ito::RetVal::format(ito::retError, 0, "error: %s", text.c_str());
+    EXPECT_EQ(std::string(ret.errorMessage()), "error: " + text.substr(0, 2047 - 7));
+}
+
 TEST(RetValTest, PlusOperation)
 {
     ito::RetVal ret;

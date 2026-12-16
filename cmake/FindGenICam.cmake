@@ -29,7 +29,11 @@ if(GENICAM_INCLUDE_DIR)
             set(GENICAM_BINARY_DIR "${GenICam_Dir}/bin/Win32_i86" CACHE PATH "path to the DLL files of Genicam that are copied as post built process to the itom lib folder" FORCE)
         endif( CMAKE_SIZEOF_VOID_P EQUAL 8 )
     else(WIN32)
-        if(UNIX)
+        if(APPLE)
+            # GenICam package Mac64_Universal (x86_64 and arm64), e.g. in 3rdParty of the external superbuild
+            set( GENICAM_LIBRARY "${GenICam_Dir}/bin/Mac64_Universal" )
+            set(GENICAM_BINARY_DIR "${GenICam_Dir}/bin/Mac64_Universal" CACHE PATH "path to the DLL files of Genicam that are copied as post built process to the itom lib folder" FORCE)
+        elseif(UNIX)
             if( CMAKE_SIZEOF_VOID_P EQUAL 8 )
                 set( GENICAM_LIBRARY "/opt/genicam/bin/Linux64_x64" )
                 set(GENICAM_BINARY_DIR "/opt/genicam/bin/Linux64_x64" CACHE PATH "path to the DLL files of Genicam that are copied as post built process to the itom lib folder" FORCE)
@@ -37,19 +41,19 @@ if(GENICAM_INCLUDE_DIR)
                 set( GENICAM_LIBRARY "/opt/genicam/bin/Linux86_x86" )
                 set(GENICAM_BINARY_DIR "/opt/genicam/bin/Linux86_x86" CACHE PATH "path to the DLL files of Genicam that are copied as post built process to the itom lib folder" FORCE)
             endif( CMAKE_SIZEOF_VOID_P EQUAL 8 )
-        endif(UNIX)
+        endif()
     endif(WIN32)
 
     find_library(GENICAM_GENAPI_LIBRARY
         NAMES
-        GenApi_gcc40_v2_3 GenApi_MD_VC120_v3_0 GenApi_MD_VC120_v3_1 GenApi_MD_VC141_v3_2 GenApi_MD_VC141_v3_3 GenApi_MD_VC141_v3_4 GenApi_MD_VC100_v2_3 GenApi_MD_VC141_v3_5 GenApi_MD_VC142_v3_5
+        GenApi_gcc40_v2_3 GenApi_MD_VC120_v3_0 GenApi_MD_VC120_v3_1 GenApi_MD_VC141_v3_2 GenApi_MD_VC141_v3_3 GenApi_MD_VC141_v3_4 GenApi_MD_VC100_v2_3 GenApi_MD_VC141_v3_5 GenApi_MD_VC142_v3_5 GenApi_clang140_v3_5
         PATHS
         ${GENICAM_LIBRARY}
     )
 
     find_library(GENICAM_GCBASE_LIBRARY
         NAMES
-        GCBase_gcc40_v2_3 GCBase_MD_VC120_v3_0 GCBase_MD_VC120_v3_1 GCBase_MD_VC141_v3_2 GCBase_MD_VC141_v3_3 GCBase_MD_VC141_v3_4 GCBase_MD_VC100_v2_3 GCBase_MD_VC141_v3_5 GCBase_MD_VC142_v3_5
+        GCBase_gcc40_v2_3 GCBase_MD_VC120_v3_0 GCBase_MD_VC120_v3_1 GCBase_MD_VC141_v3_2 GCBase_MD_VC141_v3_3 GCBase_MD_VC141_v3_4 GCBase_MD_VC100_v2_3 GCBase_MD_VC141_v3_5 GCBase_MD_VC142_v3_5 GCBase_clang140_v3_5
         PATHS
         ${GENICAM_LIBRARY}
     )
@@ -63,7 +67,7 @@ if(GENICAM_INCLUDE_DIR)
 
     find_library(GENICAM_LOG_GCC_LIBRARY
         NAMES
-        Log_gcc40_v2_3 Log_MD_VC120_v3_0 Log_MD_VC120_v3_1 Log_MD_VC141_v3_2 Log_MD_VC141_v3_3 Log_MD_VC141_v3_4 Log_MD_VC100_v2_3 Log_MD_VC141_v3_5 Log_MD_VC142_v3_5
+        Log_gcc40_v2_3 Log_MD_VC120_v3_0 Log_MD_VC120_v3_1 Log_MD_VC141_v3_2 Log_MD_VC141_v3_3 Log_MD_VC141_v3_4 Log_MD_VC100_v2_3 Log_MD_VC141_v3_5 Log_MD_VC142_v3_5 Log_clang140_v3_5
         PATHS
         ${GENICAM_LIBRARY}
     )
