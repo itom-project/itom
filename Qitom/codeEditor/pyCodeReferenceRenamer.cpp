@@ -52,7 +52,8 @@ namespace ito {
 //-------------------------------------------------------------------------------------
 PyCodeReferenceRenamer::PyCodeReferenceRenamer(QWidget* parent) :
     m_pPythonEngine(nullptr), m_pConnectedBackend(nullptr), m_pendingRequestId(-1), m_renameDialog(nullptr),
-    m_newNameUserInput(nullptr), m_treeWidgetReferences(nullptr), m_dialogButtonBox(nullptr)
+    m_newNameUserInput(nullptr), m_treeWidgetReferences(nullptr), m_dialogButtonBox(nullptr),
+    m_pParent(parent)
 {
     m_pPythonEngine = AppManagement::getPythonEngine();
 
@@ -121,6 +122,11 @@ PyCodeReferenceRenamer::PyCodeReferenceRenamer(QWidget* parent) :
 //-------------------------------------------------------------------------------------
 PyCodeReferenceRenamer::~PyCodeReferenceRenamer()
 {
+    if (m_pendingRequestId >= 0)
+    {
+        QApplication::restoreOverrideCursor();
+    }
+
     DELETE_AND_SET_NULL(m_renameDialog);
 }
 
