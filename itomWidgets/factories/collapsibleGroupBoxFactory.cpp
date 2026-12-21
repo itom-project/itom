@@ -61,7 +61,7 @@ QString CollapsibleGroupBoxFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon CollapsibleGroupBoxFactory::icon() const
 {
-  return QIcon(":/icons/groupboxcollapsible.png");
+  return QIcon(":/icons/groupboxcollapsible.svg");
 }
 
 // --------------------------------------------------------------------------

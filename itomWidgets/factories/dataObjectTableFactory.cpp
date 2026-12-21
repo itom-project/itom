@@ -61,7 +61,7 @@ QString DataObjectTableFactory::group() const
 
 QIcon DataObjectTableFactory::icon() const
 {
-    return QIcon(":/icons/dataObjectTable.png");
+    return QIcon(":/icons/dataObjectTable.svg");
 }
 
 QString DataObjectTableFactory::toolTip() const

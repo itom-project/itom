@@ -33,6 +33,17 @@ pdflatex_compiler = "${PDFLATEX_COMPILER}"  # PDFLATEX_COMPILER
 # choose here the builder(s)
 buildernames = ["qthelp"]  # ["qthelp", "htmlhelp", "latex", "html"]
 
+# Non-interactive mode (e.g. ITOM_SETUP_RELEASE, see install/release in itomProject):
+#   ITOM_DOC_BUILDERS: comma separated builders, replaces buildernames (e.g. "qthelp,html")
+#   ITOM_DOC_DOXYGEN: path to doxygen; doxygen is run first without asking
+#   ITOM_DOC_NONINTERACTIVE: if "1", no dialog is shown (no doxygen question, no result)
+noninteractive = os.environ.get("ITOM_DOC_NONINTERACTIVE", "") == "1"
+if os.environ.get("ITOM_DOC_BUILDERS", "").strip():
+    buildernames = [
+        b.strip() for b in os.environ["ITOM_DOC_BUILDERS"].split(",") if b.strip()
+    ]
+doxygen_app = os.environ.get("ITOM_DOC_DOXYGEN", "").strip()
+
 
 def autodoc_process_docstring(app, what, name, obj, options, lines):
     """Turns the return value of an attribute into a xref."""
@@ -76,19 +87,25 @@ __main__.__dict__["__doxygen__xml"] = os.path.join(
     cmake_current_binary_dir, r"docs/doxygen/xml"
 )
 
-btn, text = itom.ui.msgQuestion(
-    "Doxygen",
-    "Do you want to run doxygen first?",
-    ui.MsgBoxYes | ui.MsgBoxNo,
-    ui.MsgBoxNo,
-)
+if doxygen_app or noninteractive:
+    btn = ui.MsgBoxYes if doxygen_app else ui.MsgBoxNo
+else:
+    btn, text = itom.ui.msgQuestion(
+        "Doxygen",
+        "Do you want to run doxygen first?",
+        ui.MsgBoxYes | ui.MsgBoxNo,
+        ui.MsgBoxNo,
+    )
 
 if btn == ui.MsgBoxYes:
-    filename = itom.ui.getOpenFileName(
-        "Path to doxygen application",
-        filters="Doxygen (*.exe);;All Files (*.*)",
-        selectedFilterIndex=0,
-    )
+    if doxygen_app:
+        filename = doxygen_app
+    else:
+        filename = itom.ui.getOpenFileName(
+            "Path to doxygen application",
+            filters="Doxygen (*.exe);;All Files (*.*)",
+            selectedFilterIndex=0,
+        )
 
     # force the breathe cache to be deleted
     clearBreatheCache = True
@@ -102,6 +119,8 @@ if btn == ui.MsgBoxYes:
             ], cwd=os.path.join(cmake_current_binary_dir, "docs/doxygen")
         )
         print("doxygen execution done.")
+        if ret != 0 and noninteractive:
+            raise RuntimeError("doxygen failed with return code %i" % ret)
 
 if not os.path.exists(__main__.__dict__["__doxygen__xml"]):
     raise FileNotFoundError(
@@ -188,12 +207,13 @@ for buildername in buildernames:
             "5.12.0"
         ):  # https://blog.qt.io/blog/2018/11/02/whats-new-qt-help/
             if _platform == "darwin":  # OS X
+                # no shell=True: with a list, the shell would only run the first element
+                # (the tool without the project file)
                 ret = subprocess.call(
                     [
                         itom.getQtToolPath("qhelpgenerator"),
                         os.getcwd() + "/" + filenames[0],
-                    ],
-                    shell=True,
+                    ]
                 )
             else:
                 ret = subprocess.call(
@@ -201,12 +221,13 @@ for buildername in buildernames:
                 )
         else:
             if _platform == "darwin":  # OS X
+                # no shell=True: with a list, the shell would only run the first element
+                # (the tool without the project file)
                 ret = subprocess.call(
                     [
                         itom.getQtToolPath("qcollectiongenerator"),
                         os.getcwd() + "/" + filenames[0],
-                    ],
-                    shell=True,
+                    ]
                 )
             else:
                 ret = subprocess.call(
@@ -218,9 +239,14 @@ for buildername in buildernames:
         else:
             print("qcollectiongenerator successfully executed")
 
-        ret = itom.ui.msgInformation(
-            "show result", "do you want to see the result?", ui.MsgBoxYes | ui.MsgBoxNo
-        )
+        if noninteractive:
+            ret = (ui.MsgBoxNo,)
+        else:
+            ret = itom.ui.msgInformation(
+                "show result",
+                "do you want to see the result?",
+                ui.MsgBoxYes | ui.MsgBoxNo,
+            )
         if ret[0] == ui.MsgBoxYes:
             filenames = glob.glob("build/qthelp/[iI][tT][oO][mM][dD]ocumentation.qhc")
             showHelpViewer(filenames[0])

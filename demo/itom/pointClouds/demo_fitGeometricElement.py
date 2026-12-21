@@ -2,6 +2,11 @@
 ========================
 
 Fit geometric elements to pointClouds.
+
+The last output argument of every fit filter (``inliers``) contains the indices of
+all points of the input point cloud that are inliers of the fitted model (RANSAC).
+The number of inliers is ``len(inliers)`` and ``pointCloud(cloud, inliers)`` creates
+a new point cloud that only contains the inliers, e.g. to remove outliers.
 """
 
 import numpy as np
@@ -23,6 +28,8 @@ geometryList = [
 cloud = pointCloud()
 
 for fitGeometry in geometryList:
+    cInl = None
+
     if fitGeometry == "line":
         X = np.arange(-3.1, 3.1, 0.1) * 3
         Y = np.arange(-3.1, 3.1, 0.1) * 3
@@ -47,6 +54,12 @@ for fitGeometry in geometryList:
         [X, Y] = np.meshgrid(np.arange(-2.0, 2.0, 0.1), np.arange(-2.0, 2.0, 0.1))
         Z = np.ones(X.shape, X.dtype) + Y * np.sin(45 * np.pi / 180)
         Y *= np.cos(45 * np.pi / 180)
+
+        # add 20 outliers, that are about 2 units away from the plane
+        X = np.append(X.ravel(), np.linspace(-1.5, 1.5, 20))
+        Y = np.append(Y.ravel(), np.zeros(20))
+        Z = np.append(Z.ravel(), np.full(20, 4.0))
+
         cloud = pointCloud.fromXYZ(
             dataObject(X.astype("float32")),
             dataObject(Y.astype("float32")),
@@ -153,6 +166,14 @@ for fitGeometry in geometryList:
             dataObject(X.astype("float32")),
             dataObject(Y.astype("float32")),
             dataObject(Z.astype("float32")),
+        )
+
+    if cInl is not None:
+        # cInl contains the indices of the inliers in the input point cloud
+        inlierCloud = pointCloud(cloud, cInl)
+        print(
+            f"{len(cInl)} of {cloud.size} points are inliers of the {fitGeometry}, "
+            f"{cloud.size - inlierCloud.size} outliers are removed in the inlier cloud"
         )
 
     plot(cloud)

@@ -327,14 +327,14 @@ void MotorAxisController::setNumAxis(int numAxis)
         stepUp = new QToolButton(this);
         stepUp->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         stepUp->setText(tr("up"));
-        stepUp->setIcon(QIcon(":/icons/up.png"));
+        stepUp->setIcon(QIcon(":/icons/up.svg"));
         connect(stepUp, &QToolButton::clicked, [=]() { stepUpClicked(i); });
 
         // button for step down
         stepDown = new QToolButton(this);
         stepDown->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         stepDown->setText(tr("down"));
-        stepDown->setIcon(QIcon(":/icons/down.png"));
+        stepDown->setIcon(QIcon(":/icons/down.svg"));
         connect(stepDown, &QToolButton::clicked, [=]() { stepDownClicked(i); });
 
         // group of step down and step up buttons
@@ -351,7 +351,7 @@ void MotorAxisController::setNumAxis(int numAxis)
         runSingle = new QToolButton(this);
         runSingle->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
         runSingle->setText(tr("go"));
-        runSingle->setIcon(QIcon(":/icons/run.png"));
+        runSingle->setIcon(QIcon(":/icons/run.svg"));
         connect(runSingle, &QToolButton::clicked, [=]() { runSingleClicked(i); });
         runSingle->setEnabled(d->axisEnabled[i]);
 

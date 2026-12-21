@@ -703,8 +703,21 @@ void RenameRunnable::run()
 {
     startRun();
 
-    if (isOutdated())
+        if (isOutdated())
     {
+        QObject* s = m_request.m_sender.data();
+
+        if (s && m_request.m_callbackFctName != "")
+        {
+            QMetaObject::invokeMethod(
+                s,
+                m_request.m_callbackFctName.constData(),
+                Q_ARG(QVector<ito::RenameFileChanges>, QVector<ito::RenameFileChanges>()),
+                Q_ARG(QString, QString()),
+                Q_ARG(bool, false),
+                Q_ARG(QString, QString()));
+        }
+
         return;
     }
 

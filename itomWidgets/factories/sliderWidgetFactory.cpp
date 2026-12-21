@@ -49,7 +49,7 @@ QString SliderWidgetFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon SliderWidgetFactory::icon() const
 {
-  return QIcon(":/icons/sliderspinbox.png");
+  return QIcon(":/icons/sliderspinbox.svg");
 }
 
 // --------------------------------------------------------------------------

@@ -67,8 +67,9 @@ def calculate_ellipse_params(T, e):
     # Calculate covariance matrix
     covariance_matrix = np.cov(x, y)
 
-    # Calculate eigenvalues and eigenvectors
-    eigenvalues, eigenvectors = np.linalg.eig(covariance_matrix)
+    # Calculate eigenvalues and eigenvectors (the covariance matrix is symmetric:
+    # eigh returns real values, eig may return complex values)
+    eigenvalues, eigenvectors = np.linalg.eigh(covariance_matrix)
 
     # Get angle of rotation (angle of major axis with respect to x-axis)
     major_axis_index = np.argmax(eigenvalues)

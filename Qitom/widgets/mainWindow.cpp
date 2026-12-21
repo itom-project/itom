@@ -119,9 +119,9 @@ MainWindow::MainWindow() :
     // qDebug() << "mainWindow. Thread: " << QThread::currentThreadId ();
 #ifdef __APPLE__
     // Setting high res icon for OS X
-    QApplication::setWindowIcon(QIcon(":/application/icons/itomicon/itomIcon1024"));
+    QApplication::setWindowIcon(QIcon(":/application/icons/itomicon/itomLogo.svg"));
 #else
-    QApplication::setWindowIcon(QIcon(":/application/icons/itomicon/itomLogo4_128.png"));
+    QApplication::setWindowIcon(QIcon(":/application/icons/itomicon/itomLogo.svg"));
 #endif
 
     qDebug("build main window");
@@ -1040,11 +1040,11 @@ void MainWindow::createActions()
     ito::UserOrganizer* uOrg = (UserOrganizer*)AppManagement::getUserOrganizer();
     if (uOrg->currentUserHasFeature(featDeveloper))
     {
-        m_appFileNew = new QAction(QIcon(":/files/icons/new.png"), tr("New Script..."), this);
+        m_appFileNew = new QAction(QIcon(":/files/icons/new.svg"), tr("New Script..."), this);
         connect(m_appFileNew, SIGNAL(triggered()), this, SLOT(mnuNewScript()));
         m_appFileNew->setShortcut(QKeySequence::New);
 
-        m_appFileOpen = new QAction(QIcon(":/files/icons/open.png"), tr("Open File..."), this);
+        m_appFileOpen = new QAction(QIcon(":/files/icons/open.svg"), tr("Open File..."), this);
         connect(m_appFileOpen, SIGNAL(triggered()), this, SLOT(mnuOpenFile()));
         m_appFileOpen->setShortcut(QKeySequence::Open);
     }
@@ -1055,24 +1055,24 @@ void MainWindow::createActions()
     if (uOrg->currentUserHasFeature(featProperties))
     {
         m_actions["properties"] =
-            new QAction(QIcon(":/application/icons/adBlockAction.png"), tr("Properties..."), this);
+            new QAction(QIcon(":/application/icons/adBlockAction.svg"), tr("Properties..."), this);
         connect(m_actions["properties"], SIGNAL(triggered()), this, SLOT(mnuShowProperties()));
     }
 
     if (uOrg->currentUserHasFeature(featUserManagement))
     {
         m_actions["usermanagement"] =
-            new QAction(QIcon(":/misc/icons/User.png"), tr("User Management..."), this);
+            new QAction(QIcon(":/misc/icons/User.svg"), tr("User Management..."), this);
         connect(
             m_actions["usermanagement"], SIGNAL(triggered()), this, SLOT(mnuShowUserManagement()));
     }
 
-    m_aboutQt = new QAction(QIcon(":/application/icons/helpAboutQt.png"), tr("About Qt..."), this);
+    m_aboutQt = new QAction(QIcon(":/application/icons/helpAboutQt.svg"), tr("About Qt..."), this);
     connect(m_aboutQt, SIGNAL(triggered()), qApp, SLOT(aboutQt()));
     // m_aboutQt->setShortcut(QKeySequence("F3"));
 
-    m_aboutQitom =
-        new QAction(QIcon(":/application/icons/itomicon/itomLogo4.svg"), tr("About itom..."), this);
+    m_aboutQitom = new QAction(
+        QIcon(":/application/icons/itomicon/itomLogo.svg"), tr("About itom..."), this);
     connect(m_aboutQitom, SIGNAL(triggered()), this, SLOT(mnuAboutQitom()));
 
     if (AppManagement::getLogger())
@@ -1082,21 +1082,21 @@ void MainWindow::createActions()
     }
 
     m_actions["show_loaded_plugins"] =
-        new QAction(QIcon(":/plugins/icons/plugin.png"), tr("Loaded Plugins..."), this);
+        new QAction(QIcon(":/plugins/icons/plugin.svg"), tr("Loaded Plugins..."), this);
     connect(
         m_actions["show_loaded_plugins"], SIGNAL(triggered()), this, SLOT(mnuShowLoadedPlugins()));
 
     a = m_actions["open_assistant"] =
-        new QAction(QIcon(":/application/icons/help.png"), tr("Help..."), this);
+        new QAction(QIcon(":/application/icons/help.svg"), tr("Help..."), this);
     a->setShortcut(QKeySequence::HelpContents);
     connect(a, SIGNAL(triggered()), this, SLOT(mnuShowAssistant()));
 
     a = m_actions["close_all_plots"] = new QAction(
-        QIcon(":/application/icons/closePlots.png"), tr("Close All Floatable Figures"), this);
+        QIcon(":/application/icons/closePlots.svg"), tr("Close All Floatable Figures"), this);
     connect(m_actions["close_all_plots"], SIGNAL(triggered(bool)), this, SLOT(mnuCloseAllPlots()));
 
     a = m_actions["show_all_plots"] = new QAction(
-        QIcon(":/application/icons/showAllPlots.png"), tr("Show All Floatable Figures"), this);
+        QIcon(":/application/icons/showAllPlots.svg"), tr("Show All Floatable Figures"), this);
     connect(m_actions["show_all_plots"], SIGNAL(triggered(bool)), this, SLOT(mnuShowAllPlots()));
 
     m_actions["reset_layout"] = new QAction(tr("Reset Layout"), this);
@@ -1105,7 +1105,7 @@ void MainWindow::createActions()
     connect(m_actions["reset_layout"], &QAction::triggered, this, &MainWindow::mnuResetLayout);
 
     a = m_actions["minimize_all_plots"] = new QAction(
-        QIcon(":/application/icons/hideAllPlots"), tr("Minimize All Floatable Figures"), this);
+        QIcon(":/application/icons/hideAllPlots.svg"), tr("Minimize All Floatable Figures"), this);
     connect(
         m_actions["minimize_all_plots"],
         SIGNAL(triggered(bool)),
@@ -1115,15 +1115,15 @@ void MainWindow::createActions()
     if (uOrg->currentUserHasFeature(featDeveloper))
     {
         a = m_actions["script_reference"] = new QAction(
-            QIcon(":/application/icons/scriptReference.png"), tr("Plugin Help Viewer..."), this);
+            QIcon(":/application/icons/scriptReference.svg"), tr("Plugin Help Viewer..."), this);
         connect(a, SIGNAL(triggered()), this, SLOT(mnuShowScriptReference()));
 
         a = m_actions["open_designer"] =
-            new QAction(QIcon(":/application/icons/designer4.png"), tr("UI Designer"), this);
+            new QAction(QIcon(":/application/icons/designer6.svg"), tr("UI Designer"), this);
         connect(a, SIGNAL(triggered()), this, SLOT(mnuShowDesigner()));
 
         a = m_actions["python_global_runmode"] = new QAction(
-            QIcon(":/application/icons/pythonDebug.png"),
+            QIcon(":/application/icons/pythonDebug.svg"),
             tr("Run Python Code In Debug Mode"),
             this);
         a->setToolTip(tr("Set whether internal python code should be executed in debug mode"));
@@ -1139,32 +1139,32 @@ void MainWindow::createActions()
             SLOT(mnuToggleExecPyCodeByDebugger(bool)));
 
         a = m_actions["python_stopAction"] =
-            new QAction(QIcon(":/script/icons/stopScript.png"), tr("Stop"), this);
+            new QAction(QIcon(":/script/icons/stopScript.svg"), tr("Stop"), this);
         a->setShortcut(tr("Shift+F5"));
         connect(a, SIGNAL(triggered()), this, SLOT(mnuScriptStop()));
 
         a = m_actions["python_continueAction"] =
-            new QAction(QIcon(":/script/icons/continue.png"), tr("Continue"), this);
+            new QAction(QIcon(":/script/icons/continue.svg"), tr("Continue"), this);
         a->setShortcut(tr("F6"));
         connect(a, SIGNAL(triggered()), this, SLOT(mnuScriptContinue()));
 
         m_actions["python_stepAction"] =
-            new QAction(QIcon(":/script/icons/step.png"), tr("Step"), this);
+            new QAction(QIcon(":/script/icons/step.svg"), tr("Step"), this);
         m_actions["python_stepAction"]->setShortcut(tr("F11"));
         connect(m_actions["python_stepAction"], SIGNAL(triggered()), this, SLOT(mnuScriptStep()));
 
         a = m_actions["python_stepOverAction"] =
-            new QAction(QIcon(":/script/icons/stepOver.png"), tr("Step Over"), this);
+            new QAction(QIcon(":/script/icons/stepOver.svg"), tr("Step Over"), this);
         a->setShortcut(tr("F10"));
         connect(a, SIGNAL(triggered()), this, SLOT(mnuScriptStepOver()));
 
         a = m_actions["python_stepOutAction"] =
-            new QAction(QIcon(":/script/icons/stepOut.png"), tr("Step Out"), this);
+            new QAction(QIcon(":/script/icons/stepOut.svg"), tr("Step Out"), this);
         a->setShortcut(tr("Shift+F11"));
         connect(a, SIGNAL(triggered()), this, SLOT(mnuScriptStepOut()));
 
         a = m_actions["python_reloadModules"] =
-            new QAction(QIcon(":/application/icons/reload.png"), tr("Reload Modules..."), this);
+            new QAction(QIcon(":/application/icons/reload.svg"), tr("Reload Modules..."), this);
         connect(a, SIGNAL(triggered()), this, SLOT(mnuPyReloadModules()));
 
         a = m_actions["py_autoReloadEnabled"] = new QAction(tr("Autoreload Modules"), this);
@@ -1264,7 +1264,7 @@ void MainWindow::createMenus()
     {
         // dynamically created Menu with the last files
         m_plastFilesMenu =
-            m_pMenuFile->addMenu(QIcon(":/files/icons/filePython.png"), tr("Recently Used Files"));
+            m_pMenuFile->addMenu(QIcon(":/files/icons/filePython.svg"), tr("Recently Used Files"));
         connect(
             this->m_plastFilesMenu, SIGNAL(aboutToShow()), this, SLOT(menuLastFilesAboutToShow()));
         // Add these menus dynamically
@@ -1305,7 +1305,7 @@ void MainWindow::createMenus()
     }
 
     m_pShowOpenFigure =
-        m_pMenuFigure->addMenu(QIcon(":/application/icons/showPlot.png"), tr("Current Figures"));
+        m_pMenuFigure->addMenu(QIcon(":/application/icons/showPlot.svg"), tr("Current Figures"));
     connect(m_pShowOpenFigure, SIGNAL(aboutToShow()), this, SLOT(mnuFigureAboutToShow()));
 
     if (uOrg->currentUserHasFeature(featDeveloper))
@@ -1320,7 +1320,7 @@ void MainWindow::createMenus()
         m_pMenuPython->addAction(m_actions["python_global_runmode"]);
 
         m_pMenuReloadModule =
-            m_pMenuPython->addMenu(QIcon(":/application/icons/reload.png"), tr("Reload Modules"));
+            m_pMenuPython->addMenu(QIcon(":/application/icons/reload.svg"), tr("Reload Modules"));
         m_pMenuReloadModule->addAction(m_actions["py_autoReloadEnabled"]);
         m_pMenuReloadModule->addSeparator();
         m_pMenuReloadModule->addAction(m_actions["py_autoReloadFile"]);
@@ -1403,7 +1403,7 @@ void MainWindow::menuLastFilesAboutToShow()
                 {
                     QString displayedPath = path;
                     IOHelper::elideFilepathMiddle(displayedPath, 200);
-                    a = new QAction(QIcon(":/files/icons/filePython.png"), displayedPath, this);
+                    a = new QAction(QIcon(":/files/icons/filePython.svg"), displayedPath, this);
                     m_plastFilesMenu->addAction(a);
                     connect(a, &QAction::triggered, [=]() { lastFileOpen(path); });
                 }
@@ -1501,7 +1501,7 @@ void MainWindow::mnuViewAboutToShow()
         if (dockWidgets)
         {
             dockWidgets->menuAction()->setIcon(
-                QIcon(":/application/icons/preferences-general.png"));
+                QIcon(":/application/icons/preferences-general.svg"));
             dockWidgets->menuAction()->setText(tr("Toolboxes"));
             m_pMenuView->addMenu(dockWidgets);
         }
@@ -1531,7 +1531,7 @@ void MainWindow::mnuViewAboutToShow()
                 {
                     filenameElided = filename;
                     IOHelper::elideFilepathMiddle(filenameElided, 200);
-                    a = new QAction(QIcon(":/files/icons/filePython.png"), filenameElided, this);
+                    a = new QAction(QIcon(":/files/icons/filePython.svg"), filenameElided, this);
                     m_pMenuView->addAction(a);
                     connect(a, &QAction::triggered, [=]() { openScript(filename); });
                 }

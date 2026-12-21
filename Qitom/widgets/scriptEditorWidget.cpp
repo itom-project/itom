@@ -714,18 +714,18 @@ void ScriptEditorWidget::initMenus()
     QMenu* editorMenu = contextMenu();
 
     m_editorMenuActions["cut"] = editorMenu->addAction(
-        QIcon(":/editor/icons/editCut.png"), tr("Cut"), this, SLOT(menuCut()), QKeySequence::Cut);
+        QIcon(":/editor/icons/editCut.svg"), tr("Cut"), this, SLOT(menuCut()), QKeySequence::Cut);
 
 
     m_editorMenuActions["copy"] = editorMenu->addAction(
-        QIcon(":/editor/icons/editCopy.png"),
+        QIcon(":/editor/icons/editCopy.svg"),
         tr("Copy"),
         this,
         SLOT(menuCopy()),
         QKeySequence::Copy);
 
     m_editorMenuActions["paste"] = editorMenu->addAction(
-        QIcon(":/editor/icons/editPaste.png"),
+        QIcon(":/editor/icons/editPaste.svg"),
         tr("Paste"),
         this,
         SLOT(menuPaste()),
@@ -734,35 +734,35 @@ void ScriptEditorWidget::initMenus()
     editorMenu->addSeparator();
 
     m_editorMenuActions["indent"] = editorMenu->addAction(
-        QIcon(":/editor/icons/editIndent.png"),
+        QIcon(":/editor/icons/editIndent.svg"),
         tr("Indent"),
         this,
         SLOT(menuIndent()),
         QKeySequence(tr("Tab", "QShortcut")));
 
     m_editorMenuActions["unindent"] = editorMenu->addAction(
-        QIcon(":/editor/icons/editUnindent.png"),
+        QIcon(":/editor/icons/editUnindent.svg"),
         tr("Unindent"),
         this,
         SLOT(menuUnindent()),
         QKeySequence(tr("Shift+Tab", "QShortcut")));
 
     m_editorMenuActions["comment"] = editorMenu->addAction(
-        QIcon(":/editor/icons/editComment.png"),
+        QIcon(":/editor/icons/editComment.svg"),
         tr("Comment"),
         this,
         SLOT(menuComment()),
         QKeySequence(tr("Ctrl+R", "QShortcut")));
 
     m_editorMenuActions["uncomment"] = editorMenu->addAction(
-        QIcon(":/editor/icons/editUncomment.png"),
+        QIcon(":/editor/icons/editUncomment.svg"),
         tr("Uncomment"),
         this,
         SLOT(menuUncomment()),
         QKeySequence(tr("Ctrl+Shift+R", "QShortcut")));
 
     m_editorMenuActions["formatFile"] = editorMenu->addAction(
-        QIcon(":/editor/icons/leftAlign.png"),
+        QIcon(":/editor/icons/leftAlign.svg"),
         tr("Auto Format File"),
         this,
         SLOT(menuPyCodeFormatting()),
@@ -770,7 +770,7 @@ void ScriptEditorWidget::initMenus()
     m_editorMenuActions["formatFile"]->setVisible(false);
 
     m_editorMenuActions["referenceRenameing"] = editorMenu->addAction(
-        QIcon(":/editor/icons/rename.png"),
+        QIcon(":/editor/icons/rename.svg"),
         tr("Rename..."),
         this,
         SLOT(menuPyCodeReferenceRenaming()),
@@ -788,42 +788,42 @@ void ScriptEditorWidget::initMenus()
     editorMenu->addSeparator();
 
     m_editorMenuActions["runScript"] = editorMenu->addAction(
-        QIcon(":/script/icons/runScript.png"),
+        QIcon(":/script/icons/runScript.svg"),
         tr("Run Script"),
         this,
         SLOT(menuRunScript()),
         QKeySequence(tr("F5", "QShortcut")));
 
     m_editorMenuActions["runSelection"] = editorMenu->addAction(
-        QIcon(":/script/icons/runScript.png"),
+        QIcon(":/script/icons/runScript.svg"),
         tr("Run Selection"),
         this,
         SLOT(menuRunSelection()),
         QKeySequence(tr("F9", "QShortcut")));
 
     m_editorMenuActions["runCodeCell"] = editorMenu->addAction(
-        QIcon(":/editor/icons/runCodeCell.png"),
+        QIcon(":/editor/icons/runCodeCell.svg"),
         tr("Run Code Cell"),
         this,
         SLOT(menuRunCodeCell()),
         QKeySequence(tr("Ctrl+F9", "QShortcut")));
 
     m_editorMenuActions["runCodeCellAndAdvance"] = editorMenu->addAction(
-        QIcon(":/editor/icons/runCodeCellAndAdvance.png"),
+        QIcon(":/editor/icons/runCodeCellAndAdvance.svg"),
         tr("Run Code Cell And Advance"),
         this,
         SLOT(menuRunCodeCellAndAdvance()),
         QKeySequence(tr("Shift+F9", "QShortcut")));
 
     m_editorMenuActions["debugScript"] = editorMenu->addAction(
-        QIcon(":/script/icons/debugScript.png"),
+        QIcon(":/script/icons/debugScript.svg"),
         tr("Debug Script"),
         this,
         SLOT(menuDebugScript()),
         QKeySequence(tr("F6", "QShortcut")));
 
     m_editorMenuActions["stopScript"] = editorMenu->addAction(
-        QIcon(":/script/icons/stopScript.png"),
+        QIcon(":/script/icons/stopScript.svg"),
         tr("Stop Script"),
         this,
         SLOT(menuStopScript()),
@@ -855,7 +855,7 @@ void ScriptEditorWidget::initMenus()
     editorMenu->addSeparator();
 
     m_editorMenuActions["findSymbols"] = editorMenu->addAction(
-        QIcon(":/classNavigator/icons/at.png"),
+        QIcon(":/classNavigator/icons/at.svg"),
         tr("Fast Symbol Search..."),
         this,
         SIGNAL(findSymbolsShowRequested()),

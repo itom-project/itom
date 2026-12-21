@@ -9,6 +9,10 @@ option(ITOM_BUILD_PACKAGE "Choose to build ITOM as a System specific Package for
 ###############################################################################
 # Python Definitions
 
+#if(EXISTS $ENV{PYTHON_ROOT})
+#    set(Python_ROOT_DIR $ENV{PYTHON_ROOT} CACHE PATH "Path to the root directory of the Python installation")
+#endif(EXISTS $ENV{PYTHON_ROOT})
+
 if(NOT EXISTS ${Python_ROOT_DIR})
     if(EXISTS $ENV{PYTHON_ROOT})
         set(Python_ROOT_DIR $ENV{PYTHON_ROOT} CACHE PATH "Path to the root directory of the Python installation")

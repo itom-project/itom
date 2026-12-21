@@ -52,3 +52,10 @@ itom
 * A window that is dragged out of the main window (floating window of the docking system) has large toolbar icons, like an undocked figure window. Docked again, the icons are small again.
 * A floating script window shows its own menu bar. The tabs of the docking system take their colors from the application style (bright and dark styles).
 * Bugfix: the shortcut F12 (go to definition) did not work in a script that is read-only, e.g. while a script is executed or the debugger waits at a breakpoint.
+* The CMake find module ``FindLAPACKE.cmake`` was removed, since LAPACKE is not used anymore (see plugin **FittingFilters**).
+
+Plugins
+-------
+
+* FittingFilters: removed the optional, but never activated dependency to LAPACKE. The polynomial fits always solve the system of linear equations with the solve-command of OpenCV.
+* PclTools (version 2.0.0, incompatible change): the output parameter ``inliers`` of the fit filters (``pclFitModel``, ``pclFitModelDObj``, ``pclFitPlane``, ``pclFitLine``, ``pclFitCircle2D``, ``pclFitCircle3D``, ``pclFitSphere``, ``pclFitCylinder``, ``pclFitCone``) now contains the indices of the inliers in the input point cloud (as returned by PCL) instead of their number. The number of inliers is ``len(inliers)``.

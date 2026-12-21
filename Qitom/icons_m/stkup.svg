@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   version="1.1"
+   id="svg8"
+   sodipodi:docname="stkup.svg"
+   inkscape:version="1.4.2 (ebf0e94, 2025-05-08)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs8" />
+  <sodipodi:namedview
+     id="namedview8"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="14.179688"
+     inkscape:cx="-41.820386"
+     inkscape:cy="3.7730028"
+     inkscape:window-width="3840"
+     inkscape:window-height="2054"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
+  <path
+     d="M4.5,8.5 V21.5 A7.5,4.5 0 0 0 19.5,21.5 V8.5 Z"
+     fill="#ffff00"
+     stroke="#000"
+     id="path1" />
+  <path
+     d="M4.5,9.5 A7.5,4.5 0 0 0 19.5,9.5"
+     fill="none"
+     stroke="#000"
+     id="path2" />
+  <path
+     d="M4.5,12.5 A7.5,4.5 0 0 0 19.5,12.5"
+     fill="none"
+     stroke="#000"
+     id="path3" />
+  <path
+     d="M4.5,15.5 A7.5,4.5 0 0 0 19.5,15.5"
+     fill="none"
+     stroke="#000"
+     id="path4" />
+  <path
+     d="M4.5,18.5 A7.5,4.5 0 0 0 19.5,18.5"
+     fill="none"
+     stroke="#000"
+     id="path5" />
+  <ellipse
+     cx="12"
+     cy="8.5"
+     rx="7.5"
+     ry="4.5"
+     fill="#ffff00"
+     stroke="#000"
+     id="ellipse5" />
+  <path
+     d="M 22.5,21.063861 V 5.5638608 c 0,-2 1,-3 2,-3 1.3,0 2,1.5 2,3"
+     fill="none"
+     stroke="#0000ff"
+     id="path6" />
+  <path
+     d="m 24.8,5.4638608 h 3.4 l -1.7,3.1 z"
+     fill="#0000ff"
+     id="path8" />
+  <path
+     d="M 26.570523,9.3235028 26.5,22.513861 c -0.01069,1.999971 -1,3 -2,3 -1.3,0 -2,-1.5 -2,-3"
+     fill="none"
+     stroke="#0000ff"
+     id="path6-1"
+     style="stroke-dasharray:1, 1;stroke-dashoffset:0"
+     sodipodi:nodetypes="cssc" />
+</svg>

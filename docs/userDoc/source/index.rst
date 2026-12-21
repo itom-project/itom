@@ -3,7 +3,7 @@
 |logo| itom documentation for version |version|
 ##################################################
 
-.. |logo| image:: itomLogo4_64.png
+.. |logo| image:: itomLogo.svg
 
 .. toctree::
     :numbered:

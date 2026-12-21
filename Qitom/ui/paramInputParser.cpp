@@ -41,7 +41,7 @@ namespace ito {
 ParamInputParser::ParamInputParser(QWidget* canvas) : QObject(canvas)
 {
     m_canvas = QPointer<QWidget>(canvas);
-    m_iconInfo = QIcon(":/plugins/icons/info.png");
+    m_iconInfo = QIcon(":/plugins/icons/info.svg");
 }
 
 //-------------------------------------------------------------------------------------
@@ -614,7 +614,7 @@ QWidget* ParamInputParser::renderTypeHWRef(
     txt->setEnabled(false);
 
     QToolButton* tool = new QToolButton(container);
-    tool->setIcon(QIcon(":/files/icons/browser.png"));
+    tool->setIcon(QIcon(":/files/icons/browser.svg"));
     connect(tool, &QToolButton::clicked, [=]() { browsePluginPicker(virtualIndex); });
 
     layout->addWidget(txt);
@@ -750,7 +750,7 @@ QWidget* ParamInputParser::renderTypeGenericArray(
     lineEdit->setText(getTypeGenericArrayPreview(param));
 
     QToolButton* tool = new QToolButton(container);
-    tool->setIcon(QIcon(":/application/icons/list.png"));
+    tool->setIcon(QIcon(":/application/icons/list.svg"));
     connect(tool, &QToolButton::clicked, [=]() { browseArrayPicker(virtualIndex); });
 
     layout->addWidget(lineEdit);

@@ -50,7 +50,7 @@ QString PenCreatorButtonFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon PenCreatorButtonFactory::icon() const
 {
-    return QIcon(":/icons/pen.png");
+    return QIcon(":/icons/pen.svg");
 }
 
 // --------------------------------------------------------------------------

@@ -75,6 +75,8 @@ Temporary Items
 
 ### Xcode ###
 build/
+# installed (built or downloaded) external dependencies
+/3rdParty/
 *.pbxuser
 !default.pbxuser
 *.mode1v3

@@ -73,14 +73,14 @@ void RetVal::appendRetMessage(const char *addRetMessage)
         va_list args;
         va_start (args, pRetMessage);
         char buffer[2048];
-        int len = 0;
-        len = vsprintf_s(buffer, 2048, pRetMessage, args);
+        // vsnprintf (not vsprintf_s, which is vsprintf outside of Windows) never writes beyond
+        // the buffer and always terminates it; longer messages are truncated.
+        const int len = vsnprintf(buffer, sizeof(buffer), pRetMessage, args);
         va_end(args);
         if (len < 0)
         {
             return RetVal(retValue, retCode, pRetMessage);
         }
-        buffer[len] = '\0';
         return  RetVal(retValue, retCode, buffer);
     }
     else

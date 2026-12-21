@@ -150,6 +150,11 @@ macro(itom_init_plugin_common_vars)
             message(STATUS "OpenMP found and enabled for release compilation")
             set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${OpenMP_CXX_FLAGS}" )
             set(CMAKE_C_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${OpenMP_C_FLAGS}" )
+            # also link the OpenMP runtime: GCC (-fopenmp) and MSVC do this implicitly,
+            # Clang with libomp (e.g. AppleClang on macOS) does not
+            if(TARGET OpenMP::OpenMP_CXX)
+                link_libraries($<$<CONFIG:Release>:OpenMP::OpenMP_CXX>)
+            endif()
             add_definitions(-DUSEOPENMP)
         else()
             message(STATUS "OpenMP found but not enabled for release compilation")
@@ -717,6 +722,12 @@ macro(itom_find_package_qt SET_AUTOMOC)
 
         find_package(Qt6 COMPONENTS ${COMPONENTS_FILTERED} REQUIRED)
 
+        # optional dependency of Qt6Qml (commercial Qt Quick Compiler extensions only),
+        # usually NOTFOUND with open-source Qt. Hide it from the default cache view.
+        if(DEFINED Qt6QmlCompilerPlusPrivateTools_DIR)
+            mark_as_advanced(Qt6QmlCompilerPlusPrivateTools_DIR)
+        endif()
+
         set(QT6_FOUND TRUE)
 
         if(${SET_AUTOMOC})
@@ -1143,10 +1154,10 @@ macro(itom_add_designerlibrary_to_copy_list target sources destinations)
     list(APPEND ${destinations} ${ITOM_APP_DIR}/designer)
 	if(APPLE)
         list(APPEND ${sources} "$<TARGET_FILE:${target}>") #adds the complete source path including filename of the dll (configuration-dependent) to the list 'sources'
-        list(APPEND ${destinations} ${ITOM_APP_DIR}/itom.app/Contents/MacOS/designer)
+        list(APPEND ${destinations} ${ITOM_APP_DIR}/itom$<$<CONFIG:Debug>:${CMAKE_DEBUG_POSTFIX}>.app/Contents/MacOS/designer)
 
         list(APPEND ${sources} "$<TARGET_LINKER_FILE:${target}>")
-        list(APPEND ${destinations} ${ITOM_APP_DIR}/itom.app/Contents/MacOS/designer)
+        list(APPEND ${destinations} ${ITOM_APP_DIR}/itom$<$<CONFIG:Debug>:${CMAKE_DEBUG_POSTFIX}>.app/Contents/MacOS/designer)
     endif(APPLE)
 endmacro()
 
@@ -1196,8 +1207,9 @@ macro(itom_add_pluginlibrary_to_copy_list target sources destinations)
     list(APPEND ${sources} "$<TARGET_FILE:${target}>")
     list(APPEND ${destinations} ${ITOM_APP_DIR}/plugins/${target})
 	if(APPLE)
+        # app bundle of qitom: itom.app, in Debug itomd.app (OUTPUT_NAME in Qitom/CMakeLists.txt)
         list(APPEND ${sources} "$<TARGET_FILE:${target}>")
-        list(APPEND ${destinations} ${ITOM_APP_DIR}/itom.app/Contents/MacOS/plugins/${target})
+        list(APPEND ${destinations} ${ITOM_APP_DIR}/itom$<$<CONFIG:Debug>:${CMAKE_DEBUG_POSTFIX}>.app/Contents/MacOS/plugins/${target})
     endif(APPLE)
 endmacro()
 

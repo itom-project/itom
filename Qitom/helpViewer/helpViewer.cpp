@@ -175,12 +175,12 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
     toolbar->addAction(forward);
 
 	QAction* reload = m_pView->pageAction(QWebEnginePage::Reload);
-    reload->setIcon(QIcon(":/application/icons/reload.png"));
+    reload->setIcon(QIcon(":/application/icons/reload.svg"));
     toolbar->addAction(reload);
 
 	toolbar->addSeparator();
 
-	QAction *homeAction = new QAction(QIcon(":/itomDesignerPlugins/general/icons/home.png"), tr("Home"), this);
+	QAction *homeAction = new QAction(QIcon(":/itomDesignerPlugins/general/icons/home.svg"), tr("Home"), this);
 	connect(homeAction, SIGNAL(triggered()), this, SLOT(setupFinished()));
 	toolbar->addAction(homeAction);
 
@@ -194,7 +194,7 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
 	connect(zoomOutAction, SIGNAL(triggered()), this, SLOT(mnuZoomOutWindow()));
 	toolbar->addAction(zoomOutAction);
 
-	QAction *defaultZoomAction = new QAction(QIcon(":/plots/icons/zoom-3.png"), tr("Default zoom"), this);
+	QAction *defaultZoomAction = new QAction(QIcon(":/plots/icons/zoom-3.svg"), tr("Default zoom"), this);
 	connect(defaultZoomAction, SIGNAL(triggered()), this, SLOT(mnuDefaultZoomWindow()));
 	toolbar->addAction(defaultZoomAction);
 
@@ -204,7 +204,7 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
 	connect(showFindWordBar, SIGNAL(triggered()), this, SLOT(showFindWordBar()));
 	toolbar->addAction(showFindWordBar);
 
-	QAction *closeHelpAction = new QAction(QIcon(":/files/icons/close.png"), tr("Exit"), this);
+	QAction *closeHelpAction = new QAction(QIcon(":/files/icons/close.svg"), tr("Exit"), this);
 	connect(closeHelpAction, SIGNAL(triggered()), this, SLOT(mnuCloseWindow()));
 	toolbar->addAction(closeHelpAction);
 

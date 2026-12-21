@@ -14,9 +14,9 @@
    height="64"
    id="svg2"
    version="1.1"
-   inkscape:version="0.48.5 r10040"
+   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
    sodipodi:docname="1dpol.svg"
-   inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itom_icons\1dpol.png"
+   inkscape:export-filename="D:\itom\sources\itom\Qitom\icons\itom_icons\1dpol.svg"
    inkscape:export-xdpi="90"
    inkscape:export-ydpi="90">
   <defs
@@ -520,14 +520,14 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="11.313708"
-     inkscape:cx="36.134432"
-     inkscape:cy="28.064763"
+     inkscape:zoom="5.656854"
+     inkscape:cx="42.858231"
+     inkscape:cy="-27.665468"
      inkscape:document-units="px"
      inkscape:current-layer="g8207"
      showgrid="true"
-     inkscape:window-width="1920"
-     inkscape:window-height="1148"
+     inkscape:window-width="3840"
+     inkscape:window-height="1974"
      inkscape:window-x="-8"
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
@@ -550,7 +550,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -566,11 +566,11 @@
          transform="matrix(0.78864328,0,0,0.78864328,6.7402827,215.59415)"
          style="stroke-width:6.34000206;stroke-miterlimit:1;stroke-dasharray:none">
         <path
-           style="fill:none;stroke:#ff0000;stroke-width:2.53600073;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:1;stroke-opacity:1;stroke-dasharray:none"
-           d="m 10.473325,1005.2302 c 0,0 34.65792,-13.22984 41.84401,-1.268 3.509668,5.8421 -9.086299,11.0193 -10.144,17.752 -1.273641,8.1073 11.63008,19.1583 5.072002,24.092 -6.332339,4.7639 -24.171228,-0.7687 -32.968011,-7.608 -6.9766705,-5.4242 -7.5894966,-23.6259 -7.6166128,-28.9546 -0.00477,-0.9383 3.8126118,-4.0134 3.8126118,-4.0134"
+           style="fill:none;stroke:#ff0000;stroke-width:2.53600073;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:1;stroke-dasharray:none;stroke-opacity:1"
+           d="m 52.317335,1003.9622 c 3.509668,5.8421 -9.086299,11.0193 -10.144,17.752 -1.273641,8.1073 11.63008,19.1583 5.072002,24.092 -6.332339,4.7639 -24.171228,-0.7687 -32.968011,-7.608 -6.9766705,-5.4242 -7.5894966,-23.6259 -7.6166128,-28.9546 -0.00477,-0.9383 3.8126118,-4.0134 3.8126118,-4.0134 0,0 34.65792,-13.22984 41.84401,-1.268 z"
            id="path4277"
            inkscape:connector-curvature="0"
-           sodipodi:nodetypes="caasssc" />
+           sodipodi:nodetypes="aasssca" />
         <g
            id="g4063"
            style="filter:url(#filter4086)"

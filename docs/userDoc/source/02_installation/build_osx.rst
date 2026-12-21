@@ -1,361 +1,302 @@
 .. include:: ../include/global.inc
 
-Build on Mac OS X
-=================
+.. _build-osx:
 
-This section describes how |itom| and its plugins are built on a Apple Mac systems running OS X 10.7 or later (tested on OS X 10.9 and 10.10). The general approach is similar to the other documentation in the install chapter that are mainly focussed on Windows.
+Build on macOS
+==============
 
-Xcode
------
+This section describes how |itom|, its plugins and designer plugins are built on
+macOS (Apple Silicon or Intel). The current |itom| sources (Qt 6, C++17) are built
+with CMake and Apple Clang from the Command Line Tools or Xcode.
 
-Xcode is the default IDE on OS X systems. It is also necessary to install Xcode to obtain the command line tools (including the compiler clang and the linker ld).
+There are two ways to provide the third party libraries (Qt, Python, OpenCV, PCL,
+VTK, Boost, ...):
 
-Since OSX Lion, the Xcode installation doesn't by default include the command line tools. Part of which a script called easy_install we will need to install some packages.
+1. **External superbuild** (recommended for development, same procedure as on Windows
+   and Linux): the submodule **external** of **itomProject** downloads, builds and
+   installs all third party libraries from source in the versions required by |itom|.
+   They are installed to ``itomProject/3rdParty/<platform>`` and |itom| only uses this
+   installation. See :ref:`build-osx-superbuild`.
+2. **Homebrew packages**: Qt, OpenCV, PCL, VTK and Python are taken from Homebrew.
+   This is the procedure of the continuous integration (macOS ``.dmg`` package), it is
+   faster, but the versions are those of Homebrew. See :ref:`build-osx-homebrew`.
 
-Once Xcode has been installed, run Xcode and then open the preferences. Select the Download section and the Components tab and install Command Line Tools from there.
 
-CMake
------
-
-Go to **https://cmake.org** to download and install the current stable release of CMake. It is recommended to download a release that looks like **cmake-x.y.z-Darwin-x86_64.dmg**
-
-Homebrew
---------
-
-Most necessary packages can be obtained by the package manager of your solution. We will use Homebrew.
-
-Open a terminal window and copy and paste the following line into a terminal
-
-.. code-block:: bash
-
-    ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-
-Run the following command once before installing anything
-
-.. code-block:: bash
-
-    brew doctor
-
-Homebrew can also be installed as described at https://brew.sh/ .
-
-Dependencies
+Requirements
 ------------
 
-The following list describe packages that are required or recommended for building |itom| and how to install them using brew.
-
-Required packages:
-
-* **Qt**
-* **git**
-* **Cmake**
-
-Recommended packages:
-
-* **PointCloudLibrary**
-* **Doxygen**
-* **glew**
-* **fftw**
-
-Required Python packages:
-
-* **NumPy**
-
-Recommended Python packages:
-
-* **SciPy**
-* **Pillow**
-* **Matplotlib**
-* **sphinx**
-* **frosted**
+* macOS on Apple Silicon (arm64) or Intel (x86_64). Adapted on macOS 27 (arm64) with
+  Apple Clang 16, CMake 4.5 and the macOS SDK 15.2.
+* **Xcode** (full installation from the App Store) including the **Metal Toolchain**,
+  if QtWebEngine is built (always the case in the external superbuild, see below).
+  For all other parts, the **Command Line Tools** are sufficient
+  (``xcode-select --install``).
+* **Homebrew** (https://brew.sh) for the build tools.
+* Well over 100 GB of free disk space for the external superbuild (sources, build
+  directories and installation) and 16 GB RAM or more.
 
 .. note::
 
-    You will find the script *osx_install_dependencies.sh* in the source directory. This script allows to install all dependencies in one rush. To use it run the command *sh osx_install_dependencies.sh* in a Terminal.
+    QtWebEngine (Chromium) cannot be built with the Command Line Tools only. Its
+    configure step checks for Apple's Metal compiler (``xcrun metal``), which is only
+    part of Xcode, and fails with the message *Build requires Metal Toolchain to be
+    installed via 'xcodebuild -downloadComponent MetalToolchain'*. After installing
+    Xcode from the App Store, select it and download the Metal Toolchain:
 
-To install all in one rush run the following list of commands. This might take a whole lot of time (we might talk about hours).
+    .. code-block:: bash
 
-.. code-block:: bash
+        sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+        sudo xcodebuild -license accept
+        xcodebuild -downloadComponent MetalToolchain
+        xcrun metal --version   # must print "Apple metal version ..."
 
-    brew update
-    brew tap homebrew/science
-    brew tap homebrew/python
-    brew install git gcc python3 pkg-config
-    brew install qt --with-developer --with-docs
-    brew install pyqt --with-python3
-    brew install doxygen --with-doxywizard --with-graphviz
-    brew install ffmpeg glew fftw
-    brew install numpy --with-python3
-    brew link numpy --overwrite
-    brew install pillow --with-python3
-    brew link pillow --overwrite
-    brew install matplotlib --with-python3 --with-pyqt
-    brew link matplotlib --overwrite
-    brew install matplotlib-basemap --with-python3
-    brew link matplotlib-basemap --overwrite
-    brew install scipy --with-python3
-    brew link scipy --overwrite
-    brew install opencv pcl caskroom/cask/brew-cask
-    brew cask install qt-creator
-    brew linkapps
-    brew install libusb-dev #this is optional to get the libusb drivers
 
-The above commands in one line:
+.. _build-osx-superbuild:
+
+Build with the external superbuild
+----------------------------------
+
+Build tools
+^^^^^^^^^^^
+
+Install CMake, the build tools and the libraries that are not built by the superbuild
+with Homebrew:
 
 .. code-block:: bash
 
-    brew update; brew tap homebrew/science; brew tap homebrew/python; brew install git gcc python3 pkg-config; brew install qt --with-developer --with-docs; brew install doxygen --with-doxywizard --with-graphviz; brew install pyqt --with-python3; brew install qscintilla2 --with-python3; brew install ffmpeg glew fftw; brew install numpy --with-python3; brew link numpy --overwrite; brew install pillow --with-python3; brew link pillow --overwrite; brew install matplotlib --with-python3 --with-pyqt; brew link matplotlib --overwrite; brew install matplotlib-basemap --with-python3; brew link matplotlib-basemap --overwrite; brew install scipy --with-python3; brew link scipy --overwrite; brew install opencv pcl caskroom/cask/brew-cask; brew cask install qt-creator; brew linkapps
+    # build tools
+    brew install cmake git ninja meson nasm pkgconf
 
-If you would like to compile |itom| with Qt 5 replace *brew install qt --with-developer --with-docs* with *brew install qt5 --with-developer --with-docs* and *brew install pyqt --with-python3* with *brew install pyqt5 --with-python* .
+    # FFmpeg (x264, x265), FLANN (lz4), Python (OpenSSL, xz, zstd)
+    brew install x264 x265 lz4 openssl@3 xz zstd
 
-Python 3
---------
+    # QtWebEngine (Chromium)
+    brew install gperf bison flex node
 
-The default Python version on OS X is 2.x. Since |itom| is using Python 3.x you installed in the previous step but it isn't recommended to replace version 2.x with 3.x. We will set an alias for python3, so when entered python in a terminal session, python3 will be called.
+    # FFTW (generation of the codelets with OCaml)
+    brew install ocaml ocamlbuild ocaml-findlib ocaml-num
 
-To edit you aliases execute the following command.
+    # optional: libgphoto2 for the plugin DslrRemote (test plugin)
+    brew install libgphoto2
 
-.. code-block:: bash
+The following table shows which build tool is needed by which external:
 
-    printf "alias python='python3'\n" >> ~/.bash_profile
+=====================  ==============================================================
+Tool / library         Needed by
+=====================  ==============================================================
+cmake, git             all externals
+meson, ninja           GLib, GStreamer (``EXTERNAL_WITH_GSTREAMER``)
+nasm, x264, x265       FFmpeg (video backend of OpenCV)
+lz4                    FLANN (found via pkg-config)
+openssl@3, xz, zstd    Python (modules ``ssl``, ``lzma``; ``pip`` needs ``ssl``)
+gperf, bison, flex,    QtWebEngine; Homebrew's bison and flex are keg-only, the
+node                   superbuild puts them first on ``PATH`` (the bison 2.3 of macOS
+                       is too old for Chromium)
+ocaml, ocamlbuild,     FFTW (``EXTERNAL_WITH_FFTW``): the codelets are generated by
+ocaml-findlib,         FFTW's OCaml program ``genfft``
+ocaml-num
+=====================  ==============================================================
 
-The same thing must be done for *pip* and *easy_install*. Be advised to check the installed version number of python and change it when necessary. The command python --version will give you the installed version number.
-
-.. code-block:: bash
-
-    printf "alias easy_install='/usr/local/Cellar/python3/3.4.3/bin/easy_install-3.4'\n" >> ~/.bash_profile
-    printf "alias pip='/usr/local/Cellar/python3/3.4.3/bin/pip3.4'\n" >> ~/.bash_profile
-    . ~/.bash_profile
-
-Now we need to install two packages using easy_install (again remember to check your version number!):
-
-.. code-block:: bash
-
-    sudo easy_install virtualenv pyparsing frosted
-
-We need some more python packages. Just run the following command:
-
-.. code-block:: bash
-
-    pip install ipython mpmath sphinx
-
-Recommended folder structure
------------------------------
-
-Similar to Windows, the following folder structure is recommended:
-
-.. code-block:: python
-
-    ./itomproject
-        ./itom    # cloned repository of core
-        ./plugins # cloned sources of plugins
-        ./designerplugins # cloned sources of designerPlugins
-        ...
-    # base folder for compilation. The makefiles should
-    # be stored in the following subfolders (depending on project):
-    ./itomproject
-        ./build
-            ./itom    # ...core
-            ./plugins # ...plugins
-            ./designerplugins # ...designerPlugins
-            ...
-    #Optionally, if you want to do debug and release builds separately:
-    # base folder for debug compilation (if desired). The makefiles
-    # should be stored in the following subfolders (depending on project):
-    ./itomproject
-        ./build_debug
-            ./itom    # ...core
-            ./plugins # ...plugins
-            ./designerplugins # ...designerPlugins
-            ...
-    # base folder for release compilation (if desired). The makefiles should
-    # be stored in the following subfolders (depending on project):
-    ./itomproject
-        ./build_release
-            ./itom      # ...core
-            ./plugins   # ...plugins
-            ./designerplugins # ...designerPlugins
-            ...
-
-To create all folders in your user directory in one step, call the following bash commands:
+Obtain the sources
+^^^^^^^^^^^^^^^^^^
 
 .. code-block:: bash
 
-    cd ~/itomprojetc; mkdir ./build_debug; mkdir ./build_release
+    git clone --recursive https://github.com/itom-project/itomProject.git
+    cd itomProject
 
-Obtain and build the sources
------------------------------
+Build the externals
+^^^^^^^^^^^^^^^^^^^
 
-Clone the central projetc repository of |itom| (git clone git@github.com:itom-project/itomProject.git)
-and initialize and update the subsequent submodules. This should load the necessary **itom** core,
-**plugin** and **designerplugin** submodules.
-You can do this by using any git client or the command shell.
-
-.. code-block:: bash
-
-    git clone --recursive --remote  git@github.com:itom-project/itomProject.git
-    cd itomproject
-    git submodule foreach --recursive git checkout master
-    mkdir -p ./{build_debug,build_release}
-    cd ./build_release
-    cmake -G "Unix Makefiles" -DBUILD_WITH_PCL=OFF -DCMAKE_BUILD_TYPE=Release ../  #If PCL-support should be enabled, replace OFF by ON
-    make -j4
-
-Configuration process
-----------------------
-
-Use **CMake** to create the necessary makefiles for debug and/or release:
-
-1.  Indicate the folder **sources/itom** as source folder
-2.  Indicate either the folder **build_debug/itom** or **build_release/itom** as build folder. If the build folder already contains configured makefiles, the last configuration will automatically loaded into the CMake gui.
-3. Check Advanced to *see* all available options.
-4.  Set the following variables:
-
-    * **Itom Parameter**:
-        * **BUILD_TARGET64** to ON.
-        * **BUILD_WITH_PCL** to ON if you have the point cloud library available on your computer and want to compile |itom| with support for point clouds and polygon meshes.
-
-    * **System Parameter**:
-        * **CMAKE_BUILD_TYPE** to either **debug** or **release**
-        * **CMAKE_OSX_ARCHITECTURES**: *x86_64*
-        * **CMAKE_OSX_SYSROOT**: */Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.9.sdk*
-
-        The suffix SDK version might also be different as well as the path.
-
-5.  Push the configure button
-6.  Usually, CMake should find most of the necessary third-party libraries, however you should check the following things:
-
-    * **OpenMP**: OpenMP is not available when using the default compiler clang. If your setup includes OpenMP set *-fopenmp* to *OpenMP_CXX_FLAGS* and *OpenMP_C_FLAGS*.
-
-    * **Python3**: On OS X CMake always finds the Python version 2 as default version. This is wrong. Therefore set the following variables to the right paths:
-
-        * **PYTHON_EXECUTABLE**: /usr/local/bin/python3.4
-        * **PYTHON_INCLUDE_DIR**: /usr/local/Cellar/python3/3.4.3/Frameworks/Python.framework/Versions/3.4/include/python3.4m
-        * **PYTHON_LIBRARY**: /usr/local/Cellar/python3/3.4.3/Frameworks/Python.framework/Versions/3.4/lib/libpython3.4.dylib
-        * **PYTHON_LIBRARY_DEBUG**: /usr/local/Cellar/python3/3.4.3/Frameworks/Python.PYTHON_LIBRARY_RELEASE**: framework/Versions/3.4/lib/libpython3.4.dylib
-
-    The suffix 3.4 might also be different. It is also supported to use any other version of Python 3.
-
-    * **OpenCV**:
-        * **OpenCV_BIN_DIR**: /../bin
-        * **OpenCV_CONFIG_PATH**: /usr/local/share/OpenCV
-        * **OpenCV_DIR**: /usr/local/share/OpenCV
-
-    * **PointCloudLibrary** (optional):
-        * **PCL_COMMON_INCLUDE_DIR**: /usr/local/include/pcl-1.7
-        * **PCL_COMMON_LIBRARY**: /usr/local/lib/libpcl_common.dylib
-        * **PCL_COMMON_LIBRARY_DEBUG**: /usr/local/lib/libpcl_common.dylib
-        * **PCL_COMMON_DIR**: /usr/local/share/pcl-1.7
-
-    The version 1.7 might also be different. It is also supported to use any other version of the PointCloudLibrary.
-
-7.  Push the generate button.
-8.  Now you can build |itom| by the **make** or using **Xcode** command:
-
-    * **make**: Open a command line and switch to the **build_debug/itom** or **build_release/itom** directory. Simply call **make** such that the file **qitom** or **qitomd** (debug) is built. Start this application by calling **./qitom** or **./qitomd** in order to run |itom|.
-
-    * **Xcode**: If you plan to change something in the source code it is recommended to use Xcode. Just open the **itom.xcodeproj** with Xcode and compile the project.
-
-
-Known Problems
---------------
-
-PyPort bug
-^^^^^^^^^^
-
-If you get build errors that trace back to an error like
+By default, a configuration of **itomProject** only builds the externals. Configure
+and build them in the build directory ``itomProject/build`` (ignored by git):
 
 .. code-block:: bash
 
-    ... /__locale:436:15: error: C++ requires a type specifier for all declarations
-        char_type toupper(char_type __c) const
-                        ^~~~~~~~~~~~~~~~~~~~~~
-    /opt/local/Library/Frameworks/Python.framework/Versions/2.7/Headers/pyport.h:731:29: note: expanded from macro 'toupper'
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --parallel 1
 
-You are using a deprecated version of PyPort.
+``--parallel 1`` is correct: the externals are built one after another, each of them
+uses ``EXTERNAL_PARALLEL_JOBS`` jobs itself (default: number of cores).
 
-Locate **pyport.h**, it might be located in **/Library/Frameworks/Python.framework/Versions/3.4/include/python3.4m/pyport.h**. Open it and replace
+During the configuration, the platform name is detected as
+``macOS<major version><architecture>``, e.g. ``macOS15arm64``. Every external is
+installed to ``itomProject/3rdParty/<platform>/<name>-<version>``, e.g.
+``3rdParty/macOS15arm64/qt-6.12.0``. The configuration lists for every external
+whether it is already installed (``yes``) or will be built (``no``). Externals that
+are already installed are not built again.
 
-.. code-block:: c
+The externals are built in the following order:
 
-    #ifdef _PY_PORT_CTYPE_UTF8_ISSUE
-        #include <ctype.h>
-        #include <wctype.h>
-        #undef isalnum
-        #define isalnum(c) iswalnum(btowc(c))
-        #undef isalpha
-        #define isalpha(c) iswalpha(btowc(c))
-        #undef islower
-        #define islower(c) iswlower(btowc(c))
-        #undef isspace
-        #define isspace(c) iswspace(btowc(c))
-        #undef isupper
-        #define isupper(c) iswupper(btowc(c))
-        #undef tolower
-        #define tolower(c) towlower(btowc(c))
-        #undef toupper
-        #define toupper(c) towupper(btowc(c))
-    #endif
+1. **Python** (CPython with ``--enable-shared`` and ``--enable-optimizations``). After
+   the installation, the packages of ``EXTERNAL_PYTHON_PIP_PACKAGES`` (numpy, scipy,
+   matplotlib, html5lib, ...) are installed with ``pip``. This Python is |itom|'s
+   embedded Python, and it is also used to build QtWebEngine.
+2. **Qt** (qtbase and the other modules of qt5.git) and **QtWebEngine** (since Qt 6.12
+   a separate repository, built with ``qt-configure-module`` into the Qt installation).
+   This is by far the longest step (several hours). All other externals wait until Qt
+   is completely built and installed.
+3. **libusb**, **GenICam** (binary package ``Mac64_Universal`` of the EMVA, only
+   extracted), **FFmpeg**, **GLib** and **GStreamer** (video backends of OpenCV),
+   **GLEW**, **FFTW**, **OpenCV**, **Eigen**, **Boost**, **FLANN**, **qhull**, **VTK**
+   and finally **PCL**.
 
-with
+The versions are defined in ``external/cmake/external_versions.cmake``.
 
-.. code-block:: c
+Important CMake options of the superbuild (see ``external/README.md`` for all of them):
 
-    #ifdef _PY_PORT_CTYPE_UTF8_ISSUE
-        #ifndef __cplusplus
-            /* The workaround below is unsafe in C++ because
-             * the <locale> defines these symbols as real functions,
-             * with a slightly different signature.
-             * See python issue #10910
-             */
-            #include <ctype.h>
-            #include <wctype.h>
-            #undef isalnum
-            #define isalnum(c) iswalnum(btowc(c))
-            #undef isalpha
-            #define isalpha(c) iswalpha(btowc(c))
-            #undef islower
-            #define islower(c) iswlower(btowc(c))
-            #undef isspace
-            #define isspace(c) iswspace(btowc(c))
-            #undef isupper
-            #define isupper(c) iswupper(btowc(c))
-            #undef tolower
-            #define tolower(c) towlower(btowc(c))
-            #undef toupper
-            #define toupper(c) towupper(btowc(c))
-        #endif
-    #endif
+==================================  ==============================================================
+Option                              Meaning
+==================================  ==============================================================
+``EXTERNAL_PARALLEL_JOBS``          maximum number of jobs of every external build (default:
+                                    number of cores). QtWebEngine needs 2-4 GB RAM per job:
+                                    reduce it on machines with little memory, e.g. to *RAM
+                                    in GB / 3*.
+``EXTERNAL_WITH_GSTREAMER``         build GStreamer (and GLib) as video backend of OpenCV
+                                    (default ``ON``, requires meson and ninja).
+``EXTERNAL_WITH_FFTW``              build FFTW for the plugin FFTWfilters (default ``ON``,
+                                    requires OCaml).
+``EXTERNAL_WITH_GLEW``              build GLEW, e.g. for the plugin dispWindow (default ``ON``).
+``EXTERNAL_CLEAN_BUILD``            1: keep everything (default), 2: delete the build
+                                    directory of an external after its installation, 3: also
+                                    delete its sources, 4: also remove installed files that
+                                    |itom| does not need.
+``EXTERNAL_PYTHON_OPENSSL_ROOT``    OpenSSL used by the Python build (default: Homebrew's
+                                    ``openssl@3``).
+``EXTERNAL_INSTALL_ROOT``           root of the installation (default ``itomProject/3rdParty``).
+==================================  ==============================================================
 
-See also http://bugs.python.org/review/10910/diff/8559/Include/pyport.h
+If a build step fails, fix the cause and run the build command again: finished steps
+are not repeated. The output of a step is shown in the terminal; Boost writes it to
+``build/external/Stamp/<platform>/boost-host/*.log``.
 
-python3 not available in Terminal
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+macOS specific notes of the superbuild:
 
-To make Python 3.x and its tools available to the command line add it to the PATH with a command like
+* **Python** is configured with ``--with-openssl=$(brew --prefix openssl@3)``, since the
+  macOS SDK has no OpenSSL and Homebrew's ``openssl@3`` is keg-only. Without OpenSSL,
+  Python has no ``ssl`` module and ``pip`` cannot install any package.
+* **Qt**: without Xcode (Command Line Tools only), Qt stops with *Can't determine Xcode
+  version*. In this case the superbuild configures Qt with
+  ``-DQT_NO_XCODE_MIN_VERSION_CHECK=ON``; qtbase and the other modules build with the
+  Command Line Tools, only QtWebEngine requires Xcode.
+* **GStreamer** is built without the Video4Linux2 plugin (``v4l2``), which only exists
+  on Linux. **GLib** is built from source (there is no system GLib on macOS).
+* **FFTW**: the META file of Homebrew's ``ocaml-num`` does not point to the directory
+  of the library (``nums.cmxa`` is in ``lib/ocaml``, not in ``lib/ocaml/num``). The
+  script that generates the codelets detects this and uses a corrected copy of the META
+  file (``OCAMLPATH``); Homebrew's files are not changed.
+* **OpenCV** uses FFmpeg and GStreamer (via pkg-config) and AVFoundation as video
+  backends.
+* **OpenCV**: GStreamer requires GLib, which is built by the superbuild on macOS; its
+  pkg-config directory is part of OpenCV's ``PKG_CONFIG_PATH``.
+* **FLANN**: its headers include ``lz4.h``. On macOS, ``lz4.h`` and ``lz4hc.h`` are
+  copied from Homebrew's lz4 into FLANN's installation (as on Windows), since Apple
+  Clang does not search the Homebrew prefix.
+* **PCL** is built without OpenMP: Apple Clang does not include OpenMP. PCL's fallback
+  to Homebrew's libomp is disabled (``USE_HOMEBREW_FALLBACK=OFF``); it would set the
+  OpenMP flags even if libomp is not installed.
+* Libraries found by the builds in the Homebrew prefix (e.g. x264, x265, lz4, xz, zstd)
+  are linked from there, i.e. Homebrew must stay installed.
+* The installation in ``3rdParty`` is not relocatable on macOS: the step *relocate* of
+  the superbuild only rewrites the run paths of Linux (ELF) binaries. Do not move the
+  ``3rdParty`` folder after the build.
+
+Build itom, plugins and designer plugins
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When all externals are installed, enable the parts of |itom| in the same build
+directory:
 
 .. code-block:: bash
 
-    sudo export PATH=/Library/Frameworks/Python.framework/Versions/3.4/bin:$PATH
+    cmake -S . -B build -DBUILD_ITOM_CORE=ON -DBUILD_ITOM_PLUGINS=ON \
+          -DBUILD_ITOM_DESIGNERPLUGINS=ON
+    cmake --build build --parallel $(sysctl -n hw.ncpu)
 
-Be sure to adapt the path as necessary. Especially be use to change the version number to the actually installed one.
+|itom|, its plugins and designer plugins only search the externals in
+``3rdParty/<platform>`` (option ``EXTERNAL_FIND_ONLY_INSTALLED``, default ``ON``); the
+configuration fails if a package, e.g. a Homebrew Qt or OpenCV, is found elsewhere.
+On macOS, |itom| is built as app bundle ``itom.app``.
 
-pip install fails with *TypeError: unorderable types: str() < NoneType()*
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Before running |itom| from a terminal, add the library directories of the externals to
+the library search path (``DYLD_FALLBACK_LIBRARY_PATH``). The superbuild writes a script
+for this:
 
-Open /usr/local/Cellar/python3/3.4.3/libexec/setuptools/__init__.py and change
+.. code-block:: bash
 
-.. code-block:: python
+    source build/external/itom_external_env.sh
 
-    self.py_version,
-    self.platform,
+.. note::
 
-for
+    The script sets ``DYLD_FALLBACK_LIBRARY_PATH`` and not ``DYLD_LIBRARY_PATH``: the
+    libraries in ``DYLD_LIBRARY_PATH`` are used instead of any library with the same file
+    name, e.g. the ``libintl.8.dylib`` of the external GLib instead of the one of Homebrew's
+    gettext, which Homebrew's libgphoto2 (plugin DslrRemote) needs.
 
-.. code-block:: python
+    ``DYLD_FALLBACK_LIBRARY_PATH`` is only passed to programs started from this terminal (and not
+    to protected system programs). An ``itom.app`` started from the Finder does not see
+    it. Use the package (``cpack -G DragNDrop``, see ``install/README.md``) to get an
+    ``itom.app`` that contains all libraries.
 
-    self.py_version or '',
-    self.platform or '',
 
-Do the same for /usr/local/lib/python3.4/site-packages/setuptools-12.2-py3.4.egg/pkg_resources/__init__.py
+.. _build-osx-homebrew:
 
-Source: https://bitbucket.org/minrk/setuptools/commits/e7d8f68ea7c603638562cf8278daa5d16e699f4e
+Build with Homebrew packages
+----------------------------
+
+This is the procedure of the macOS job of the continuous integration
+(``.github/workflows/packages.yml``). The externals are not built
+(``ENABLE_ITOM_EXTERNAL=OFF``), Qt, OpenCV, PCL, VTK and Python come from Homebrew.
+QtWebEngine is not used (``BUILD_WITH_HELPVIEWER=OFF``), so Xcode is not required.
+
+.. code-block:: bash
+
+    brew install cmake qt opencv pcl ccache libusb hidapi libomp python@3.13
+    # Python 3.13: newer Python versions no longer provide functions used by itom
+    PY="$(brew --prefix python@3.13)/bin/python3.13"
+    "$PY" -m pip install --break-system-packages numpy
+
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_PREFIX_PATH="$(brew --prefix qt);$(brew --prefix opencv);$(brew --prefix pcl);$(brew --prefix vtk)" \
+        -DPython_EXECUTABLE="$PY" \
+        -DOpenMP_ROOT="$(brew --prefix libomp)" \
+        -DENABLE_ITOM_EXTERNAL=OFF -DBUILD_ITOM_EXTERNAL=OFF \
+        -DBUILD_ITOM_CORE=ON -DBUILD_ITOM_PLUGINS=ON -DBUILD_ITOM_DESIGNERPLUGINS=ON \
+        -DBUILD_WITH_HELPVIEWER=OFF -DPLUGIN_HidApi=OFF -DPLUGIN_FireGrabber=OFF
+    cmake --build build --parallel $(sysctl -n hw.ncpu)
+
+    # optional: disk image with itom.app
+    cd build && cpack -G DragNDrop
+
+
+Troubleshooting
+---------------
+
+**QtWebEngine: "Build requires Metal Toolchain"**
+    Xcode and its Metal Toolchain are missing or not selected, see the note in
+    *Requirements*. After installing them, run the build command again.
+
+**Configuration: "GLib: 'meson' is required" or "FFTW: neither ocamlbuild nor opam found"**
+    Install the build tools listed above, or disable the external with
+    ``-DEXTERNAL_WITH_GSTREAMER=OFF`` or ``-DEXTERNAL_WITH_FFTW=OFF``.
+
+**Python is built without ssl, pip fails with "Can't connect to HTTPS URL"**
+    OpenSSL was not found during the configuration of Python: ``brew install openssl@3``
+    or set ``EXTERNAL_PYTHON_OPENSSL_ROOT``. Then delete the build directory and the
+    installation of Python (``build/external/Build/<platform>/python-host``,
+    ``build/external/Stamp/<platform>/python-host``, ``3rdParty/<platform>/python-*``)
+    and build again.
+
+**The build is killed or the machine becomes unresponsive while building QtWebEngine**
+    Too many parallel jobs for the available memory: reconfigure with a smaller
+    ``-DEXTERNAL_PARALLEL_JOBS=<n>`` and run the build command again.
+
+**A plugin is not loaded: "Symbol not found ... Expected in: .../3rdParty/.../libintl.8.dylib"**
+    The library search path was set with ``DYLD_LIBRARY_PATH`` (e.g. by an older
+    ``itom_external_env.sh``), so a library of the externals replaces a Homebrew library with
+    the same name. Configure again, open a new terminal and ``source`` the new script, which
+    uses ``DYLD_FALLBACK_LIBRARY_PATH``.
+
+**itom does not start: "Library not loaded: ...dylib"**
+    The library search path is not set: ``source build/external/itom_external_env.sh``
+    in the terminal before starting |itom|.

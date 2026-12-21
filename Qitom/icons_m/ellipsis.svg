@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="32"
+   height="32"
+   viewBox="0 0 32 32"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="ellipsis.svg"
+   inkscape:version="1.4.2 (ebf0e94, 2025-05-08)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="14.179688"
+     inkscape:cx="-37.306887"
+     inkscape:cy="10.12011"
+     inkscape:window-width="3840"
+     inkscape:window-height="2054"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <ellipse
+     cx="15.5"
+     cy="15.5"
+     rx="15"
+     ry="6"
+     transform="rotate(42 15.5 15.5)"
+     fill="none"
+     stroke="#000"
+     id="ellipse1" />
+  <rect
+     x="4.130559"
+     y="3.1896777"
+     width="3"
+     height="3"
+     id="rect1" />
+  <rect
+     x="18.625814"
+     y="10.10369"
+     width="3"
+     height="3"
+     id="rect2" />
+  <rect
+     x="23.998446"
+     y="24.769426"
+     width="3"
+     height="3"
+     id="rect3" />
+</svg>

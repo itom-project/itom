@@ -93,6 +93,11 @@ macro(itom_init_core_common_vars)
             message(STATUS "OpenMP found and enabled for release compilation")
             set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${OpenMP_CXX_FLAGS}" )
             set(CMAKE_C_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${OpenMP_C_FLAGS}" )
+            # also link the OpenMP runtime: GCC (-fopenmp) and MSVC do this implicitly,
+            # Clang with libomp (e.g. AppleClang on macOS) does not
+            if(TARGET OpenMP::OpenMP_CXX)
+                link_libraries($<$<CONFIG:Release>:OpenMP::OpenMP_CXX>)
+            endif()
             add_definitions(-DUSEOPENMP)
         else()
             message(STATUS "OpenMP found but not enabled for release compilation")

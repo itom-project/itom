@@ -159,7 +159,9 @@ else()
 
     find_library ( LibUSB_LIBRARY
     NAMES
-        libusb usb libusb-1.0
+        # usb-1.0: libusb-1.0.so (Linux), e.g. of the itom externals, which do not
+        # install a libusb-1.0.pc file
+        libusb usb libusb-1.0 usb-1.0
     PATHS
         $ENV{ProgramFiles}/LibUSB-Win32
         $ENV{LIBUSB_ROOT}

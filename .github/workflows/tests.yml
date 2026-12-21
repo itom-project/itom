@@ -52,7 +52,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential cmake ccache python3-dev python3-numpy libopencv-dev \
+            build-essential cmake ccache python3-dev python3-numpy libopencv-dev libpcl-dev \
             qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
             libqt6svg6-dev libqt6opengl6-dev qt6-5compat-dev libgl-dev \
             qt6-base-private-dev libxcb1-dev git
@@ -83,7 +83,6 @@ jobs:
         run: |
           cmake -S . -B build \
             -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_WITH_PCL=OFF \
             -DBUILD_WITH_HELPVIEWER=OFF \
             -DBUILD_UNITTEST=ON \
             -DBUILD_UNITTEST_INTERNAL_ENABLE=ON \
@@ -204,7 +203,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential cmake ccache python3-dev python3-numpy python3-pip libopencv-dev \
+            build-essential cmake ccache python3-dev python3-numpy python3-pip libopencv-dev libpcl-dev \
             qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
             libqt6svg6-dev libqt6opengl6-dev qt6-5compat-dev libgl-dev \
             qt6-base-private-dev libxcb1-dev git
@@ -242,7 +241,6 @@ jobs:
             -DCMAKE_CXX_FLAGS_RELEASE="-O0 --coverage" \
             -DCMAKE_SHARED_LINKER_FLAGS="--coverage" \
             -DCMAKE_EXE_LINKER_FLAGS="--coverage" \
-            -DBUILD_WITH_PCL=OFF \
             -DBUILD_WITH_HELPVIEWER=OFF \
             -DBUILD_UNITTEST=ON \
             -DBUILD_UNITTEST_INTERNAL_ENABLE=ON \

@@ -50,7 +50,7 @@ QString FontButtonFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon FontButtonFactory::icon() const
 {
-  return QIcon(":/icons/pushbutton.png");
+  return QIcon(":/icons/pushbutton.svg");
 }
 
 // --------------------------------------------------------------------------

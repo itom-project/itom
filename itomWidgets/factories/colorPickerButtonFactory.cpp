@@ -50,7 +50,7 @@ QString ColorPickerButtonFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon ColorPickerButtonFactory::icon() const
 {
-  return QIcon(":/icons/pushbutton.png");
+  return QIcon(":/icons/pushbutton.svg");
 }
 
 // --------------------------------------------------------------------------

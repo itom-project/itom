@@ -1,3 +1,4 @@
+import inspect
 import os
 import re
 import sys
@@ -33,6 +34,8 @@ from matplotlib.figure import Figure
 
 import mpl_itom.figureoptions as figureoptions
 from mpl_itom import versiontuple
+
+_MOTION_HAS_BUTTONS = "buttons" in inspect.signature(MouseEvent.__init__).parameters
 
 # itom specific imports (end)
 
@@ -409,7 +412,8 @@ class FigureCanvasItom(FigureCanvasBase):
                     # if move without button press, reset timer since no other
                     # visualization is given to Qt, which could then reset the timer
                     self.matplotlibWidgetUiItem.call("stopTimer")
-                MouseEvent("motion_notify_event", self, x, y, guiEvent=None)._process()
+                kwargs = {"buttons": [button] if button else []} if _MOTION_HAS_BUTTONS else {}
+                MouseEvent("motion_notify_event", self, x, y, guiEvent=None, **kwargs)._process()
             elif eventType == 3:  # mouseReleaseEvent
                 MouseEvent(
                     "button_release_event", self, x, y, button, guiEvent=None
@@ -882,7 +886,8 @@ class NavigationToolbar2Itom(NavigationToolbar2):
 
     def _icon_filename(self, name):
         if name.startswith(":"):
-            return name
+            # itom resources are provided as svg files
+            return name.replace(".png", ".svg")
         return name.replace(".png", "_large.png")
 
     def _action_name(self, name):

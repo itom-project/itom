@@ -52,6 +52,8 @@ class DialogAboutQItom : public QDialog
 
     private:
         void styleTexts();
+        void setLogo(QLabel* label, const QString& svgFile);
+        void adjustAddressTextHeight();
 
         Ui::DialogAboutQItom ui;
         QString m_VersionString;

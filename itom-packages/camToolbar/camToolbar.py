@@ -48,19 +48,19 @@ class camToolbar(abstractObjInteractionToolBar):
                 self.myNameDelete,
                 "Live Image",
                 self.live,
-                ":/plots/icons/itom_icons/monitor.png",
+                ":/plots/icons/itom_icons/monitor.svg",
             )
             addButton(
                 self.myNameDelete,
                 "Snapshot",
                 self.takeSnapshot,
-                ":/measurement/icons/itom_icons/snap.png",
+                ":/measurement/icons/itom_icons/snap.svg",
             )
             addButton(
                 self.myNameDelete,
                 "Speed Shot",
                 self.takeSpeedShot,
-                ":/measurement/icons/itom_icons/snapQuick.png",
+                ":/measurement/icons/itom_icons/snapQuick.svg",
             )
 
     def __del__(self):

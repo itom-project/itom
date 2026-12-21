@@ -64,7 +64,7 @@ addButton(
     "demobar",
     "call methodArgs",
     methodArgs,
-    icon=":/arrows/icons/plus.png",
+    icon=":/arrows/icons/plus.svg",
     argtuple=("arg1", 23),
 )
 # add another button to 'demobar' and use a lambda function as callback
@@ -97,7 +97,7 @@ addButton(
     "demobar",
     "call bounded method",
     code=myTest.doit,
-    icon=":/classNavigator/icons/class.png",
+    icon=":/classNavigator/icons/class.svg",
 )
 
 ###############################################################################

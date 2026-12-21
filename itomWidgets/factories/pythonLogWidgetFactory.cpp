@@ -49,7 +49,7 @@ QString PythonLogWidgetFactory::domXml() const
 // --------------------------------------------------------------------------
 QIcon PythonLogWidgetFactory::icon() const
 {
-  return QIcon(":/icons/widget.png");
+  return QIcon(":/icons/widget.svg");
 }
 
 // --------------------------------------------------------------------------

@@ -246,7 +246,7 @@ bool EditorFileType::m_cacheValid = false;
     switch (type)
     {
     case Python:
-        path = ":/files/icons/filePython.png";
+        path = ":/files/icons/filePython.svg";
         break;
     case Json:
         path = ":/files/icons/fileJson.svg";
@@ -291,7 +291,7 @@ bool EditorFileType::m_cacheValid = false;
         return icon;
     }
 
-    return QIcon(":/files/icons/filePython.png");
+    return QIcon(":/files/icons/filePython.svg");
 }
 
 //-------------------------------------------------------------------------------------

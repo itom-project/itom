@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 48 48"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="dirOpen.svg"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="12.953125"
+     inkscape:cx="23.623643"
+     inkscape:cy="38.253317"
+     inkscape:window-width="1920"
+     inkscape:window-height="1046"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1"
+     showguides="true">
+    <sodipodi:guide
+       position="24,24"
+       orientation="-1,0"
+       id="guide2"
+       inkscape:locked="false"
+       inkscape:label=""
+       inkscape:color="rgb(0,134,229)" />
+  </sodipodi:namedview>
+  <defs
+     id="0">
+    <linearGradient
+       id="8">
+      <stop
+         id="P" />
+      <stop
+         id="Q"
+         offset="1"
+         stop-opacity="0" />
+    </linearGradient>
+    <linearGradient
+       id="9">
+      <stop
+         id="R"
+         stop-color="#2e3436" />
+      <stop
+         id="S"
+         offset="1"
+         stop-color="#2e3436"
+         stop-opacity="0" />
+    </linearGradient>
+    <linearGradient
+       id="A">
+      <stop
+         id="T"
+         stop-color="#fff"
+         stop-opacity="0.4" />
+      <stop
+         id="U"
+         offset="1"
+         stop-color="#fff"
+         stop-opacity="0" />
+    </linearGradient>
+    <linearGradient
+       id="B">
+      <stop
+         id="V"
+         stop-color="#204a87" />
+      <stop
+         id="W"
+         offset="1"
+         stop-color="#183768" />
+    </linearGradient>
+    <linearGradient
+       id="C">
+      <stop
+         id="X"
+         stop-color="#fff" />
+      <stop
+         id="Y"
+         offset="1"
+         stop-color="#fff"
+         stop-opacity="0" />
+    </linearGradient>
+    <linearGradient
+       id="D">
+      <stop
+         id="Z"
+         stop-color="#fff"
+         stop-opacity="0.8" />
+      <stop
+         id="a"
+         offset="1"
+         stop-color="#fff"
+         stop-opacity="0" />
+    </linearGradient>
+    <linearGradient
+       id="E">
+      <stop
+         id="b"
+         stop-color="#729fcf" />
+      <stop
+         id="c"
+         offset="1"
+         stop-color="#3465a4" />
+    </linearGradient>
+    <linearGradient
+       id="F">
+      <stop
+         id="d"
+         stop-color="#2e3436" />
+      <stop
+         id="e"
+         offset="1"
+         stop-color="#555753" />
+    </linearGradient>
+    <filter
+       color-interpolation-filters="sRGB"
+       id="G"
+       x="-0.04032267"
+       y="-0.059288343"
+       width="1.0806453"
+       height="1.1185767">
+      <feGaussianBlur
+         stdDeviation="0.755"
+         id="f" />
+    </filter>
+    <linearGradient
+       y1="1.781"
+       x2="0"
+       y2="41.75"
+       id="H"
+       xlink:href="#A"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.79223526,0,0,0.79223526,4.986354,6.76102)" />
+    <radialGradient
+       cx="24.919"
+       cy="48.2"
+       r="25.941"
+       id="I"
+       xlink:href="#9"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.80050086,0,0,0.05616557,4.05192,37.794401)" />
+    <linearGradient
+       y1="10.144"
+       x2="0"
+       y2="42.775"
+       id="J"
+       xlink:href="#E"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.79399184,0,0,0.62086332,4.9441955,14.255056)" />
+    <linearGradient
+       y1="10.144"
+       x2="0"
+       y2="42.775"
+       id="K"
+       xlink:href="#B"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.79399184,0,0,0.62086332,4.9441955,14.255056)" />
+    <radialGradient
+       cx="35.488"
+       cy="26.2"
+       r="23"
+       id="L"
+       xlink:href="#F"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.82665343,-1.1601249,1.1107216,0.79145059,-44.74719,34.070007)" />
+    <linearGradient
+       y1="11.188"
+       x2="0"
+       y2="41.75"
+       id="M"
+       xlink:href="#D"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.79399184,0,0,0.62086324,4.944197,14.342975)" />
+    <linearGradient
+       x1="7.935"
+       y1="-28.25"
+       x2="20.05"
+       y2="36.1"
+       id="N"
+       xlink:href="#C"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.79399184,0,0,0.62086324,4.944197,14.342975)" />
+    <linearGradient
+       x1="46.47"
+       y1="22.11"
+       x2="42.42"
+       y2="6.02"
+       id="O"
+       xlink:href="#8"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="194.5"
+       y1="123.90683"
+       x2="104.25"
+       y2="5.1559582"
+       id="linearGradient3409"
+       xlink:href="#linearGradient6404"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.16139171,0,0,0.13896573,-3.2811231,20.636328)" />
+    <linearGradient
+       id="linearGradient6404">
+      <stop
+         id="stop6406"
+         style="stop-color:#081e3e;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop6408"
+         style="stop-color:#387de4;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <radialGradient
+       cx="-16.668488"
+       cy="86.826965"
+       r="60"
+       fx="-16.668488"
+       fy="86.826965"
+       id="radialGradient3534"
+       xlink:href="#8"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.04174569,-0.08412501,0.13354105,0.06626761,8.413409,28.946675)" />
+    <linearGradient
+       x1="73.742638"
+       y1="15.336544"
+       x2="78.939339"
+       y2="16.750759"
+       id="linearGradient3301"
+       xlink:href="#C"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="translate(9.84)"
+       spreadMethod="reflect" />
+    <filter
+       id="filter3387"
+       height="1.249912"
+       y="-0.12495601"
+       width="1.2041403"
+       x="-0.10207015">
+      <feGaussianBlur
+         id="feGaussianBlur3389"
+         stdDeviation="0.44655691"
+         inkscape:collect="always" />
+    </filter>
+    <linearGradient
+       id="linearGradient3202">
+      <stop
+         id="stop3204"
+         style="stop-color:#cdeeff;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop3206"
+         style="stop-color:#d2e8ed;stop-opacity:0"
+         offset="1" />
+    </linearGradient>
+    <filter
+       id="filter3443"
+       height="1.2550791"
+       y="-0.12753955"
+       width="1.2314607"
+       x="-0.11573033">
+      <feGaussianBlur
+         id="feGaussianBlur3445"
+         stdDeviation="0.32549158"
+         inkscape:collect="always" />
+    </filter>
+    <radialGradient
+       cx="72.020813"
+       cy="66.344505"
+       r="60"
+       fx="72.020813"
+       fy="66.344505"
+       id="radialGradient3455"
+       xlink:href="#8"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.09387002,0.00285303,-0.00435536,0.14329941,19.301103,21.827092)" />
+    <linearGradient
+       x1="74.75"
+       y1="14.275884"
+       x2="78.939339"
+       y2="16.750759"
+       id="linearGradient3393"
+       xlink:href="#linearGradient3295"
+       gradientUnits="userSpaceOnUse"
+       spreadMethod="reflect" />
+    <linearGradient
+       id="linearGradient3295">
+      <stop
+         id="stop3297"
+         style="stop-color:#91b4e6;stop-opacity:1;"
+         offset="0" />
+      <stop
+         id="stop3299"
+         style="stop-color:#ffffff;stop-opacity:0"
+         offset="1" />
+    </linearGradient>
+    <filter
+       id="filter2"
+       height="1.249912"
+       y="-0.12495601"
+       width="1.2041403"
+       x="-0.10207015">
+      <feGaussianBlur
+         id="feGaussianBlur2"
+         stdDeviation="0.44655691"
+         inkscape:collect="always" />
+    </filter>
+    <filter
+       id="filter4"
+       height="1.2550792"
+       y="-0.12753955"
+       width="1.2314607"
+       x="-0.11573033">
+      <feGaussianBlur
+         id="feGaussianBlur4"
+         stdDeviation="0.32549158"
+         inkscape:collect="always" />
+    </filter>
+    <radialGradient
+       cx="172"
+       cy="76"
+       r="56"
+       fx="172"
+       fy="76"
+       id="radialGradient3629"
+       xlink:href="#XMLID_4_"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1,0,0,1.1383929,0,-10.517857)" />
+    <radialGradient
+       cx="48"
+       cy="-0.2148"
+       r="55.147999"
+       id="XMLID_4_"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9792,0,0,0.9725,133.0002,20.8762)">
+      <stop
+         id="stop3082"
+         style="stop-color:#72d13d;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop3084"
+         style="stop-color:#35ac1c;stop-opacity:1"
+         offset="0.35530001" />
+      <stop
+         id="stop3086"
+         style="stop-color:#0f9508;stop-opacity:1"
+         offset="0.61940002" />
+      <stop
+         id="stop3088"
+         style="stop-color:#008c00;stop-opacity:1"
+         offset="0.75739998" />
+      <stop
+         id="stop3090"
+         style="stop-color:#007a00;stop-opacity:1"
+         offset="1" />
+    </radialGradient>
+    <radialGradient
+       cx="172"
+       cy="76"
+       r="56"
+       fx="188.88173"
+       fy="121.44213"
+       id="radialGradient3213"
+       xlink:href="#linearGradient6666"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1,0,0,1.1383929,0,-10.517857)" />
+    <linearGradient
+       id="linearGradient6666">
+      <stop
+         id="stop6668"
+         style="stop-color:#9fc1f2;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop3183"
+         style="stop-color:#587eb5;stop-opacity:1"
+         offset="0.5" />
+      <stop
+         id="stop6670"
+         style="stop-color:#0c2a58;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <linearGradient
+       x1="87.300003"
+       y1="17.42"
+       x2="87.300003"
+       y2="81.440002"
+       id="linearGradient3009"
+       xlink:href="#linearGradient3237"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.16139171,0,0,0.16139171,13.206654,20.868117)" />
+    <linearGradient
+       id="linearGradient3237">
+      <stop
+         id="stop3239"
+         style="stop-color:#d5e6ff;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop3241"
+         style="stop-color:#ffffff;stop-opacity:0"
+         offset="1" />
+    </linearGradient>
+  </defs>
+  <path
+     d="m 44.765622,40.501821 a 20.765625,1.4569794 0 1 1 -41.531247,0 20.765625,1.4569794 0 1 1 41.531247,0 z"
+     id="1"
+     fill="url(#I)"
+     style="fill:url(#I);stroke-width:0.650356" />
+  <path
+     d="M 6.174707,7.747527 V 40.252473 H 41.825293 V 12.909603 H 26.903667 l -4.3555,-5.162076 z"
+     id="2"
+     fill="url(#L)"
+     stroke="#2e3436"
+     stroke-linejoin="round"
+     stroke-linecap="square"
+     stroke-width="0.791865"
+     style="fill:url(#L)" />
+  <path
+     d="M 6.9917,8.568307 V 39.440725 H 41.0083 V 13.717836 H 26.89661 a 0.81338422,0.81338422 0 0 1 -0.618934,-0.297088 l -4.10972,-4.852441 z"
+     id="3"
+     opacity="0.8"
+     fill="none"
+     stroke="url(#H)"
+     stroke-linejoin="round"
+     stroke-linecap="square"
+     style="stroke:url(#H);stroke-width:0.792235" />
+  <path
+     d="m 18.65625,11.1875 -2.875,6.34375 a 0.54138149,0.54138149 0 0 1 -0.5,0.3125 h -13.75 l 0.5,23.90625 h 43.9375 l 0.5,-30.5625 z"
+     transform="matrix(0.79399184,0,0,0.62086324,4.944197,11.632519)"
+     id="4"
+     fill="url(#O)"
+     filter="url(#G)"
+     style="fill:url(#O)" />
+  <path
+     d="M 19.482402,20.863281 17.070466,24.99456 H 5.7381895 l 0.396993,15.507261 H 41.864814 l 0.396993,-19.63854 z"
+     id="5"
+     fill="url(#J)"
+     stroke="url(#K)"
+     stroke-linejoin="round"
+     stroke-linecap="square"
+     stroke-width="0.86799"
+     style="fill:url(#J);stroke:url(#K)" />
+  <path
+     d="m 20.129291,21.715726 -2.158666,3.705778 c -0.160024,0.26908 -0.513746,0.428735 -0.89324,0.426843 H 6.730678 L 7.07805,39.837172 h 33.843901 l 0.347372,-18.121446 z"
+     id="6"
+     opacity="0.8"
+     fill="none"
+     stroke="url(#M)"
+     stroke-linecap="square"
+     stroke-width="0.86781"
+     style="stroke:url(#M)" />
+  <path
+     d="m 19.862772,21.440091 -2.249618,3.852793 a 0.16902944,0.16902944 0 0 1 -0.02586,0.02586 c -0.115132,0.177717 -0.305189,0.262069 -0.517154,0.258577 H 6.31335 l 0.258577,9.127759 c 9.648931,-3.184697 23.873616,-6.298497 34.985435,-7.80902 l 0.129288,-5.455969 z"
+     id="7"
+     opacity="0.8"
+     fill="url(#N)"
+     style="fill:url(#N);stroke-width:0.827446" />
+</svg>
