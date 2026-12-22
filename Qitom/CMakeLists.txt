@@ -75,6 +75,14 @@ else()
     itom_find_package_qt(ON Core Widgets UiTools PrintSupport Network Sql Xml OpenGL Svg Designer LinguistTools)
 endif()
 
+# Prefer the Python installation given by Python_ROOT_DIR over a newer Python
+# version found elsewhere (registry, PATH). The cmake policy version of this
+# file is below 3.15, hence CMP0094 is not NEW and FindPython would search for
+# the newest version in all locations (Python_FIND_STRATEGY = VERSION).
+if(NOT DEFINED Python_FIND_STRATEGY)
+    set(Python_FIND_STRATEGY LOCATION)
+endif()
+
 find_package(Python 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
 
 if (${Python_VERSION} VERSION_LESS "3.5.0")
