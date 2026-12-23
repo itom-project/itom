@@ -980,12 +980,12 @@ Typkonflikt für &apos;%1&apos;</translation>
 <context>
     <name>ito::Logger</name>
     <message>
-        <location filename="../../common/sources/itomLog.cpp" line="76"/>
+        <location filename="../../common/sources/itomLog.cpp" line="80"/>
         <source>The file already exists: %1</source>
         <translation type="unfinished">Die Datei existiert bereits: %1</translation>
     </message>
     <message>
-        <location filename="../../common/sources/itomLog.cpp" line="85"/>
+        <location filename="../../common/sources/itomLog.cpp" line="89"/>
         <source>The file could not be copied to: %1</source>
         <translation type="unfinished">Die Datei kann nicht an folgendes Ziel kopiert werden: %1</translation>
     </message>

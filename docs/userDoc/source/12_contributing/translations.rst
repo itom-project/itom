@@ -10,7 +10,7 @@ The basic language of itom or its plugins is English. All strings in the source 
 written in English.
 
 itom and its plugins can be translated to different other languages using the `translation system
-of Qt <https://doc.qt.io/qt-5/i18n-source-translation.html>`.
+of Qt <https://doc.qt.io/qt-6/i18n-source-translation.html>`.
 
 The source translation strings of the core project of itom, its libraries (part of the itom SDK), designer plugins or
 plugins are stored in different ts files whose filename should follow the pattern: **libraryname_langid.ts**,
