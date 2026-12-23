@@ -620,7 +620,7 @@ void MainApplication::setupApplication(
     // In the last case, the default language of the operating system is used.
     if (language.compare("operatingsystem", Qt::CaseInsensitive) == 0)
     {
-        localLanguage = QLocale();
+        localLanguage = QLocale::system();
     }
     else
     {
@@ -667,6 +667,10 @@ void MainApplication::setupApplication(
 
     m_addinmanagerTranslator.load("addinmanager_" + localLanguage.name(), itomTranslationFolder);
     QCoreApplication::instance()->installTranslator(&m_addinmanagerTranslator);
+
+    m_propertyEditorTranslator.load(
+        "qpropertyeditor_" + localLanguage.name(), itomTranslationFolder);
+    QCoreApplication::instance()->installTranslator(&m_propertyEditorTranslator);
 
     // 3. set default encoding codec
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)

@@ -691,7 +691,7 @@ QWidget* UiOrganizer::loadUiFile(const QString &filename, RetVal &retValue, QWid
         // In the last case, the default language of the operating system is used.
         if (language.compare("operatingsystem", Qt::CaseInsensitive) == 0)
         {
-            localLanguage = QLocale();
+            localLanguage = QLocale::system();
         }
         else
         {
