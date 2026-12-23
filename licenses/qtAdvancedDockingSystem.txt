@@ -1,0 +1,9 @@
+Qt Advanced Docking System (ADS)
+https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System
+
+Docking system of the itom main window (toolboxes, script editors, figures).
+The sources are not part of the itom repository. itom links the shared library
+of ADS (version 5.1 or higher), that is built by the 'external' project of
+itomProject or provided by the user.
+
+License: GNU Lesser General Public License, version 2.1 (see lgpl2.1.txt)

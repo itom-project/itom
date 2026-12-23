@@ -59,7 +59,8 @@ namespace ito
             FileSystemDockWidget(const QString &title, const QString &objName, QWidget *parent = NULL, bool docked = true, bool isDockAvailable = true, tFloatingStyle floatingStyle = floatingNone, tMovingStyle movingStyle = movingEnabled, const QString &baseDirectory = QDir::currentPath());
             ~FileSystemDockWidget();
 
-            QColor linkColor() { return m_linkColor; }
+            //! color of the clickable parts of the directory path (see effectiveLinkColor)
+            QColor linkColor() const { return effectiveLinkColor(); }
             void setLinkColor(const QColor &color);
 
         protected:
@@ -73,6 +74,11 @@ namespace ito
             QString getHtmlTag(const QString &tag);
 
             bool eventFilter(QObject *obj, QEvent *event);
+            void changeEvent(QEvent *event) override;
+
+            //! returns the link color from the style sheet (property linkColor) or, if not set,
+            //! a readable link color from the current palette (light or dark color scheme)
+            QColor effectiveLinkColor() const;
 
         private:
             void fillFilterList();
@@ -94,7 +100,7 @@ namespace ito
             QList<QUrl> m_clipboardCutData; //this mime-data has recently be selected by a cut action and is no available in QClipboard
             bool m_showColumnDetails;
             QList<int> m_detailColumnsWidth;
-            QColor m_linkColor;
+            QColor m_linkColor; //!< invalid: no color set by a style sheet, use the palette
 
             QStack<QString> m_historyStack;
             QStack<QString> m_forwardStack;

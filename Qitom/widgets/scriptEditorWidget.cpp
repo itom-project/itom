@@ -1162,6 +1162,16 @@ void ScriptEditorWidget::dropEvent(QDropEvent* event)
 
             if (areAllLocals)
             {
+                // the files are opened next to the active script. A drop (e.g. from the file
+                // system toolbox) does not give the focus to this editor. Therefore, tell the
+                // organizer, that the script window of this editor is the active one.
+                setFocus(Qt::OtherFocusReason);
+                QMetaObject::invokeMethod(
+                    sew,
+                    "widgetFocusChanged",
+                    Q_ARG(QWidget*, nullptr),
+                    Q_ARG(QWidget*, this));
+
                 for (int i = 0; i < list.length(); ++i)
                 {
                     QMetaObject::invokeMethod(

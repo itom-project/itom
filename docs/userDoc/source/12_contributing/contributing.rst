@@ -18,3 +18,4 @@ to provide a common code representation, as well as an introduction to translati
     git_pre_commit_hooks
     translations.rst
     python_docstrings.rst
+    selftests.rst

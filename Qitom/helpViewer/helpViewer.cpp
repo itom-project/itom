@@ -22,6 +22,7 @@
 *********************************************************************** */
 
 #include "helpViewer.h"
+#include "../widgets/adsDockHost.h"
 
 #ifdef ITOM_USEHELPVIEWER
 
@@ -83,7 +84,12 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
 	layoutCentral->addWidget(m_pFindWord);
 	QWidget *widgetCentral = new QWidget(this);
 	widgetCentral->setLayout(layoutCentral);
-	setCentralWidget(widgetCentral);
+
+	// the page is the central widget of a docking system (Qt Advanced Docking System),
+	// that contains the toolboxes content, index and search
+	AdsDockHost *dockHost = new AdsDockHost(this);
+	dockHost->setCentralWidget(widgetCentral, "helpViewerPage");
+	setCentralWidget(dockHost->widget());
 
 	// QWebEnginePage
 	QWebEnginePage *page = m_pView->page();
@@ -99,8 +105,9 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
 	//dockWidgetContent
     QHelpContentWidget *hcw = m_pHelpEngine->contentWidget();
     QDockWidget *dockWidgetContent = new QDockWidget(tr("content"), this);
+	dockWidgetContent->setObjectName("helpViewerContent");
 	dockWidgetContent->setWidget(hcw);
-	addDockWidget(Qt::LeftDockWidgetArea, dockWidgetContent);
+	dockHost->addPlainDock(dockWidgetContent, Qt::LeftDockWidgetArea);
 	connect(hcw, SIGNAL(linkActivated(QUrl)), this, SLOT(linkActivated(QUrl)));
 	connect(hcw, SIGNAL(clicked(QModelIndex)), this, SLOT(clicked(QModelIndex)));
 	connect(m_pView, SIGNAL(urlChanged(QUrl)), this, SLOT(urlChanged(QUrl)));
@@ -123,8 +130,9 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
 	QDockWidget *dockWidgetIndex = new QDockWidget(tr("index"), this);
 	QWidget *indexContent = new QWidget(this);
 	indexContent->setLayout(layoutIndex);
+	dockWidgetIndex->setObjectName("helpViewerIndex");
 	dockWidgetIndex->setWidget(indexContent);
-	addDockWidget(Qt::LeftDockWidgetArea, dockWidgetIndex);
+	dockHost->addPlainDock(dockWidgetIndex, Qt::LeftDockWidgetArea);
 
 	//dockWidgetSearch
 	QVBoxLayout *layoutSearch = new QVBoxLayout(this);
@@ -143,14 +151,15 @@ HelpViewer::HelpViewer(QWidget *parent /*= NULL*/) :
 	QDockWidget *dockWidgetSearch = new QDockWidget(tr("search"), this);
 	QWidget *searchWidget = new QWidget(this);
 	searchWidget->setLayout(layoutSearch);
+	dockWidgetSearch->setObjectName("helpViewerSearch");
 	dockWidgetSearch->setWidget(searchWidget);
-	addDockWidget(Qt::LeftDockWidgetArea, dockWidgetSearch);
+	dockHost->addPlainDock(dockWidgetSearch, Qt::LeftDockWidgetArea);
 
 	//tabs the 3 dockWidgets together and makes the dockWidgetContent on top
-	tabifyDockWidget(dockWidgetContent, dockWidgetIndex);
-	tabifyDockWidget(dockWidgetIndex, dockWidgetSearch);
-	setTabPosition(Qt::LeftDockWidgetArea, QTabWidget::North);
-	dockWidgetContent->raise();
+	dockHost->tabifyPlain(dockWidgetContent, dockWidgetIndex);
+	dockHost->tabifyPlain(dockWidgetContent, dockWidgetSearch);
+	dockHost->raisePlain(dockWidgetContent);
+	dockHost->setSideWidths(300);
 
 	connect(dockWidgetIndex, SIGNAL(visibilityChanged(bool)), this, SLOT(visibilityChangedIndexWidget(bool)));
 	connect(dockWidgetSearch, SIGNAL(visibilityChanged(bool)), this, SLOT(visibilityChangedSearchWidget(bool)));

@@ -84,7 +84,7 @@ UiContainer::~UiContainer()
             MainWindow *mainWin = qobject_cast<MainWindow*>(AppManagement::getMainWindow());
             if (mainWin)
             {
-                mainWin->removeDockWidget(qobject_cast<QDockWidget*>(m_weakDialog.data()));
+                mainWin->removeExternalDockWidget(qobject_cast<QDockWidget*>(m_weakDialog.data()));
             }
         }
 
@@ -506,7 +506,7 @@ RetVal UiOrganizer::addWidgetToOrganizer(
             }
             else
             {
-                QMainWindow *mainWin = qobject_cast<QMainWindow*>(AppManagement::getMainWindow());
+                MainWindow *mainWin = qobject_cast<MainWindow*>(AppManagement::getMainWindow());
                 if (!mainWin)
                 {
                     retValue += RetVal(retError, 0, tr("Main window not available for docking the user interface.").toLatin1().data());
@@ -532,7 +532,7 @@ RetVal UiOrganizer::addWidgetToOrganizer(
                         dockWidget->setWidget(widget);
                     }
 
-                    mainWin->addDockWidget(dwa, dockWidget);
+                    mainWin->addExternalDockWidget((int)dwa, dockWidget);
                     set = new UiContainer(dockWidget);
                     *dialogHandle = ++UiOrganizer::autoIncUiDialogCounter;
                     containerItem.container = set;

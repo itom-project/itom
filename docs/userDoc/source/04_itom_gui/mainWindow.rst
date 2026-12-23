@@ -149,9 +149,8 @@ Content:
 
 The core application of |itom| already comes with a set of different toolboxes. Additionally, many plugins provide the
 possibility to open a toolbox for every opened hardware instance, like actuators or cameras. These toolboxes are then
-also inserted into the main window of |itom|. Usually toolboxes can be docked into the main window or be in a floating
-state, such they appear like an unresizable window. If docked, they can be positioned at the left or right side or the
-top or bottom of the main window. Some of them however are limited with respect to the dockable positions.
+also inserted into the main window of |itom|. All toolboxes are part of the docking system of the main window
+(see :ref:`gui-docking`): they can be docked at any side, grouped as tabs or be floating windows.
 
 All available toolboxes are listed in the menu **View >> Toolboxes**, where hidden toolboxes can be shown again.
 Additionally, a right click to any place in the toolbar opens the following context menu where the first items also access
@@ -161,10 +160,6 @@ the loaded toolboxes. The items after the separator correspond to the toolbars, 
     :scale: 100%
     :align: center
 
-| It is possible to (un)dock the Toolboxes to the main frame at different positions. This is done by simple drag
-| and drop of the title bar of the toolboxes. Another way of (un)docking can be realized by double-clicking on the title bar.
-| At the startup of the iTOM software all 5 Toolboxes are activated, which are:
-
 The following main toolbars are available:
 
 - :doc:`workspace` shows the global and local workspaces of Python.
@@ -173,3 +168,44 @@ The following main toolbars are available:
 - :doc:`breakpoints` shows all breakpoints added to Python scripts.
 - :doc:`callStack` shows the callstack when the Python script execution stops at a breakpoint.
 - :doc:`bookmarks` shows all bookmarks added to any Python scripts.
+
+
+.. _gui-docking:
+
+Docking system
+==============
+
+The console, the toolboxes, the script editors (see :ref:`gui-editor`) and docked figures are arranged by one docking
+system. It is based on the `Qt Advanced Docking System <https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System>`_.
+The console is the fixed center of the main window: it has no title bar and cannot be moved or closed.
+
+Every other window is a *dock window*:
+
+* **Title bar:** the title bar above a dock window shows the title of the window. It contains a menu with all windows
+  of this group, a button to detach the group as floating window and a close button.
+* **Tabs:** several dock windows can share the same place. Then, they form a group and a tab bar is shown below the
+  windows. Click a tab to show its window. A group with only one window has no tab bar.
+* **Moving a window:** drag a tab to move one window, or drag the title bar to move the entire group. While dragging,
+  drop markers appear above the main window and above the dock window under the mouse cursor. Release the mouse above
+  a marker to dock the window at this side, or above the center marker to add it as tab to this group. The new
+  position is highlighted.
+* **Floating windows:** release a dragged window outside of the drop markers, or click the detach button of the title bar,
+  to get a floating window. Floating windows can contain several dock windows, too, and can be docked again by dragging
+  their title bar onto a drop marker.
+* **Resizing:** drag the border between two dock windows. A new dock window shares the space equally with its neighbors.
+* **Closing:** the close button of a toolbox only hides it. It can be shown again by the menu **View >> Toolboxes**.
+  The close button of a script closes the script (see :ref:`gui-editor`).
+
+Toolboxes are docked at the left and right side of the console by default. Scripts and docked figures are opened as tabs
+of one group above the console. Scripts, figures and toolboxes can be mixed in any way.
+
+A figure window and the help viewer have a docking system of their own, that works in the same way: the toolboxes
+of the plots (e.g. *Properties*) are arranged around the plots of the figure, the toolboxes *content*, *index* and
+*search* around the page of the help viewer. These toolboxes cannot be moved to the main window.
+
+The layout (positions, sizes and visibility of the dock windows) is saved, when |itom| is closed, and is restored at the
+next start. The menu **View >> Reset Layout** restores the default layout: all built-in toolboxes are docked at their
+default positions and all scripts and docked figures are put into one group above the console.
+
+Figures have an additional mode: the button *undock* of the toolbar of a figure turns it into an independent window with
+its own menu and toolbars, the button *dock* puts it back into the docking system (see :doc:`../05_plots/plotOverview`).

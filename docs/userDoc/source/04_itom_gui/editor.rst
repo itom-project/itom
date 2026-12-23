@@ -12,10 +12,12 @@ modifying and executing one or several python scripts.
     :width: 881px
     :align: center
 
-Every script editor window can display one or multiple script files that
-are separated in different tabs at the bottom of the window. Click a tab
-to show the corresponding script in the center of the window. You can
-close, save, reorder or (un-)dock every single tab by its context menu.
+Every script is one window of the docking system of the main window
+(see :ref:`gui-docking`). Several scripts at the same place form a group:
+they are separated in different tabs at the bottom of the group. Click a tab
+to show the corresponding script. The tab shows the file name, its tooltip
+the full path. You can close or save a script by the context menu of its
+editor or by the buttons of its toolbar.
 
 .. figure:: images/scripteditor-tab-context.png
     :scale: 100%
@@ -55,38 +57,34 @@ the **edit** menu. These are:
 
 .. _gui-editor-dock-drag-drop:
 
-Docking script windows by drag and drop
-========================================
+Arranging scripts by drag and drop
+==================================
 
-Script editor windows can be docked, undocked and rearranged by drag and drop.
+Scripts are arranged by the docking system of the main window. See :ref:`gui-docking`
+for a description of the title bar, the tabs, the drop markers and floating windows.
 
-**Dragging a tab:** press the left mouse button on a tab and move the mouse
-out of the tab bar. A drag operation starts and a frame shows where the tab will be
-placed, if the mouse button is released:
+* **New and opened scripts** are added as tab next to the active script. Without
+  open scripts, they are placed above the console.
+* **Dragging a tab** moves one script: release it above a drop marker to place the
+  script at this side of another window (split), above the center marker to add it
+  to the tabs of this group, or outside of the drop markers to get a floating window.
+* **Dragging the title bar** of a group moves all scripts of this group.
+* **Dropping a file** from the file system toolbox or from the file manager of the
+  operating system onto a script opens the file. While the file is dragged over a script,
+  a colored preview shows where it will be opened: in the center of the script as new tab
+  next to this script, in the outer quarter at the left, right, top or bottom border in a
+  new group at this side of the script. A file that is already open is not opened twice:
+  its tab is activated or moved to the previewed side.
+* A script that is opened again (e.g. by a double click in the file system toolbox,
+  by the debugger or by a link in the console) is shown and its tab becomes the
+  current tab of its group.
 
-* Above the tab bar of a script window: the tab is inserted at this position.
-* Above the center of a script window: the tab is appended to the tabs of this window.
-* Above the left, right, top or bottom edge of a docked script window: a new docked
-  script window is created next to it (split).
-* Above the edges of the main window: a new docked script window is created in the
-  corresponding docking area. The center of the main window selects the top docking area.
-* Outside of all windows of |itom|: the tab is opened in a new, undocked script window at
-  the position of the mouse cursor.
+Floating script windows are windows of the docking system. They have no menu bar of
+their own; the toolbar of each script contains all actions of the script.
 
-A script window that does not contain any tab after the move is closed automatically.
-
-**Dragging a window:** a docked script window can be dragged out of the main window
-by its title bar. It then becomes an undocked script window with its own
-menu and toolbars (the same as the *undock* button of the window). The window is
-placed at the position where the mouse button is released.
-
-An undocked script window can be docked by moving it by its title bar and releasing it
-
-* above one of the edges of the main window (a frame shows the docking area), or
-* above the tab bar of a docked script window (the window is then tabified with it).
-
-Releasing the window at any other position of the main window only moves the window.
-The docking buttons and the tab context menu are still available as alternative.
+The positions of all scripts are saved, when |itom| is closed, and are restored together
+with the scripts at the next start. Sessions of older versions of |itom|, where one
+script window contained several tabs, are opened with one tab per script.
 
 .. _gui-editor-run-debug-script:
 

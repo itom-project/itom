@@ -22,6 +22,15 @@ The runner has its own tests with fake executables (no build required):
 
 ## Run it locally
 
+The CMake configuration of itom requires the Qt Advanced Docking System (ADS). Outside of
+itomProject (where `external` builds it), `install_qtads.sh` builds and installs it; the workflow
+does the same and caches the result:
+
+```
+bash itom_unittests/ci/install_qtads.sh "$HOME/qtads-host"
+export QTADS_ROOT="$HOME/qtads-host"
+```
+
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_WITH_PCL=OFF -DBUILD_WITH_HELPVIEWER=OFF \
       -DBUILD_UNITTEST=ON -DBUILD_UNITTEST_INTERNAL_ENABLE=ON -DBUILD_QTVERSION=Qt6
@@ -39,6 +48,21 @@ executable without tests as error.
 `known_failures_linux.txt` lists tests that fail today (format: `executable: Suite.Test`). The list must
 only shrink: fix a test, then remove it from the list. A new failing test must be fixed, not added.
 `--update-known` rewrites the list from the current results (use it only to create a baseline).
+
+## Self tests of the docking system
+
+The job `docking-selftests` builds the target `qitom` and runs the self tests of the docking
+system in the real application (platform plugin `offscreen`):
+
+```
+cd build
+QT_QPA_PLATFORM=offscreen ./qitom nolog selftest=dock selftestLog=dock.txt
+QT_QPA_PLATFORM=offscreen ./qitom nolog selftest=dockSession1
+QT_QPA_PLATFORM=offscreen ./qitom nolog selftest=dockSession2
+```
+
+The exit code of itom is the number of failed checks. The reports are published as artifact
+`selftest-results-docking`. See also the chapter *self tests* of the contributing documentation.
 
 ## Not covered yet
 

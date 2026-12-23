@@ -63,6 +63,28 @@ Run the unit test target that matches the changed area (`unittest_dataobject`,
 `unittest_commonlib`, `unittest_commonqtlib`, `unittest_addinmanager`,
 `unittest_qpropertyeditor`).
 
+Code that needs the running application (main window, docking system, script editor
+organizer) is covered by self tests in `Qitom/selftest` (only with `BUILD_UNITTEST`).
+After changes of the docking system, the main window or the script windows run
+(`QT_QPA_PLATFORM=offscreen` for a run without display):
+
+```
+qitom nolog selftest=dock
+qitom nolog selftest=dockSession1
+qitom nolog selftest=dockSession2
+```
+
+The exit code is the number of failed cases. See `docs/userDoc/source/12_contributing/selftests.rst`.
+
+## Docking system
+
+The main window uses the Qt Advanced Docking System (ADS). `Qitom/widgets/adsDockHost.*`
+(`AdsDockHost`) is the only place that uses ADS classes; all other code talks to
+`MainWindow` (`addAbstractDock`, `removeAbstractDock`, `addExternalDockWidget`,
+`removeExternalDockWidget`, `dockHost()`). Do not call the dock widget functions of
+`QMainWindow` (`addDockWidget`, `tabifyDockWidget`, `splitDockWidget`, ...) for the main
+window. Every script is one `ScriptDockWidget` and one tab of the docking system.
+
 ## Quality gates
 
 `pre-commit` runs `check-yaml`, `end-of-file-fixer`, `trailing-whitespace`,
@@ -79,6 +101,8 @@ is used, make sure that the code is compatible to the indicated version range:
   uses Qt 6 (6.12, built by `external`); `BUILD_QTVERSION` is fixed to `Qt6` and is no
   CMake option. Existing Qt5 code paths may remain, but new code only needs to support Qt6.
 * OpenCV, version 3.0 or higher (up to 5.x)
+* Qt Advanced Docking System (ADS), 5.1 or higher of the major version 5 (5.1.1 built by
+  `external` as `qtads-host`), found by its CMake package `qtadvanceddocking-qt6`
 * Python, version 3.6 or higher (3.11 or higher preferred)
 * Numpy, version 1.x and 2.x
 * PointCloudLibrary, 1.5 - 1.15

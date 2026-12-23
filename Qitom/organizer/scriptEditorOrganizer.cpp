@@ -24,6 +24,9 @@
 #include "global.h"
 
 #include "scriptEditorOrganizer.h"
+
+#include "../widgets/adsDockHost.h"
+#include "../widgets/mainWindow.h"
 #include "../widgets/scriptEditorWidget.h"
 #include "../AppManagement.h"
 #include "userOrganizer.h"
@@ -149,7 +152,6 @@ ScriptEditorOrganizer::~ScriptEditorOrganizer()
 */
 void ScriptEditorOrganizer::saveScriptState()
 {
-    QMainWindow *mainWin = qobject_cast<QMainWindow*>(AppManagement::getMainWindow());
     QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
 
     settings.remove("ScriptEditorOrganizer"); //remove old entries and rebuild it from nothing
@@ -164,15 +166,8 @@ void ScriptEditorOrganizer::saveScriptState()
     {
         settings.setArrayIndex(counter++);
 
-        if (mainWin)
-        {
-            settings.setValue("dockWidgetArea", mainWin->dockWidgetArea(sdw));
-        }
-        else
-        {
-            settings.setValue("dockWidgetArea", Qt::TopDockWidgetArea);
-        }
-
+        // the position of the script window is part of the layout of the docking system,
+        // that is saved by the main window. It is assigned by the object name.
         settings.setValue("objectName", sdw->objectName());
         settings.setValue("docked", sdw->docked());
         settings.setValue("currentIndex", sdw->getCurrentIndex());
@@ -233,10 +228,8 @@ RetVal ScriptEditorOrganizer::restoreScriptState()
     settings.beginGroup("ScriptEditorOrganizer");
     m_dockedNewWidget = settings.value("scriptEditorDocked", "false").toBool();
 
-    bool docked;
     QString objectName;
     QVariant scriptDockState;
-    Qt::DockWidgetArea area;
     ScriptDockWidget *sdw;
 
     // reading last used files
@@ -269,45 +262,46 @@ RetVal ScriptEditorOrganizer::restoreScriptState()
 		for (int i = 0; i < counter; ++i)
 		{
 			settings.setArrayIndex(i);
-			docked = settings.value("docked", false).toBool();
 			objectName = settings.value("objectName").toString();
-			area = (Qt::DockWidgetArea)settings.value("dockWidgetArea", Qt::TopDockWidgetArea).toInt();
-
-			if (!docked)
-			{
-				area = Qt::NoDockWidgetArea;
-			}
-
 			scriptDockState = settings.value("state");
 
 			if (scriptDockState.isValid() && scriptDockState.canConvert<QList<ito::ScriptEditorStorage> >())
 			{
 				QList<ito::ScriptEditorStorage> states = scriptDockState.value<QList<ito::ScriptEditorStorage> >();
 
-				bool valid = false;
+				// Every script gets its own script window (one tab of the docking system per
+				// script). The first script of a saved window gets the saved object name, such
+				// that it is put to its position of the saved layout. Further scripts (sessions
+				// of older itom versions with several tabs per window) are added next to it.
+				ScriptDockWidget* previous = nullptr;
 
 				foreach(const ito::ScriptEditorStorage &ses, states)
 				{
 					QFileInfo info(ses.filename);
-					if (info.exists())
+
+					if (ses.filename.isNull() || !info.exists())
 					{
-						valid = true;
-						break;
+						continue;
 					}
-				}
 
-				if (valid)
-				{
-					sdw = createEmptyScriptDock(docked, area, objectName);
-					RetVal ret = sdw->restoreScriptState(states);
+					if (previous)
+					{
+						sdw = createScriptDockNextTo(previous);
+					}
+					else
+					{
+						sdw = createEmptyScriptDock(true, Qt::TopDockWidgetArea, objectName);
+					}
 
-					if (ret.containsError())
+					RetVal ret = sdw->restoreScriptState(QList<ito::ScriptEditorStorage>() << ses);
+
+					if (ret.containsError() || sdw->getTabCount() == 0)
 					{
 						removeScriptDockWidget(sdw);
 					}
 					else
 					{
-						sdw->setCurrentIndex(settings.value("currentIndex", 0).toInt());
+						previous = sdw;
 					}
 
 					retval += ret;
@@ -402,7 +396,9 @@ void ScriptEditorOrganizer::fileOpenedOrSaved(const QString &filename)
 */
 ScriptDockWidget* ScriptEditorOrganizer::createEmptyScriptDock(bool docked, Qt::DockWidgetArea area /*=Qt::TopDockWidgetArea*/, const QString &objectName /*= QString()*/)
 {
-    docked = docked && m_dockAvailable;
+    // the docking system of the main window is responsible for floating script windows. The
+    // own undocked window mode of the script windows is only used without main window.
+    docked = m_dockAvailable;
 
     auto newWidget = new ScriptDockWidget(tr("Script Editor"), "",
                                     docked, m_dockAvailable,
@@ -432,10 +428,6 @@ ScriptDockWidget* ScriptEditorOrganizer::createEmptyScriptDock(bool docked, Qt::
     {
         newWidget->setObjectName(objectName);
         m_usedObjectNames.insert(objectName);
-
-        // the dock widget is restored from the last session. Only then, the main window may put it
-        // to the position of the saved layout (see MainWindow::addAbstractDock).
-        newWidget->setProperty("itomRestoreDockPosition", true);
     }
 
     m_scriptStackMutex.lock();
@@ -813,171 +805,6 @@ static ScriptDockWidget* ownerOfEditor(const ScriptEditorWidget* editor)
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
-//! moves the given editor to the tabs of the target script window (drag and drop of a tab)
-/*!
-    \param editor is the editor, that is currently a tab of any script window
-    \param target is the script window, where the editor is moved to
-    \param insertIndex is the tab index in the target window, where the editor is inserted (-1: append)
-
-    The source window is closed if it does not contain any further tab.
-*/
-void ScriptEditorOrganizer::moveScriptEditor(
-    ScriptEditorWidget* editor, ScriptDockWidget* target, int insertIndex)
-{
-    ScriptDockWidget* source = ownerOfEditor(editor);
-
-    if (!source || !target)
-    {
-        return;
-    }
-
-    const int sourceIndex = source->indexOfEditor(editor);
-
-    if (source == target)
-    {
-        // only change the order of the tabs
-        if (insertIndex < 0)
-        {
-            insertIndex = source->getTabCount();
-        }
-
-        if (insertIndex > sourceIndex)
-        {
-            insertIndex--;
-        }
-
-        source->moveEditorTab(sourceIndex, qBound(0, insertIndex, source->getTabCount() - 1));
-        return;
-    }
-
-    ScriptEditorWidget* e = source->removeEditor(sourceIndex);
-
-    if (!e)
-    {
-        return;
-    }
-
-    target->appendEditor(e);
-
-    if (insertIndex >= 0 && insertIndex < target->getTabCount() - 1)
-    {
-        target->moveEditorTab(target->getTabCount() - 1, insertIndex);
-        target->setCurrentIndex(insertIndex);
-    }
-
-    if (source->getTabCount() == 0)
-    {
-        source->close();
-    }
-
-    target->raiseAndActivate();
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------
-//! moves the given editor to a new, docked script window.
-/*!
-    \param editor is the editor, that is currently a tab of any script window
-    \param area is the docking area of the main window. If splitTarget is given, this is the side of the splitTarget
-                at which the new window is placed (Left, Right, Top or Bottom).
-    \param splitTarget is an optional, docked script window, next to which the new window is placed.
-*/
-ScriptDockWidget* ScriptEditorOrganizer::moveScriptEditorToNewDock(
-    ScriptEditorWidget* editor, Qt::DockWidgetArea area, ScriptDockWidget* splitTarget)
-{
-    ScriptDockWidget* source = ownerOfEditor(editor);
-    QMainWindow* mainWin = qobject_cast<QMainWindow*>(AppManagement::getMainWindow());
-
-    if (!source || !mainWin || !m_dockAvailable)
-    {
-        return nullptr;
-    }
-
-    if (splitTarget == source && source->getTabCount() <= 1)
-    {
-        return nullptr; // the editor is already alone in its window
-    }
-
-    const bool split = splitTarget && splitTarget->docked();
-    ScriptDockWidget* newDock = createEmptyScriptDock(
-        true, split ? mainWin->dockWidgetArea(splitTarget) : area);
-
-    ScriptEditorWidget* e = source->removeEditor(source->indexOfEditor(editor));
-
-    if (!e)
-    {
-        return newDock;
-    }
-
-    newDock->appendEditor(e);
-
-    if (split)
-    {
-        const Qt::Orientation orientation =
-            (area == Qt::LeftDockWidgetArea || area == Qt::RightDockWidgetArea) ? Qt::Horizontal
-                                                                                 : Qt::Vertical;
-
-        if (area == Qt::RightDockWidgetArea || area == Qt::BottomDockWidgetArea)
-        {
-            mainWin->splitDockWidget(splitTarget, newDock, orientation);
-        }
-        else
-        {
-            mainWin->splitDockWidget(newDock, splitTarget, orientation);
-        }
-
-        newDock->show();
-        splitTarget->show();
-    }
-
-    if (source->getTabCount() == 0)
-    {
-        source->close();
-    }
-
-    newDock->raiseAndActivate();
-    return newDock;
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------
-//! moves the given editor to a new, undocked script window, that is placed at the given global position.
-ScriptDockWidget* ScriptEditorOrganizer::moveScriptEditorToNewWindow(
-    ScriptEditorWidget* editor, const QPoint& globalPos)
-{
-    ScriptDockWidget* source = ownerOfEditor(editor);
-
-    if (!source)
-    {
-        return nullptr;
-    }
-
-    if (!source->docked() && source->getTabCount() <= 1)
-    {
-        // the editor is already alone in its own window. Move this window.
-        source->move(globalPos - QPoint(60, 15));
-        return source;
-    }
-
-    ScriptDockWidget* newWindow = createEmptyScriptDock(false);
-    ScriptEditorWidget* e = source->removeEditor(source->indexOfEditor(editor));
-
-    if (!e)
-    {
-        return newWindow;
-    }
-
-    newWindow->appendEditor(e);
-    newWindow->move(globalPos - QPoint(60, 15));
-
-    if (source->getTabCount() == 0)
-    {
-        source->close();
-    }
-
-    newWindow->raiseAndActivate();
-    return newWindow;
-}
-
-//----------------------------------------------------------------------------------------------------------------------------------
 //! slot invoked if empty new script window should be created and displayed
 /*!
     long description
@@ -1011,6 +838,49 @@ ito::RetVal ScriptEditorOrganizer::openNewScriptWindow(bool docked, ItomSharedSe
 }
 
 //----------------------------------------------------------------------------------------------------------------------------------
+//! creates a new docked script window. If a docking system shows one tab per script window, the
+//! new window becomes a tab next to the given neighbor (single editor mode).
+ScriptDockWidget* ScriptEditorOrganizer::createScriptDockNextTo(ScriptDockWidget* neighbor)
+{
+    ScriptDockWidget* newDock = createEmptyScriptDock(true);
+
+    MainWindow* mainWin = qobject_cast<MainWindow*>(AppManagement::getMainWindow());
+    AdsDockHost* adsHost = mainWin ? mainWin->dockHost() : nullptr;
+
+    if (newDock && neighbor && neighbor->docked() && adsHost && adsHost->contains(neighbor))
+    {
+        adsHost->tabify(neighbor, newDock);
+    }
+
+    return newDock;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+//! returns the script window, where a new or opened script should be added as tab.
+/*!
+    This is the active script window. If it is in the single editor mode and already contains a
+    script, or if there is no script window, a new script window is created.
+
+    \return script window or nullptr, if no window could be created
+*/
+ScriptDockWidget* ScriptEditorOrganizer::dockForNewEditor()
+{
+    ScriptDockWidget* activeWidget = getActiveDockWidget();
+
+    if (activeWidget && activeWidget->singleEditorMode() && activeWidget->getTabCount() > 0)
+    {
+        return createScriptDockNextTo(activeWidget);
+    }
+
+    if (!activeWidget)
+    {
+        activeWidget = createEmptyScriptDock(m_dockedNewWidget);
+    }
+
+    return activeWidget;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 //! slot, invoked if new script should be opened
 /*!
     \param waitCond ItomSharedSemaphore which will be waked up if process is finished. Use NULL if nothing should happen
@@ -1024,7 +894,8 @@ RetVal ScriptEditorOrganizer::newScript(ItomSharedSemaphore *semaphore)
 
     if (userOrg->currentUserHasFeature(featDeveloper))
     {
-        ScriptDockWidget* activeWidget = getActiveDockWidget();
+        ScriptDockWidget* activeWidget = dockForNewEditor();
+
         if (activeWidget != NULL)
         {
             retValue = activeWidget->newScript();
@@ -1032,16 +903,7 @@ RetVal ScriptEditorOrganizer::newScript(ItomSharedSemaphore *semaphore)
         }
         else
         {
-            activeWidget = createEmptyScriptDock(m_dockedNewWidget);
-            if (activeWidget != NULL)
-            {
-                retValue = activeWidget->newScript();
-                activeWidget->raiseAndActivate();
-            }
-            else
-            {
-                retValue = ito::RetVal(ito::retError, 0, "Could not open a new script");
-            }
+            retValue = ito::RetVal(ito::retError, 0, "Could not open a new script");
         }
     }
     else
@@ -1101,7 +963,10 @@ RetVal ScriptEditorOrganizer::openScript(const QString &filename, ItomSharedSema
 
         if (!exist)
         {
-            ScriptDockWidget* activeWidget = getActiveDockWidget();
+            // without filename, a file dialog is shown by the active window. The selected file
+            // is then opened via openScriptRequested.
+            ScriptDockWidget* activeWidget =
+                filename.isNull() ? getActiveDockWidget() : dockForNewEditor();
 
             if (activeWidget == NULL)
             {
@@ -1179,6 +1044,12 @@ ScriptDockWidget* ScriptEditorOrganizer::openScriptRequested(const QString &file
 
     if (!exist)
     {
+        if (widget && widget->singleEditorMode() && widget->getTabCount() > 0)
+        {
+            // the given window already contains its script: use a new window next to it
+            widget = createScriptDockNextTo(widget);
+        }
+
         if (widget == NULL)
         {
             widget = createEmptyScriptDock(m_dockedNewWidget);
@@ -1567,12 +1438,7 @@ RetVal ScriptEditorOrganizer::applyGoBackNavigationItem(const GoBackNavigationIt
         {
             if (QFileInfo(item.filename).exists())
             {
-                ScriptDockWidget* activeWidget = getActiveDockWidget();
-
-                if (activeWidget == NULL)
-                {
-                    activeWidget = createEmptyScriptDock(m_dockedNewWidget);
-                }
+                ScriptDockWidget* activeWidget = dockForNewEditor();
 
                 if (activeWidget != NULL)
                 {

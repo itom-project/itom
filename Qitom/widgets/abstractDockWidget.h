@@ -27,6 +27,7 @@
 #include "../common/sharedStructures.h"
 #include "shortcutAction.h"
 
+#include <qpointer.h>
 #include <qmainwindow.h>
 #include <qdockwidget.h>
 #include <qmenubar.h>
@@ -216,18 +217,30 @@ namespace ito
 
             void synchronizeTopLevelState();
 
-            //! enables or disables the docking by drag and drop (only for the floating style floatingWindow).
+            //! sets an external container, that hosts this widget whenever it is docked.
             /*!
-                If enabled, a docked widget can be dragged out of the main window by its title bar and
-                becomes an undocked window then. An undocked window can be docked again by releasing it
-                over the main window (see undockedWindowDragged).
-            */
-            void setDragDockingEnabled(bool enabled);
-            inline bool dragDockingEnabled() const { return m_dragDockingEnabled; }
+                The docked widget is put into the layout of this container and has no title bar
+                (e.g. the container is the content of a dock widget of the Qt Advanced Docking
+                System, see AdsDockHost). The container must have a layout. Pass nullptr to
+                remove the widget from the container.
 
-            //! the layout of the main window is currently restored (e.g. restoreState). Then, no
-            //! undocking by drag and drop must be detected.
-            static void setLayoutRestoring(bool restoring);
+                \param containerHandlesFloating if true (default), this widget is always docked,
+                    while a container is set: its own dock / undock buttons are hidden, undockWidget
+                    does nothing and the container is responsible for floating windows. If false
+                    (e.g. figures), this widget can still be undocked to its own window.
+            */
+            void setDockContainer(QWidget* container, bool containerHandlesFloating = true);
+            inline QWidget* dockContainer() const { return m_dockContainer; }
+
+            //! shows or hides the menu bar of this widget, while it is docked. The menu bar of a
+            //! docked widget is hidden by default. A container shows it, if it is a floating
+            //! window (see setDockContainer). An empty menu bar is never shown.
+            void setDockedMenuBarVisible(bool visible);
+
+            //! large toolbar icons (like in an undocked window) or small ones, while this widget
+            //! is docked. A container uses large icons, if the widget is part of a floating
+            //! window of the container.
+            void setDockedLargeIcons(bool large);
 
             virtual QSize sizeHint() const;
             virtual QSize minimumSizeHint() const;
@@ -244,11 +257,6 @@ namespace ito
             */
             bool eventFilter(QObject *obj, QEvent *event)
             {
-                if (m_dragDockingEnabled && !m_docked && event->type() == QEvent::Move)
-                {
-                    windowMoved();
-                }
-
                 if (event->type() == QEvent::Close)
                 {
                     closeEvent((QCloseEvent*)event);
@@ -280,9 +288,6 @@ namespace ito
 
             virtual void windowStateChanged( bool /*windowNotToolbox*/ ) {}
 
-            //! called if the title bar of the undocked window is dragged by the user (only if drag docking is enabled).
-            virtual void undockedWindowDragged() {}
-
             void setContentWidget(QWidget *widget);
             inline QWidget* getContentWidget() const { return m_pWindow->centralWidget(); }   /*!<  returns reference to central widget of docking window */
             inline QMainWindow* getCanvas() { return m_pWindow; }
@@ -304,8 +309,7 @@ namespace ito
 
         private:
 
-            void windowMoved();
-            void undockToFloatingGeometry();
+            void attachToDockContainer();
 
             void contextMenuEvent(QContextMenuEvent *e)
             {
@@ -324,6 +328,7 @@ namespace ito
 
             QMap<QString,QToolBar*> m_toolBars; /*!<  map of different toolbars, which are shown in undocked version with bigger icon sizes comparing to docked version */
             QList<Toolbar> m_toolbars;
+            bool m_dockedLargeIcons = false; //!< see setDockedLargeIcons
 
             bool m_pythonBusy;                  /*!<  if true, python is busy right now */
             bool m_pythonDebugMode;             /*!<  if true, python is in debug mode right now */
@@ -339,9 +344,8 @@ namespace ito
             QSize m_oldMinSize;
             QSize m_oldMaxSize;
             QRect m_lastUndockedSize;
-            bool m_dragDockingEnabled = false;
-            QTimer* m_undockDragTimer = nullptr; //!< polls the mouse button while the dock widget is dragged out of the main window
-            static int s_layoutRestoring;
+            bool m_containerHandlesFloating = true; /*!< see setDockContainer */
+            QPointer<QWidget> m_dockContainer;  /*!< optional external container for the docked state (see setDockContainer) */
             QByteArray m_pendingGeometryState; //if the window has a loaded geometry state from the settings file, but has been hidden at startup, the geometry is saved here and applied once the window becomes visible. Then, this variable is cleared.
 
         public Q_SLOTS:
@@ -361,8 +365,6 @@ namespace ito
             RetVal setAdvancedWindowTitle(QString newCompleteTitle = QString(), bool appendToBasicTitle = true);
 
         private slots:
-            void onTopLevelChanged(bool floating);
-            void pollUndockDrag();
             void mnuStayOnTop(bool checked);
             void mnuStayOnTopOfApp(bool checked);
 
@@ -370,6 +372,7 @@ namespace ito
 
         Q_SIGNALS:
             void dockStateChanged(bool docked); //!< emitted if the widget is either docked or undocked from the main window
+            void activationRequested(); //!< emitted by raiseAndActivate, if this widget is docked. A container (see setDockContainer) has to show it then.
     };
 
 } //end namespace ito

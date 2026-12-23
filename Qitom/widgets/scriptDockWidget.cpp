@@ -28,6 +28,9 @@
 #include "../widgets/mainWindow.h"
 #include "../global.h"
 
+#include <qabstractitemview.h>
+#include <qstyle.h>
+#include <qscreen.h>
 #include <qlist.h>
 #include <qfileinfo.h>
 #include <qdebug.h>
@@ -45,12 +48,40 @@
 #include "../Qitom/AppManagement.h"
 #include "../organizer/scriptEditorOrganizer.h"
 #include "../helper/IOHelper.h"
-#include "dockDragDrop.h"
 
 namespace ito {
 
 /*static*/ QPointer<ScriptEditorWidget> ScriptDockWidget::currentSelectedCallstackLineEditor = QPointer<ScriptEditorWidget>();
 /*static*/ const char* ScriptDockWidget::statusBarStatePropertyName = "_statusBarState";
+
+//-------------------------------------------------------------------------------------
+//! combo box of the class and method navigator.
+/*!
+    The box itself can be much narrower than its entries (see AdjustToMinimumContentsLength
+    below). Therefore, the popup list is as wide as its longest entry.
+*/
+class NavigatorComboBox : public QComboBox
+{
+public:
+    explicit NavigatorComboBox(QWidget* parent = nullptr) : QComboBox(parent)
+    {
+    }
+
+    void showPopup() override
+    {
+        int width = view()->sizeHintForColumn(0) + 2 * view()->frameWidth() +
+            style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+        const QScreen* scr = screen();
+
+        if (scr)
+        {
+            width = qMin(width, scr->availableGeometry().width() * 3 / 4);
+        }
+
+        view()->setMinimumWidth(qMax(width, this->width()));
+        QComboBox::showPopup();
+    }
+};
 
 //-------------------------------------------------------------------------------------
 /*!
@@ -100,13 +131,6 @@ ScriptDockWidget::ScriptDockWidget(const QString &title, const QString &objName,
 
     m_tab = new QTabWidgetItom(this);
 
-    // tabs can be dragged to other script windows or to the main window
-    ScriptTabBar* tabBar = new ScriptTabBar(m_tab);
-    m_tab->setCustomTabBar(tabBar);
-    connect(tabBar, &ScriptTabBar::tabDragOutRequested, this, [this](int index) {
-        DockDragDropController::instance()->startTabDrag(this, index);
-    });
-
     //!< tab-settings
     m_tab->setElideMode(Qt::ElideNone);
     m_tab->setTabShape(QTabWidget::Rounded);
@@ -122,15 +146,6 @@ ScriptDockWidget::ScriptDockWidget(const QString &title, const QString &objName,
     connect(this, &ScriptDockWidget::pythonRunSelection, mainWin, &MainWindow::pythonRunSelection);
 
     AbstractDockWidget::init();
-
-    // this widget (docked) and its window (undocked) accept dropped script tabs. The drag events
-    // are handled by DockDragDropController.
-    setAcceptDrops(true);
-    getCanvas()->setAcceptDrops(true);
-
-    // the dock widget can be dragged out of the main window to become a window. A window can be
-    // docked by releasing it above the main window.
-    setDragDockingEnabled(true);
 
     //this is an example shortcut. This shortcut is the same than the shortcut directly set to the corresponding action.
     //The action is not triggered by shortcut in docked-mode. Therefore we have the following QShortcut-instance.
@@ -160,14 +175,22 @@ ScriptDockWidget::ScriptDockWidget(const QString &title, const QString &objName,
     m_classMenuBar->setContentsMargins(0,0,0,0);
 
     // These two comboboxes go inside
-    m_classBox = new QComboBox(m_classMenuBar);
+    m_classBox = new NavigatorComboBox(m_classMenuBar);
     m_classBox->setMinimumHeight(20);
+    // the minimum width must not depend on the (possibly very long) class or method names,
+    // else the script window cannot be made smaller than its longest entry
+    m_classBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_classBox->setMinimumContentsLength(8);
     m_classBox->setMaxCount(500000);
     m_classBox->setContentsMargins(2, 0, 2, 0);
     m_classBox->setStyleSheet("QComboBox {border: 0px; border-radius: 0px; padding: 0px 18px 0px 3px;}");
 
-    m_methodBox = new QComboBox(m_classMenuBar);
+    m_methodBox = new NavigatorComboBox(m_classMenuBar);
     m_methodBox->setMinimumHeight(20);
+    // the minimum width must not depend on the (possibly very long) class or method names,
+    // else the script window cannot be made smaller than its longest entry
+    m_methodBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_methodBox->setMinimumContentsLength(8);
     m_methodBox->setMaxCount(500000);
     m_methodBox->setContentsMargins(2, 0, 2, 0);
     m_methodBox->setStyleSheet("QComboBox {border: 0px; border-radius: 0px; padding: 0px 18px 0px 3px;}");
@@ -1218,69 +1241,6 @@ int ScriptDockWidget::indexOfEditor(const ScriptEditorWidget* editor) const
 }
 
 //-------------------------------------------------------------------------------------
-void ScriptDockWidget::moveEditorTab(int from, int to)
-{
-    if (isTabIndexValid(from) && isTabIndexValid(to) && from != to)
-    {
-        m_tab->getTabBar()->moveTab(from, to);
-    }
-}
-
-//-------------------------------------------------------------------------------------
-QString ScriptDockWidget::tabTitle(int index) const
-{
-    return isTabIndexValid(index) ? m_tab->tabText(index).remove('&') : QString();
-}
-
-//-------------------------------------------------------------------------------------
-QRect ScriptDockWidget::tabBarGlobalRect() const
-{
-    QTabBar* tb = m_tab->getTabBar();
-
-    if (!tb || !tb->isVisible())
-    {
-        return QRect();
-    }
-
-    return QRect(tb->mapToGlobal(QPoint(0, 0)), tb->size());
-}
-
-//-------------------------------------------------------------------------------------
-QRect ScriptDockWidget::contentGlobalRect() const
-{
-    QWidget* w = m_tab->isVisible() ? static_cast<QWidget*>(m_tab) : nullptr;
-
-    if (!w)
-    {
-        return QRect();
-    }
-
-    return QRect(w->mapToGlobal(QPoint(0, 0)), w->size());
-}
-
-//-------------------------------------------------------------------------------------
-int ScriptDockWidget::tabInsertIndexAt(const QPoint& globalPos) const
-{
-    QTabBar* tb = m_tab->getTabBar();
-    const QPoint p = tb->mapFromGlobal(globalPos);
-    const int i = tb->tabAt(p);
-
-    if (i < 0)
-    {
-        return m_tab->count();
-    }
-
-    return (p.x() > tb->tabRect(i).center().x()) ? i + 1 : i;
-}
-
-//-------------------------------------------------------------------------------------
-//! the title bar of the undocked window is dragged. A release above the main window docks the window.
-void ScriptDockWidget::undockedWindowDragged()
-{
-    DockDragDropController::instance()->beginWindowDrag(this);
-}
-
-//-------------------------------------------------------------------------------------
 ScriptEditorWidget* ScriptDockWidget::removeEditor(int index)
 {
     if (index < 0 || index >= m_tab->count())
@@ -1362,11 +1322,37 @@ bool ScriptDockWidget::containsNewScripts() const //!< new means unsaved (withou
 }
 
 //-------------------------------------------------------------------------------------
+void ScriptDockWidget::setSingleEditorMode(bool enabled)
+{
+    m_singleEditorMode = enabled;
+    m_tab->setTabBarAutoHide(enabled);
+}
+
+//-------------------------------------------------------------------------------------
 void ScriptDockWidget::tabFilenameOrModificationChanged(int index)
 {
     if (index >= 0)
     {
         ScriptEditorWidget *editorWidget = static_cast<ScriptEditorWidget*>(m_tab->widget(index));
+
+        if (index == m_actTabIndex)
+        {
+            // short title and tooltip of the current script. They can be used by a docking
+            // system, that shows a tab for this window (see AdsDockHost).
+            const bool noFilename = editorWidget->hasNoFilename();
+            QString shortTitle =
+                noFilename ? editorWidget->getUntitledName()
+                           : QFileInfo(editorWidget->getFilename()).fileName();
+
+            if (editorWidget->isModified())
+            {
+                shortTitle.append("*");
+            }
+
+            setProperty("dockTabToolTip", noFilename ? shortTitle : editorWidget->getFilename());
+            setProperty("dockTabTitle", shortTitle);
+        }
+
         setWindowModified(editorWidget->isModified());
         m_tab->setTabIcon(index, EditorFileType::icon(editorWidget->fileType()));
 
@@ -2575,6 +2561,18 @@ void ScriptDockWidget::mnuTabUndock()
 //! slot invoked by action to open a new script
 void ScriptDockWidget::mnuNewScript()
 {
+    if (m_singleEditorMode && m_tab->count() > 0)
+    {
+        // the organizer opens the new script in a new window
+        QObject* seo = AppManagement::getScriptEditorOrganizer();
+
+        if (seo)
+        {
+            QMetaObject::invokeMethod(seo, "newScript", Q_ARG(ItomSharedSemaphore*, nullptr));
+            return;
+        }
+    }
+
     newScript();
 }
 

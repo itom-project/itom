@@ -91,6 +91,13 @@ public:
     {
         return (tabIndex >= 0 && tabIndex < m_tab->count());
     } /*!<  checks whether given tab-index is valid (true) or not (false) */
+    //! In the single editor mode, this window should only contain one script. Then, its tab bar
+    //! is hidden, as long as it has one tab only, and new scripts are opened in new windows
+    //! (see ScriptEditorOrganizer). This mode is used, if another docking system shows one tab
+    //! per script window.
+    void setSingleEditorMode(bool enabled);
+    inline bool singleEditorMode() const { return m_singleEditorMode; }
+
     inline int getTabCount() const
     {
         return m_tab->count();
@@ -110,14 +117,8 @@ public:
 
     ScriptEditorWidget* getCurrentEditor() const;
 
-    // access for the drag and drop of tabs and windows (see DockDragDropController)
     ScriptEditorWidget* editorAtIndex(int index) const;
     int indexOfEditor(const ScriptEditorWidget* editor) const;
-    void moveEditorTab(int from, int to);
-    QString tabTitle(int index) const;
-    QRect tabBarGlobalRect() const; //!< tab bar in global coordinates (empty if it is not visible)
-    QRect contentGlobalRect() const; //!< the entire widget (docked) or window (undocked) in global coordinates
-    int tabInsertIndexAt(const QPoint& globalPos) const; //!< index at which a dropped tab is inserted
 
     bool activateTabByFilename(const QString& filename, int currentDebugLine = -1, int UID = -1);
     bool activeTabEnsureLineVisible(
@@ -153,7 +154,6 @@ protected:
     void closeEvent(QCloseEvent* event);
     virtual void mousePressEvent(QMouseEvent* e);
     virtual void windowStateChanged(bool windowNotToolbox);
-    virtual void undockedWindowDragged();
 
     RetVal closeTab(int index, bool saveFirst = true, bool closeScriptWidgetIfLastTabClosed = true);
     RetVal saveTab(int index, bool forceSaveAs = false, bool askFirst = true);
@@ -162,6 +162,7 @@ private:
     QWidget* m_pCenterWidget;
     QVBoxLayout* m_pVBox;
     QTabWidgetItom* m_tab; /*!<  reference to QTabWidgetItom instance */
+    bool m_singleEditorMode = false; /*!< see setSingleEditorMode */
     WidgetFindWord* m_pWidgetFindWord;
     DialogReplace* m_pDialogReplace;
     BookmarkModel* m_pBookmarkModel; //! borrowed reference to the bookmark model. This model is
