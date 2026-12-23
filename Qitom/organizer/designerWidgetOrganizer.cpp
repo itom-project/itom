@@ -172,7 +172,7 @@ RetVal DesignerWidgetOrganizer::scanDesignerPlugins()
                     // system is used.
                     if (language.compare("operatingsystem", Qt::CaseInsensitive) == 0)
                     {
-                        localLanguage = QLocale();
+                        localLanguage = QLocale::system();
                     }
                     else
                     {
@@ -201,8 +201,12 @@ RetVal DesignerWidgetOrganizer::scanDesignerPlugins()
                             QCoreApplication::instance()->installTranslator(m_Translator.last());
                         }
                     }
-                    else
+                    else if (
+                        localLanguage.language() != QLocale::English &&
+                        localLanguage.language() != QLocale::C)
                     {
+                        // English is the language of the source code: no translation file
+                        // expected.
                         message = QObject::tr("Unable to find translation file.");
                         qDebug() << message;
                         status.messages.append(QPair<ito::PluginLoadStatusFlags, QString>(plsfWarning, message));
