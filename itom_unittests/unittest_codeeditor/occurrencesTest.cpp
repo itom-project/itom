@@ -57,6 +57,18 @@ static void pump(int ms)
     }
 }
 
+//! processes events until the condition is fulfilled
+template <typename Condition> static void pumpUntil(Condition condition, int timeoutMs)
+{
+    QElapsedTimer t;
+    t.start();
+
+    while (!condition() && t.elapsed() < timeoutMs)
+    {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    }
+}
+
 //! a text like an exported data listing: many lines with many numbers
 static QString dataListing(int lines, int numbersPerLine)
 {
@@ -136,7 +148,7 @@ TEST(OccurrencesTest, findAllIsFastForFrequentWordsInBigTexts)
     qint64 elapsed = t.elapsed();
 
     EXPECT_GT(all.size(), 1000);
-    EXPECT_LT(elapsed, 500) << "findAll took " << elapsed << " ms";
+    EXPECT_LT(elapsed, 500 * TimeLimitFactor) << "findAll took " << elapsed << " ms";
 }
 
 //-------------------------------------------------------------------------------------
@@ -162,28 +174,31 @@ TEST(OccurrencesTest, highlightFrequentWordInEditorStaysResponsive)
     QTextCursor c(block);
     c.setPosition(block.position() + col);
 
+    // the highlighted occurrences are extra selections of the editor
+    const int minSelections = OccurrencesTestMode::kMaxResults - 1;
+    const int timeout = 5000 * TimeLimitFactor;
+
     QElapsedTimer t;
     t.start();
     ed->setTextCursor(c);
-    pump(300);
-    qint64 highlight = t.elapsed() - 300;
+    pumpUntil([=]() { return ed->extraSelections().size() >= minSelections; }, timeout);
+    qint64 highlight = t.elapsed();
 
-    // the highlighted occurrences are extra selections of the editor
     int selections = ed->extraSelections().size();
-    EXPECT_GE(selections, OccurrencesTestMode::kMaxResults - 1);
+    EXPECT_GE(selections, minSelections);
     EXPECT_LE(selections, OccurrencesTestMode::kMaxResults + 5);
 
     // move away: decorations are removed
     t.restart();
     ed->setTextCursor(QTextCursor(ed->document()->findBlockByNumber(0)));
-    pump(300);
-    qint64 clear = t.elapsed() - 300;
+    pumpUntil([=]() { return ed->extraSelections().size() < 5; }, timeout);
+    qint64 clear = t.elapsed();
 
     EXPECT_LT(ed->extraSelections().size(), 5);
 
     // generous limits for slow CI machines (it was > 3000 ms before the fix)
-    EXPECT_LT(highlight, 1000) << "highlight took " << highlight << " ms";
-    EXPECT_LT(clear, 1000) << "clearing took " << clear << " ms";
+    EXPECT_LT(highlight, 1000 * TimeLimitFactor) << "highlight took " << highlight << " ms";
+    EXPECT_LT(clear, 1000 * TimeLimitFactor) << "clearing took " << clear << " ms";
 }
 
 //-------------------------------------------------------------------------------------

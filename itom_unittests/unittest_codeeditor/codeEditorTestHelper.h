@@ -36,6 +36,14 @@
 namespace ito {
 namespace test {
 
+//! factor for the time limits of the performance tests: the limits are defined for optimized
+//! code, a debug build is several times slower.
+#ifdef NDEBUG
+const int TimeLimitFactor = 1;
+#else
+const int TimeLimitFactor = 5;
+#endif
+
 //! path of the settings file, that is returned by the AppManagement stub
 QString settingsFilePath();
 void setSettingsFilePath(const QString& path);

@@ -43,6 +43,7 @@ itom
 * Script editor: the "Go To" dialog (Ctrl+G) accepts a column in addition to the line number.
 * New unittest ``unittest_codeeditor`` (GoogleTest) for the file type registry and the syntax highlighting of the text-like files.
 * Fix: itom crashed at startup if the clipboard has no mime data (e.g. with the Qt platform plugin ``offscreen``).
+* Fix: script editor: the highlighted current line had a wrong height for very long lines, if the font has an additional line spacing.
 * Fix: widget ``DoubleSpinBox``: a decimal comma at the beginning of the typed value was ignored, if a comma is the decimal separator (e.g. ``,5`` resulted in 5 instead of 0.5).
 * Script editor windows can be docked and undocked by drag and drop. Tabs can be dragged to other script windows, to the edges of the main window or outside of itom. Undocked script windows can be docked by releasing them above the edges of the main window. See :ref:`gui-editor-dock-drag-drop`.
 * The CMake find module ``FindLAPACKE.cmake`` was removed, since LAPACKE is not used anymore (see plugin **FittingFilters**).

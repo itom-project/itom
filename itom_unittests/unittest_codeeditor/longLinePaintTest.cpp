@@ -25,6 +25,8 @@
 
 #include <qcoreapplication.h>
 #include <qelapsedtimer.h>
+#include <qfontdatabase.h>
+#include <qfontmetrics.h>
 #include <qimage.h>
 #include <qpainter.h>
 #include <qplaintextedit.h>
@@ -112,12 +114,20 @@ static void applySelections(QPlainTextEdit* w)
 }
 
 //! compares the code editor with a QPlainTextEdit for the same text and scroll position
-static int compareWithQPlainTextEdit(bool showWhitespaces, int hscroll, bool withSelections)
+static int compareWithQPlainTextEdit(
+    bool showWhitespaces, int hscroll, bool withSelections, const QString& fontFamily = QString())
 {
     HighlightedEditor e(EditorFileType::PlainText);
     CodeEditor* ed = e.editor();
     ed->resize(800, 300);
     ed->setShowWhitespaces(showWhitespaces);
+
+    if (!fontFamily.isEmpty())
+    {
+        // the formats of the highlighter contain the font of the test style
+        e.highlighter()->setDocument(nullptr);
+        ed->setFont(QFont(fontFamily, ed->font().pointSize()));
+    }
 
     QPlainTextEdit ref;
     ref.resize(800, 300);
@@ -132,6 +142,11 @@ static int compareWithQPlainTextEdit(bool showWhitespaces, int hscroll, bool wit
     QPalette pal = ed->palette();
     pal.setColor(QPalette::Text, QColor(1, 100, 0));
     ref.setPalette(pal);
+
+    if (!fontFamily.isEmpty())
+    {
+        ed->setPalette(pal);
+    }
 
     const QString text = longLinesText(30, 450);
     ed->setPlainText(text);
@@ -169,6 +184,37 @@ TEST(LongLinePaintTest, identicalToQPlainTextEdit)
     EXPECT_LE(compareWithQPlainTextEdit(false, 3000, false), 20);
     EXPECT_LE(compareWithQPlainTextEdit(false, 3000, true), 20);
     EXPECT_LE(compareWithQPlainTextEdit(false, 100000, false), 20); // scrolled to the end
+}
+
+//-------------------------------------------------------------------------------------
+// Regression test: the leading of the font was ignored, such that the full width selection
+// (e.g. the caret line) of a long line was not as high as the line.
+TEST(LongLinePaintTest, identicalForFontWithLeading)
+{
+    HighlightedEditor e(EditorFileType::PlainText);
+    QString family;
+
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    const QStringList families = QFontDatabase::families(QFontDatabase::Latin);
+#else
+    const QStringList families = QFontDatabase().families(QFontDatabase::Latin);
+#endif
+
+    foreach (const QString& name, families)
+    {
+        if (QFontMetrics(QFont(name, e.editor()->font().pointSize())).leading() >= 1)
+        {
+            family = name;
+            break;
+        }
+    }
+
+    if (family.isEmpty())
+    {
+        GTEST_SKIP() << "no font with leading available";
+    }
+
+    EXPECT_LE(compareWithQPlainTextEdit(false, 3000, true, family), 20) << family.toStdString();
 }
 
 //-------------------------------------------------------------------------------------
