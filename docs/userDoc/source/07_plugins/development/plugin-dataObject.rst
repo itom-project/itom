@@ -815,8 +815,8 @@ Comparison operators
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 The comparison operators can be used to element-wisely compare the elements of two data objects of same size and type. The result of all comparisons is a data object with the same size
-than the compared objects but with the fixed type *uint8*. Depending on the comparison, this resulting matrix contains a value of **0** or **1**. The comparison operators are not
-supported for the **int8** and **int32** data types (OpenCV restriction). Available operators are:
+than the compared objects but with the fixed type *uint8*. Depending on the comparison, this resulting matrix contains a value of **0** (false) or **255** (true). The comparison operators are not
+supported for the **int8** data type. The data types **complex64**, **complex128** and **rgba32** only support the operators **==** and **!=**. Available operators are:
 
 .. code-block:: c++
 

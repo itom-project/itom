@@ -6785,7 +6785,7 @@ MAKEFUNCLIST(CmpFunc);
 //! compare operator, compares for "lower than"
 /*!
     \param &rhs is the data object with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -6807,7 +6807,7 @@ DataObject DataObject::operator<(DataObject& rhs)
 //! compare operator, compares for "bigger than"
 /*!
     \param &rhs is the data object with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -6822,7 +6822,7 @@ DataObject DataObject::operator>(DataObject& rhs)
 //! compare operator, compares for "lower or equal than"
 /*!
     \param &rhs is the data object with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -6844,7 +6844,7 @@ DataObject DataObject::operator<=(DataObject& rhs)
 //! compare operator, compares for "bigger or equal than"
 /*!
     \param &rhs is the data object with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -6859,7 +6859,7 @@ DataObject DataObject::operator>=(DataObject& rhs)
 //! compare operator, compares for "equal to"
 /*!
     \param &rhs is the data object with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -6882,7 +6882,7 @@ DataObject DataObject::operator==(DataObject& rhs)
 //! compare operator, compares for "unequal to"
 /*!
     \param &rhs is the data object with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7204,7 +7204,7 @@ MAKEFUNCLIST(CmpFuncScalar);
 //! compare operator, compares for "lower than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7220,7 +7220,7 @@ DataObject DataObject::operator<(const float64& value)
 //! compare operator, compares for "bigger than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7236,7 +7236,7 @@ DataObject DataObject::operator>(const float64& value)
 //! compare operator, compares for "lower or equal than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7252,7 +7252,7 @@ DataObject DataObject::operator<=(const float64& value)
 //! compare operator, compares for "bigger or equal than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7268,7 +7268,7 @@ DataObject DataObject::operator>=(const float64& value)
 //! compare operator, compares for "equal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7284,7 +7284,7 @@ DataObject DataObject::operator==(const float64& value)
 //! compare operator, compares for "unequal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7395,7 +7395,7 @@ void ScalarDateTimeCmp(
 //! compare operator, compares for "lower than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7410,7 +7410,7 @@ DataObject DataObject::operator<(const DateTime& value)
 //! compare operator, compares for "bigger than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7425,7 +7425,7 @@ DataObject DataObject::operator>(const DateTime& value)
 //! compare operator, compares for "lower or equal than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7440,7 +7440,7 @@ DataObject DataObject::operator<=(const DateTime& value)
 //! compare operator, compares for "bigger or equal than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7455,7 +7455,7 @@ DataObject DataObject::operator>=(const DateTime& value)
 //! compare operator, compares for "equal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7470,7 +7470,7 @@ DataObject DataObject::operator==(const DateTime& value)
 //! compare operator, compares for "unequal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7569,7 +7569,7 @@ void ScalarTimeDeltaCmp(
 //! compare operator, compares for "lower than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7584,7 +7584,7 @@ DataObject DataObject::operator<(const TimeDelta& value)
 //! compare operator, compares for "bigger than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7599,7 +7599,7 @@ DataObject DataObject::operator>(const TimeDelta& value)
 //! compare operator, compares for "lower or equal than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7614,7 +7614,7 @@ DataObject DataObject::operator<=(const TimeDelta& value)
 //! compare operator, compares for "bigger or equal than"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7629,7 +7629,7 @@ DataObject DataObject::operator>=(const TimeDelta& value)
 //! compare operator, compares for "equal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7644,7 +7644,7 @@ DataObject DataObject::operator==(const TimeDelta& value)
 //! compare operator, compares for "unequal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7724,7 +7724,7 @@ void ScalarRgbaCmp(
 //! compare operator, compares for "equal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7739,7 +7739,7 @@ DataObject DataObject::operator==(const Rgba32& value)
 //! compare operator, compares for "unequal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
@@ -7757,7 +7757,7 @@ DataObject DataObject::operator!=(const Rgba32& value)
 //! compare operator, compares for "unequal to"
 /*!
     \param value is the value with which this data object should element-wisely be compared
-    \return compare matrix of type uint8, which contains 0 or 1, depending on the result of the
+    \return compare matrix of type uint8, which contains 0 or 255, depending on the result of the
    element-wise comparison \throws cv::Exception if both data objects doesn't have the same size or
    type \sa CmpFunc
 */
