@@ -827,6 +827,11 @@ supported for the **int8** and **int32** data types (OpenCV restriction). Availa
     mat1 > mat2; //bigger than
     mat1 >= mat2; //bigger or equal than
 
+.. note::
+
+    The axis and value descriptions, units, scales and offsets, the rotation matrix and the tags of the result of
+    a comparison, an arithmetic operation or a matrix multiplication are taken from the first operand.
+
 Shift operators
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

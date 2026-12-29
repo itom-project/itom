@@ -5732,6 +5732,15 @@ DataObject DataObject::operator-(const TimeDelta& value)
 
 //----------------------------------------------------------------------------------------------------------------------------------
 //! brief description
+//----------------------------------------------------------------------------------------------------------------------------------
+//! copies the axis and value meta information, the rotation matrix and the tags of the first
+//! operand to the result of an operator (same behaviour as the operators + and -, mul and div).
+static void copyMetaInformation(const DataObject& firstOperand, DataObject& result)
+{
+    firstOperand.copyAxisTagsTo(result);
+    firstOperand.copyTagMapTo(result);
+}
+
 /*!
     \todo check for right definition of multiplication
 */
@@ -5834,6 +5843,7 @@ DataObject& DataObject::operator*=(const DataObject& rhs)
         DataObject result(m_dims, sizes, m_type);
         delete[] sizes;
         fListOpMulFunc[m_type](this, &rhs, &result);
+        copyMetaInformation(*this, result);
         *this = result;
         return *this;
     }
@@ -5897,6 +5907,7 @@ DataObject DataObject::operator*(const DataObject& rhs)
     DataObject result(m_dims, sizes, m_type);
     delete[] sizes;
     fListOpMulFunc[m_type](this, &rhs, &result);
+    copyMetaInformation(*this, result);
     return result;
 }
 
@@ -6789,6 +6800,7 @@ DataObject DataObject::operator<(DataObject& rhs)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous | rhs.m_continuous);
     fListCmpFunc[m_type](this, &rhs, &resMat, cv::CMP_LT);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -6801,7 +6813,10 @@ DataObject DataObject::operator<(DataObject& rhs)
 */
 DataObject DataObject::operator>(DataObject& rhs)
 {
-    return rhs < *this;
+    // the meta information is always taken from the first operand (this)
+    DataObject resMat = rhs < *this;
+    copyMetaInformation(*this, resMat);
+    return resMat;
 }
 
 //! compare operator, compares for "lower or equal than"
@@ -6822,6 +6837,7 @@ DataObject DataObject::operator<=(DataObject& rhs)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous | rhs.m_continuous);
     fListCmpFunc[m_type](this, &rhs, &resMat, cv::CMP_LE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -6834,7 +6850,10 @@ DataObject DataObject::operator<=(DataObject& rhs)
 */
 DataObject DataObject::operator>=(DataObject& rhs)
 {
-    return rhs <= *this;
+    // the meta information is always taken from the first operand (this)
+    DataObject resMat = rhs <= *this;
+    copyMetaInformation(*this, resMat);
+    return resMat;
 }
 
 //! compare operator, compares for "equal to"
@@ -6856,6 +6875,7 @@ DataObject DataObject::operator==(DataObject& rhs)
 
     fListCmpFunc[m_type](this, &rhs, &resMat, cv::CMP_EQ);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -6877,6 +6897,7 @@ DataObject DataObject::operator!=(DataObject& rhs)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous | rhs.m_continuous);
     fListCmpFunc[m_type](this, &rhs, &resMat, cv::CMP_NE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7192,6 +7213,7 @@ DataObject DataObject::operator<(const float64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     RetVal retValue = fListCmpFuncScalar[m_type](this, value, &resMat, cv::CMP_LT);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7207,6 +7229,7 @@ DataObject DataObject::operator>(const float64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     RetVal retValue = fListCmpFuncScalar[m_type](this, value, &resMat, cv::CMP_GT);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7222,6 +7245,7 @@ DataObject DataObject::operator<=(const float64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     RetVal retValue = fListCmpFuncScalar[m_type](this, value, &resMat, cv::CMP_LE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7237,6 +7261,7 @@ DataObject DataObject::operator>=(const float64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     RetVal retValue = fListCmpFuncScalar[m_type](this, value, &resMat, cv::CMP_GE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7252,6 +7277,7 @@ DataObject DataObject::operator==(const float64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     RetVal retValue = fListCmpFuncScalar[m_type](this, value, &resMat, cv::CMP_EQ);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7267,6 +7293,7 @@ DataObject DataObject::operator!=(const float64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     fListCmpFuncScalar[m_type](this, value, &resMat, cv::CMP_NE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7376,6 +7403,7 @@ DataObject DataObject::operator<(const DateTime& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarDateTimeCmp(this, &resMat, value, cv::CMP_LT);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7390,6 +7418,7 @@ DataObject DataObject::operator>(const DateTime& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarDateTimeCmp(this, &resMat, value, cv::CMP_GT);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7404,6 +7433,7 @@ DataObject DataObject::operator<=(const DateTime& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarDateTimeCmp(this, &resMat, value, cv::CMP_LE);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7418,6 +7448,7 @@ DataObject DataObject::operator>=(const DateTime& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarDateTimeCmp(this, &resMat, value, cv::CMP_GE);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7432,6 +7463,7 @@ DataObject DataObject::operator==(const DateTime& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarDateTimeCmp(this, &resMat, value, cv::CMP_EQ);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7447,6 +7479,7 @@ DataObject DataObject::operator!=(const DateTime& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarDateTimeCmp(this, &resMat, value, cv::CMP_NE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7544,6 +7577,7 @@ DataObject DataObject::operator<(const TimeDelta& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarTimeDeltaCmp(this, &resMat, value, cv::CMP_LT);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7558,6 +7592,7 @@ DataObject DataObject::operator>(const TimeDelta& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarTimeDeltaCmp(this, &resMat, value, cv::CMP_GT);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7572,6 +7607,7 @@ DataObject DataObject::operator<=(const TimeDelta& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarTimeDeltaCmp(this, &resMat, value, cv::CMP_LE);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7586,6 +7622,7 @@ DataObject DataObject::operator>=(const TimeDelta& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarTimeDeltaCmp(this, &resMat, value, cv::CMP_GE);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7600,6 +7637,7 @@ DataObject DataObject::operator==(const TimeDelta& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarTimeDeltaCmp(this, &resMat, value, cv::CMP_EQ);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7615,6 +7653,7 @@ DataObject DataObject::operator!=(const TimeDelta& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarTimeDeltaCmp(this, &resMat, value, cv::CMP_NE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7693,6 +7732,7 @@ DataObject DataObject::operator==(const Rgba32& value)
 {
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarRgbaCmp(this, &resMat, value, cv::CMP_EQ);
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7708,6 +7748,7 @@ DataObject DataObject::operator!=(const Rgba32& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     ScalarRgbaCmp(this, &resMat, value, cv::CMP_NE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7725,6 +7766,7 @@ DataObject DataObject::operator!=(const ito::complex64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     CmpFuncScalarComplex64(this, value, &resMat, cv::CMP_NE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7734,6 +7776,7 @@ DataObject DataObject::operator==(const ito::complex64& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     CmpFuncScalarComplex64(this, value, &resMat, cv::CMP_EQ);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7742,6 +7785,7 @@ DataObject DataObject::operator!=(const ito::complex128& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     CmpFuncScalarComplex128(this, value, &resMat, cv::CMP_NE);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 
@@ -7751,6 +7795,7 @@ DataObject DataObject::operator==(const ito::complex128& value)
     DataObject resMat(m_dims, m_size.m_p, tUInt8, this->m_continuous);
     CmpFuncScalarComplex128(this, value, &resMat, cv::CMP_EQ);
 
+    copyMetaInformation(*this, resMat);
     return resMat;
 }
 

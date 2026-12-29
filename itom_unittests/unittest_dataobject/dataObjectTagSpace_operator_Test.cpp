@@ -506,10 +506,37 @@ TYPED_TEST(dataObjectTagSpace_operator_Test, tagSpace_comp_Test)
 
     dTempTest1.ones(this->mat1_2d.getDims(), this->mat1_2d.getSize(), this->mat1_2d.getType());
 
+    int type = this->mat1_2d.getType();
+
+    if (type == ito::tInt8)
+    {
+        // comparisons are not implemented for int8
+        EXPECT_ANY_THROW(this->mat1_2d == dTempTest1);
+        EXPECT_ANY_THROW(this->mat1_2d != dTempTest1);
+        EXPECT_ANY_THROW(this->mat1_2d < dTempTest1);
+        EXPECT_ANY_THROW(this->mat1_2d > dTempTest1);
+        return;
+    }
+
     ito::DataObject dTempTest3 = this->mat1_2d == dTempTest1;
     this->validTagSpace(this->mat1_2d, dTempTest3);
     this->validAxisTags(this->mat1_2d, dTempTest3);
     this->invalid(dTempTest1, dTempTest3);
+
+    dTempTest3 = this->mat1_2d != dTempTest1;
+    this->validTagSpace(this->mat1_2d, dTempTest3);
+    this->validAxisTags(this->mat1_2d, dTempTest3);
+    this->invalid(dTempTest1, dTempTest3);
+
+    if (type == ito::tComplex64 || type == ito::tComplex128 || type == ito::tRGBA32)
+    {
+        // there is no order relation for complex values and colors
+        EXPECT_ANY_THROW(this->mat1_2d < dTempTest1);
+        EXPECT_ANY_THROW(this->mat1_2d > dTempTest1);
+        EXPECT_ANY_THROW(this->mat1_2d <= dTempTest1);
+        EXPECT_ANY_THROW(this->mat1_2d >= dTempTest1);
+        return;
+    }
 
     dTempTest3 = this->mat1_2d < dTempTest1;
     this->validTagSpace(this->mat1_2d, dTempTest3);
@@ -530,11 +557,64 @@ TYPED_TEST(dataObjectTagSpace_operator_Test, tagSpace_comp_Test)
     this->validTagSpace(this->mat1_2d, dTempTest3);
     this->validAxisTags(this->mat1_2d, dTempTest3);
     this->invalid(dTempTest1, dTempTest3);
+};
 
-    dTempTest3 = this->mat1_2d != dTempTest1;
-    this->validTagSpace(this->mat1_2d, dTempTest3);
-    this->validAxisTags(this->mat1_2d, dTempTest3);
-    this->invalid(dTempTest1, dTempTest3);
+// tagSpace_compScalar_Test
+/*!
+    This test checks that the comparison with a scalar value keeps the meta information of the DataObject.
+*/
+TYPED_TEST(dataObjectTagSpace_operator_Test, tagSpace_compScalar_Test)
+{
+    int type = this->mat1_2d.getType();
+
+    if (type == ito::tInt8 || type == ito::tComplex64 || type == ito::tComplex128 || type == ito::tRGBA32)
+    {
+        return; // not all comparisons with a scalar are defined for these types
+    }
+
+    ito::float64 value = 1.0;
+    ito::DataObject results[] = {this->mat1_2d < value,  this->mat1_2d <= value, this->mat1_2d > value,
+                                 this->mat1_2d >= value, this->mat1_2d == value, this->mat1_2d != value};
+
+    for (const ito::DataObject &result : results)
+    {
+        EXPECT_EQ(result.getType(), ito::tUInt8);
+        this->validTagSpace(this->mat1_2d, result);
+        this->validAxisTags(this->mat1_2d, result);
+    }
+};
+
+// tagSpace_matMulNotSquared_Test
+/*!
+    This test checks that a matrix multiplication, whose result has another size than the first operand, keeps the
+    meta information of the first operand.
+*/
+TYPED_TEST(dataObjectTagSpace_operator_Test, tagSpace_matMulNotSquared_Test)
+{
+    int type = this->mat1_2d.getType();
+
+    if (type != ito::tFloat32 && type != ito::tFloat64)
+    {
+        return; // not implemented for other types
+    }
+
+    ito::DataObject factor;
+    factor.ones(4, 2, type);
+    this->mat1_2d = 2;
+
+    ito::DataObject result = this->mat1_2d * factor;
+    EXPECT_EQ(result.getSize(0), 3);
+    EXPECT_EQ(result.getSize(1), 2);
+    this->validTagSpace(this->mat1_2d, result);
+    this->validAxisTags(this->mat1_2d, result);
+
+    ito::DataObject inplace;
+    this->mat1_2d.copyTo(inplace);
+    inplace *= factor;
+    EXPECT_EQ(inplace.getSize(0), 3);
+    EXPECT_EQ(inplace.getSize(1), 2);
+    this->validTagSpace(this->mat1_2d, inplace);
+    this->validAxisTags(this->mat1_2d, inplace);
 };
 
 // tagSpace_shift_Test
