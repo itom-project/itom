@@ -22,6 +22,7 @@ External
   dependencies on Windows Platforms and should enable homogeneous versions and code dependencies
   across all platforms.
 * Added **libptp2** 1.2.0 (GPL, control of digital cameras via PTP), which is used by the plugin DslrRemote2 (CMake option ``EXTERNAL_WITH_LIBPTP2``).
+* Windows: Boost, VTK and PCL are built in Release and Debug. Fix: the designer plugin vtk3dVisualizer crashed in Debug builds of itom, since the Release version of VTK loaded a second, Release version of Qt.
 
 itom
 ----
@@ -43,6 +44,7 @@ itom
 * Fix: itom crashed at startup if the clipboard has no mime data (e.g. with the Qt platform plugin ``offscreen``).
 * Script editor windows can be docked and undocked by drag and drop. Tabs can be dragged to other script windows, to the edges of the main window or outside of itom. Undocked script windows can be docked by releasing them above the edges of the main window. See :ref:`gui-editor-dock-drag-drop`.
 * The CMake find module ``FindLAPACKE.cmake`` was removed, since LAPACKE is not used anymore (see plugin **FittingFilters**).
+* Windows: the build links the DLLs of the external dependencies next to ``qitom.exe`` / ``qitomd.exe`` and creates a ``qt.conf``. itom can therefore be started and debugged directly from the build directory, without ``itom.bat`` / ``itomd.bat``.
 
 Plugins
 -------

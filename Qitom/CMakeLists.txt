@@ -1139,6 +1139,19 @@ if(MSVC)
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itom.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itom.bat )
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itomd.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itomd.bat )
 
+    # Link the DLLs of these directories next to qitom.exe, such that itom can also be
+    # started directly (Explorer, debugger, ...) without itom.bat / itomd.bat.
+    get_filename_component(ITOM_APP_DIR "${CMAKE_CURRENT_BINARY_DIR}/.." ABSOLUTE)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../cmake/link_external_dlls.cmake.in
+        ${CMAKE_CURRENT_BINARY_DIR}/link_external_dlls.cmake
+        @ONLY)
+    add_custom_target(${target_name}_external_dlls
+        COMMAND ${CMAKE_COMMAND} -DITOM_CONFIG=$<CONFIG> -P ${CMAKE_CURRENT_BINARY_DIR}/link_external_dlls.cmake
+        COMMENT "Link external DLLs next to qitom"
+        VERBATIM)
+    add_dependencies(${target_name} ${target_name}_external_dlls)
+
     # configuration file for the Google Test Adapter as Visual Studio Extension
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itom.gta.runsettings.in ${CMAKE_CURRENT_BINARY_DIR}/../itom.gta.runsettings )
 endif()
