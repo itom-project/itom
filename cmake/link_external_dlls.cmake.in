@@ -1,6 +1,6 @@
 # Links the DLLs of the external dependencies (Qt, OpenCV, PCL, VTK, Python, ...) into the
-# directory of qitom.exe, such that itom can be started without itom.bat / itomd.bat, which
-# extend the PATH (Windows searches the directory of the executable first).
+# directory of qitom.exe, such that itom can be started without extending the PATH
+# (Windows searches the directory of the executable first).
 #
 # Configured by Qitom/CMakeLists.txt and executed at every build by the target
 # qitom_external_dlls:
@@ -18,8 +18,8 @@
 cmake_minimum_required(VERSION 3.14...3.29)
 
 set(_dest "@ITOM_APP_DIR@")
-set(_dirs_debug "@ITOM_LAUNCHER_PATH_DEBUG@")
-set(_dirs_release "@ITOM_LAUNCHER_PATH_RELEASE@")
+set(_dirs_debug "@ITOM_EXTERNAL_DLL_DIRS_DEBUG@")
+set(_dirs_release "@ITOM_EXTERNAL_DLL_DIRS_RELEASE@")
 set(_qt_bin_dir "@QT_BINARY_DIR@")
 
 if(ITOM_CONFIG STREQUAL "Debug")

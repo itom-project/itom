@@ -1,4 +1,0 @@
-@echo off
-PATH=@ITOM_LAUNCHER_PATH_RELEASE@;%PATH%
-start qitom.exe
-exit
