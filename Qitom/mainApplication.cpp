@@ -31,6 +31,7 @@
 #include "./models/UserModel.h"
 #include "./ui/dialogSelectUser.h"
 #include "DataObject/dataobj.h"
+#include "helper/pluginSearchPaths.h"
 #include "organizer/userOrganizer.h"
 #include "python/pythonStatePublisher.h"
 #include "ui/dialogCloseItom.h"
@@ -548,6 +549,15 @@ void MainApplication::setupApplication(
     }
 #endif
 
+    // additional search paths for plugins and designer plugins
+    foreach (const QString& path, PluginSearchPaths::initialize())
+    {
+        retValue += RetVal(
+            retWarning,
+            0,
+            tr("The plugin search path '%1' does not exist.").arg(path).toLatin1().data());
+    }
+
 #ifdef WIN32
     // This check is done since the KMP_AFFINITY feature of OpenMP
     // is only available on Intel CPUs and lead to a severe warning
@@ -895,6 +905,13 @@ void MainApplication::setupApplication(
 
     connect(AIM, &AddInManager::splashLoadMessage, this, &MainApplication::setSplashScreenMessage);
     retValue += AIM->scanAddInDir("");
+
+    foreach (const QString& folder, PluginSearchPaths::subfolders("plugins"))
+    {
+        retValue += AIM->scanAddInDir(folder);
+    }
+
+    AIM->updateModel();
 
     qDebug("..plugins loaded");
 

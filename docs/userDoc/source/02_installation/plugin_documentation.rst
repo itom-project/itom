@@ -4,7 +4,8 @@ Plugin documentation
 ==========================
 
 Besides the user documentation, there is also a plugin documentation for all currently available plugins. On a setup installation, the main files
-for the plugin documentation are contained in the subfolders *doc* of each plugin in the plugin directory of |itom|. Based on these files, |itom| scans
+for the plugin documentation are contained in the subfolders *doc* of each plugin in the plugin directory of |itom|
+and of the additional :ref:`plugin search paths <plugins-search-paths>`. Based on these files, |itom| scans
 their modification date when the |itom| internal help is called for the first time. If the help needs to be rebuild, a bundle is collected from all plugin
 sub-documentations and saved in the *docs/pluginDoc/build* directory of the build directory of |itom|. Finally this bundle is packed and prepared for the
 help assistant of |itom|.

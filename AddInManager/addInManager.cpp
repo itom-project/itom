@@ -254,7 +254,7 @@ void AddInManager::updateModel(void)
 
 //----------------------------------------------------------------------------------------------------------------------------------
 /** scanAddInDir
-*   @param path directory path to search in (currently unused)
+*   @param path directory path to search in (including its sub-folders). If empty, the folder "plugins" of the application directory is used.
 *   @return     returns ito::retOk on success otherwise ito::retError
 *
 *   This method searches the plugin directory which is currently assumed to be in the main programs folder
@@ -345,7 +345,7 @@ const RetVal AddInManager::scanAddInDir(const QString &path, const int checkQCor
         foreach (const QString &fileName, pluginsDir.entryList(filters, QDir::Files))
         {
             absoluteAddInPath = QDir::cleanPath(pluginsDir.absoluteFilePath(fileName));
-            if (QLibrary::isLibrary(absoluteAddInPath))
+            if (QLibrary::isLibrary(absoluteAddInPath) && !d->isAddInAlreadyLoaded(absoluteAddInPath))
             {
                 retValue += d->loadAddIn(absoluteAddInPath);
             }

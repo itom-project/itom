@@ -45,6 +45,7 @@ itom
 * Script editor windows can be docked and undocked by drag and drop. Tabs can be dragged to other script windows, to the edges of the main window or outside of itom. Undocked script windows can be docked by releasing them above the edges of the main window. See :ref:`gui-editor-dock-drag-drop`.
 * The CMake find module ``FindLAPACKE.cmake`` was removed, since LAPACKE is not used anymore (see plugin **FittingFilters**).
 * Windows: the build links the DLLs of the external dependencies next to ``qitom.exe`` / ``qitomd.exe`` and creates a ``qt.conf``. itom can therefore be started and debugged directly from the build directory, without ``itom.bat`` / ``itomd.bat``.
+* Plugins and designer plugins can be loaded from additional folders, that are defined in the property dialog (section Plugins, page Search Paths). See :ref:`gui-propertydialog-plugin-search-paths`.
 
 Plugins
 -------

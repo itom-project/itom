@@ -656,6 +656,33 @@ this major dictionary if the file is imported.
 Section Plugins
 ==================
 
+.. _gui-propertydialog-plugin-search-paths:
+
+Search Paths
+------------------------------
+
+|itom| loads plugins and designer plugins from its own folder. Further folders can be added in
+this property page, e.g. to use plugins that are distributed separately or that were built in
+another directory, without copying them into the |itom| folder. Each folder must have the same
+structure as the |itom| folder. All sub-folders are optional:
+
+* **plugins**: hardware and algorithm plugins, usually one sub-folder per plugin.
+* **designer**: designer plugins (plots and other widgets). They are also available in the
+  Qt Designer, if it is started from |itom|.
+* **lib**: 3rd party libraries, required by the plugins.
+
+The |itom| folder is always searched first, followed by the additional folders in the given
+order. If a plugin with the same filename exists in several folders, only the first one is loaded.
+All others are listed as ignored in the dialog **Loaded Plugins...** of the menu **File**.
+
+Changes are applied after a restart of |itom|. The plugins must have been built for the same
+version and the same configuration (Release or Debug) of |itom|. More information and an example are
+given in the section :ref:`plugins-search-paths`.
+
+.. figure:: images/propPluginsSearchPaths.png
+    :scale: 100%
+    :align: center
+
 Algorithms and Filters
 ------------------------------
 

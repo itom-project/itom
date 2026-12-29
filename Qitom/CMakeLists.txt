@@ -298,6 +298,7 @@ set(qitom_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/charsetEncoding.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/lineEnding.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/editorFileType.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/helper/pluginSearchPaths.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/versionHelper.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helpViewer/helpViewer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helpViewer/qtHelpUrlSchemeHandler.h
@@ -409,6 +410,7 @@ set(qitom_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropHelpDock.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPalettes.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsAlgorithms.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsSearchPaths.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsActuators.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonGeneral.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonStartup.h
@@ -544,6 +546,7 @@ set(qitom_UI
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropHelpDock.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPalettes.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsAlgorithms.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsSearchPaths.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsActuators.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonGeneral.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonStartup.ui
@@ -571,6 +574,7 @@ set(qitom_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/charsetEncoding.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/lineEnding.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/editorFileType.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/helper/pluginSearchPaths.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/versionHelper.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/qpropertyHelper.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helpViewer/helpViewer.cpp
@@ -673,6 +677,7 @@ set(qitom_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropHelpDock.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPalettes.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsAlgorithms.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsSearchPaths.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsActuators.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonGeneral.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonStartup.cpp

@@ -21,6 +21,7 @@
 *********************************************************************** */
 
 #include "designerWidgetOrganizer.h"
+#include "../helper/pluginSearchPaths.h"
 
 #include "../global.h"
 #include "../AppManagement.h"
@@ -121,7 +122,17 @@ RetVal DesignerWidgetOrganizer::scanDesignerPlugins()
 {
     QDir dir(QCoreApplication::applicationDirPath());
     dir.cd("designer");
-    QStringList candidates = dir.entryList(QDir::Files);
+    QStringList candidates;
+    QMap<QString, QString> loadedPlugins; // lower case filename, absolute path
+
+    foreach (const QString &folder, QStringList(dir.absolutePath()) + PluginSearchPaths::subfolders("designer"))
+    {
+        foreach (const QFileInfo &info, QDir(folder).entryInfoList(QDir::Files))
+        {
+            candidates.append(info.absoluteFilePath());
+        }
+    }
+
     QString absolutePluginPath;
     FigurePlugin infoStruct;
     PluginLoadStatus status;
@@ -143,13 +154,22 @@ RetVal DesignerWidgetOrganizer::scanDesignerPlugins()
 
     foreach(const QString &plugin, candidates)
     {
-        if (plugin.indexOf("itomWidgets", 0, Qt::CaseInsensitive) == -1)
+        const QString pluginFilename = QFileInfo(plugin).fileName().toLower();
+
+        if (!pluginFilename.contains("itomwidgets"))
         {
-            absolutePluginPath = QDir::cleanPath(dir.absoluteFilePath(plugin));
+            absolutePluginPath = QDir::cleanPath(plugin);
             status.filename = absolutePluginPath;
             status.messages.clear();
 
-            if (QLibrary::isLibrary(absolutePluginPath))
+            if (QLibrary::isLibrary(absolutePluginPath) && loadedPlugins.contains(pluginFilename))
+            {
+                message = tr("Library '%1' was ignored, since the plugin has already been loaded from '%2'.").
+                    arg(absolutePluginPath).arg(loadedPlugins[pluginFilename]);
+                status.messages.append(QPair<ito::PluginLoadStatusFlags, QString>(ito::plsfIgnored, message));
+                m_pluginLoadStatus.append(status);
+            }
+            else if (QLibrary::isLibrary(absolutePluginPath))
             {
                 //load translation file
                 QSettings settings(AppManagement::getSettingsFile(), QSettings::IniFormat);
@@ -161,9 +181,7 @@ RetVal DesignerWidgetOrganizer::scanDesignerPlugins()
                 settings.endGroup();
 
                 QFileInfo fileInfo(absolutePluginPath);
-                QDir fileInfoDir = fileInfo.dir();
-                fileInfoDir.cdUp();
-                if (language != "en_US" && fileInfoDir.absolutePath() == qApp->applicationDirPath())
+                if (language != "en_US")
                 {
                     QLocale localLanguage;
 
@@ -374,6 +392,7 @@ RetVal DesignerWidgetOrganizer::scanDesignerPlugins()
                                 infoStruct.icon = iface->icon();
                                 infoStruct.factory = loader; //now, loader is organized by m_figurePlugins-list
                                 m_figurePlugins.append(infoStruct);
+                                loadedPlugins[pluginFilename] = absolutePluginPath;
 
                                 absIDP->setItomSettingsFile(AppManagement::getSettingsFile());
 

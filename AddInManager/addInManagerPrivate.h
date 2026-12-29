@@ -114,6 +114,7 @@ class AddInManagerPrivate : public QObject
         void setItomProperties(void *propPtr) {};
         RetVal initDockWidget(const ito::AddInBase *addIn);
         RetVal loadAddIn(QString &filename);
+        bool isAddInAlreadyLoaded(const QString &filename); /*!< checks if a plugin with the same filename has already been loaded from another folder */
 
         RetVal loadAddInDataIO(QObject *plugin, ito::PluginLoadStatus &pluginLoadStatus);
         RetVal loadAddInActuator(QObject *plugin, ito::PluginLoadStatus &pluginLoadStatus);
