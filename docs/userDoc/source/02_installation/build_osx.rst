@@ -138,7 +138,7 @@ The externals are built in the following order:
    is completely built and installed.
 3. **libusb**, **GenICam** (binary package ``Mac64_Universal`` of the EMVA, only
    extracted), **FFmpeg**, **GLib** and **GStreamer** (video backends of OpenCV),
-   **GLEW**, **FFTW**, **OpenCV**, **Eigen**, **Boost**, **FLANN**, **qhull**, **VTK**
+   **GLEW**, **FFTW**, **libptp2**, **OpenCV**, **Eigen**, **Boost**, **FLANN**, **qhull**, **VTK**
    and finally **PCL**.
 
 The versions are defined in ``external/cmake/external_versions.cmake``.
