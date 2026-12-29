@@ -40,10 +40,18 @@ namespace ito
     - lib: 3rd party libraries, required by the plugins
 
     All sub-folders are optional.
+
+    If itom is started from the build directory, the plugins and designer plugins of the same
+    build are located in further folders. These folders are listed in the file
+    'pluginSearchPaths.txt' in the application directory (created by CMake of itomProject, not
+    part of an installed itom) and are searched before the paths of the user.
 */
 class PluginSearchPaths
 {
 public:
+    //! returns the folders of 'pluginSearchPaths.txt' (empty, if the file does not exist)
+    static QStringList buildPaths();
+
     //! returns the search paths as they are saved in the settings file
     static QStringList readSettings();
 
@@ -56,7 +64,7 @@ public:
     //! returns the existing sub-folders with the given name of all search paths
     static QStringList subfolders(const QString& name);
 
-    //! reads the search paths from the settings and extends the environment of this process
+    //! reads the build paths and the search paths from the settings and extends the environment of this process
     /*!
         The lib and designer folders are appended to the PATH environment variable and the search
         paths are added to the library paths of Qt (such that QUiLoader finds the designer

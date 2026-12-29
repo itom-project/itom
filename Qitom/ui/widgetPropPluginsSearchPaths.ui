@@ -23,7 +23,7 @@
       <item>
        <widget class="QLabel" name="label">
         <property name="text">
-         <string>itom loads plugins and designer plugins from its own folder (gray) and from the following additional folders. Each folder must have the same structure as the itom folder, with the optional sub-folders 'plugins', 'designer' and 'lib' (3rd party libraries required by the plugins). If a plugin exists in several folders, the first one is loaded.
+         <string>itom loads plugins and designer plugins from its own folder and, if it is started from a build directory, from the folders of this build (gray). Further folders can be added. Each folder must have the same structure as the itom folder, with the optional sub-folders 'plugins', 'designer' and 'lib' (3rd party libraries required by the plugins). If a plugin exists in several folders, the first one is loaded.
 
 Changes are applied after a restart of itom.</string>
         </property>

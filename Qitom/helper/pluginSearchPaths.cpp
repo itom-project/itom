@@ -26,12 +26,33 @@
 
 #include <qcoreapplication.h>
 #include <qdir.h>
+#include <qfile.h>
 #include <qsettings.h>
 
 namespace ito
 {
 
 QStringList PluginSearchPaths::m_paths;
+
+//-------------------------------------------------------------------------------------
+/*static*/ QStringList PluginSearchPaths::buildPaths()
+{
+    QStringList paths;
+    QFile file(QDir(QCoreApplication::applicationDirPath()).filePath("pluginSearchPaths.txt"));
+
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        foreach (const QString& line, QString::fromUtf8(file.readAll()).split('\n'))
+        {
+            if (!line.trimmed().isEmpty())
+            {
+                paths.append(line.trimmed());
+            }
+        }
+    }
+
+    return paths;
+}
 
 //-------------------------------------------------------------------------------------
 /*static*/ QStringList PluginSearchPaths::readSettings()
@@ -108,14 +129,20 @@ QStringList PluginSearchPaths::m_paths;
     QDir appDir(QCoreApplication::applicationDirPath());
     QStringList canonicalPaths(appDir.canonicalPath());
 
-    foreach (const QString& path, readSettings())
+    const QStringList userPaths = readSettings();
+
+    foreach (const QString& path, buildPaths() + userPaths)
     {
         // relative paths are relative to the application directory
         QDir dir(QDir::cleanPath(appDir.absoluteFilePath(QDir::fromNativeSeparators(path))));
 
         if (!dir.exists())
         {
-            missingPaths.append(path);
+            // a folder of the build does not exist before its first plugin is built
+            if (userPaths.contains(path))
+            {
+                missingPaths.append(path);
+            }
         }
         else if (!canonicalPaths.contains(dir.canonicalPath()))
         {

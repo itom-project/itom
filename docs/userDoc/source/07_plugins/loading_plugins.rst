@@ -137,6 +137,13 @@ The |itom| root directory is always scanned first, followed by the additional di
 If several directories contain a plugin with the same filename, only the first one is loaded. A directory that does
 not exist is skipped with a warning at the startup of |itom|.
 
+If |itom| is started from the build directory of **itomProject**, the plugins and designer plugins of the same
+build are found automatically. They are not copied into the |itom| directory, but stay in their own directories
+(e.g. **<build>/plugins/install** and **<build>/designerplugins/install**, not on macOS). CMake lists these directories
+in the file **pluginSearchPaths.txt** next to the |itom| executable. They are displayed in gray in the property dialog
+and are scanned before the directories of the user. The setup of |itom| still contains all plugins in the |itom| root
+directory.
+
 All prerequisites, listed above, also hold for these plugins. Use different directories for release and debug
 versions and only add the one, that fits to the started version of |itom|.
 

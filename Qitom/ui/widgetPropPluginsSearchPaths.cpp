@@ -34,11 +34,11 @@ namespace ito
 
 //-------------------------------------------------------------------------------------
 WidgetPropPluginsSearchPaths::WidgetPropPluginsSearchPaths(QWidget* parent) :
-    AbstractPropertyPageWidget(parent)
+    AbstractPropertyPageWidget(parent), m_numFixedPaths(0)
 {
     ui.setupUi(this);
 
-    // the order is changed by the buttons only: the itom folder is always the first one
+    // the order is changed by the buttons only: the fixed (gray) folders are always the first ones
     ui.listWidget->setDragDropMode(QAbstractItemView::NoDragDrop);
     updateButtons();
 }
@@ -53,9 +53,15 @@ void WidgetPropPluginsSearchPaths::readSettings()
 {
     ui.listWidget->clear();
 
-    QListWidgetItem* item = new QListWidgetItem(
-        QDir::toNativeSeparators(QCoreApplication::applicationDirPath()), ui.listWidget);
-    item->setFlags(Qt::NoItemFlags);
+    const QStringList fixedPaths =
+        QStringList(QCoreApplication::applicationDirPath()) + PluginSearchPaths::buildPaths();
+    m_numFixedPaths = fixedPaths.size();
+
+    foreach (const QString& path, fixedPaths)
+    {
+        QListWidgetItem* item = new QListWidgetItem(QDir::toNativeSeparators(path), ui.listWidget);
+        item->setFlags(Qt::NoItemFlags);
+    }
 
     foreach (const QString& path, PluginSearchPaths::readSettings())
     {
@@ -70,7 +76,7 @@ void WidgetPropPluginsSearchPaths::writeSettings()
 {
     QStringList paths;
 
-    for (int i = 1; i < ui.listWidget->count(); ++i)
+    for (int i = m_numFixedPaths; i < ui.listWidget->count(); ++i)
     {
         paths.append(QDir::fromNativeSeparators(ui.listWidget->item(i)->text()));
     }
@@ -82,9 +88,9 @@ void WidgetPropPluginsSearchPaths::writeSettings()
 void WidgetPropPluginsSearchPaths::updateButtons()
 {
     const int row = ui.listWidget->currentRow();
-    ui.btnRemove->setEnabled(row > 0);
-    ui.btnMoveUp->setEnabled(row > 1);
-    ui.btnMoveDown->setEnabled(row > 0 && row < ui.listWidget->count() - 1);
+    ui.btnRemove->setEnabled(row >= m_numFixedPaths);
+    ui.btnMoveUp->setEnabled(row > m_numFixedPaths);
+    ui.btnMoveDown->setEnabled(row >= m_numFixedPaths && row < ui.listWidget->count() - 1);
 }
 
 //-------------------------------------------------------------------------------------

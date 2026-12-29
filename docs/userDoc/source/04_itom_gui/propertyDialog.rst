@@ -671,7 +671,8 @@ structure as the |itom| folder. All sub-folders are optional:
   Qt Designer, if it is started from |itom|.
 * **lib**: 3rd party libraries, required by the plugins.
 
-The |itom| folder is always searched first, followed by the additional folders in the given
+The |itom| folder (gray, by default e.g. **C:\\Program Files\\itom (x64) 5.0.0dev** for a setup
+installation on Windows) is always searched first, followed by the additional folders in the given
 order. If a plugin with the same filename exists in several folders, only the first one is loaded.
 All others are listed as ignored in the dialog **Loaded Plugins...** of the menu **File**.
 

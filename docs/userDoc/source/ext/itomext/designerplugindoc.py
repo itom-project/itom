@@ -13,9 +13,17 @@ class DesignerPluginDocInclude(Include):
     """."""
 
     def run(self):
-        rstPath = os.path.join(
-            itom.getAppPath(), "designer/docs/%s" % self.arguments[0]
-        )
+        # the designer plugins of a build are located in the folders, listed in this file
+        folders = [itom.getAppPath()]
+        searchPaths = os.path.join(itom.getAppPath(), "pluginSearchPaths.txt")
+        if os.path.exists(searchPaths):
+            with open(searchPaths, encoding="utf-8") as f:
+                folders += [line.strip() for line in f if line.strip()]
+
+        for folder in folders:
+            rstPath = os.path.join(folder, "designer/docs/%s" % self.arguments[0])
+            if os.path.exists(rstPath):
+                break
         rstPath = rstPath.replace(
             "\\\\", "/"
         )  # include command wants to have slash only

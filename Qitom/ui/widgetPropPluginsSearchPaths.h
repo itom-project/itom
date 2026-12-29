@@ -49,6 +49,7 @@ private:
     void moveCurrentItem(int offset);
 
     Ui::WidgetPropPluginsSearchPaths ui;
+    int m_numFixedPaths; //!< number of gray items: itom folder and folders of the build
 
 private slots:
     void on_listWidget_currentItemChanged(QListWidgetItem* current, QListWidgetItem* previous);
