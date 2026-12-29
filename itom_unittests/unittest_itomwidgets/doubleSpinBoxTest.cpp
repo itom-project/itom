@@ -175,6 +175,22 @@ TEST_F(DoubleSpinBoxTest, TypingAValue)
     EXPECT_GE(spyFinished.count(), 1);
 }
 
+// Regression test: only a point was accepted as start of a value, not the decimal comma.
+TEST_F(DoubleSpinBoxTest, TypingAValueWithDecimalComma)
+{
+    box.setLocale(QLocale(QLocale::German, QLocale::Germany));
+    box.spinBox()->setLocale(box.locale());
+
+    typeValue("42,25");
+    EXPECT_DOUBLE_EQ(box.value(), 42.25);
+
+    typeValue(",5");
+    EXPECT_DOUBLE_EQ(box.value(), 0.5);
+
+    typeValue("-,75");
+    EXPECT_DOUBLE_EQ(box.value(), -0.75);
+}
+
 TEST_F(DoubleSpinBoxTest, TypingAValueOutsideTheRangeIsRejected)
 {
     box.setValue(3.0);
