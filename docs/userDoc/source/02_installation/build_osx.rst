@@ -76,7 +76,7 @@ with Homebrew:
     # FFTW (generation of the codelets with OCaml)
     brew install ocaml ocamlbuild ocaml-findlib ocaml-num
 
-    # optional: libgphoto2 for the plugin DslrRemote (test plugin)
+    # optional: libgphoto2 for the archived plugin DslrRemote (archive repository)
     brew install libgphoto2
 
 The following table shows which build tool is needed by which external:
@@ -231,7 +231,7 @@ for this:
     The script sets ``DYLD_FALLBACK_LIBRARY_PATH`` and not ``DYLD_LIBRARY_PATH``: the
     libraries in ``DYLD_LIBRARY_PATH`` are used instead of any library with the same file
     name, e.g. the ``libintl.8.dylib`` of the external GLib instead of the one of Homebrew's
-    gettext, which Homebrew's libgphoto2 (plugin DslrRemote) needs.
+    gettext, which Homebrew's libgphoto2 (archived plugin DslrRemote) needs.
 
     ``DYLD_FALLBACK_LIBRARY_PATH`` is only passed to programs started from this terminal (and not
     to protected system programs). An ``itom.app`` started from the Finder does not see

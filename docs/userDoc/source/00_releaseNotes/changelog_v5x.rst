@@ -46,5 +46,6 @@ itom
 Plugins
 -------
 
+* DslrRemote: the plugin was removed from the plugins repository and moved to the `archive repository <https://github.com/itom-project/archive>`_. It is no longer supported and no longer part of the itom setup. Use the plugin **DslrRemote2** instead.
 * FittingFilters: removed the optional, but never activated dependency to LAPACKE. The polynomial fits always solve the system of linear equations with the solve-command of OpenCV.
 * PclTools (version 2.0.0, incompatible change): the output parameter ``inliers`` of the fit filters (``pclFitModel``, ``pclFitModelDObj``, ``pclFitPlane``, ``pclFitLine``, ``pclFitCircle2D``, ``pclFitCircle3D``, ``pclFitSphere``, ``pclFitCylinder``, ``pclFitCone``) now contains the indices of the inliers in the input point cloud (as returned by PCL) instead of their number. The number of inliers is ``len(inliers)``.
