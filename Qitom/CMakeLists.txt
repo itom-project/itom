@@ -1085,6 +1085,8 @@ endif()
 
 #Link the DLLs of the external dependencies next to qitom.exe
 if(MSVC)
+    option(ITOM_LINK_EXTERNAL_DLLS "Link (or copy) the DLLs of the external dependencies next to qitom.exe. If OFF, itom has to be started by itom.bat / itomd.bat, and other DLLs can be used via the environment variable ITOM_3RDPARTY_PATH." ON)
+
     # Directory of the OpenCV DLLs: taken from the location of opencv_core,
     # since it depends on the OpenCV version (OpenCV 4: next to the
     # config in x64/vcNN; OpenCV 5: config in lib/cmake/opencv5, DLLs in x64/vcNN/bin).
@@ -1141,8 +1143,9 @@ if(MSVC)
         unset(_itom_external_install)
     endif()
 
-    # Link the DLLs of these directories next to qitom.exe, such that itom can be
-    # started directly (Explorer, debugger, ...).
+    # ITOM_LINK_EXTERNAL_DLLS = ON (default): link the DLLs of these directories next to
+    # qitom.exe, such that itom can be started directly (Explorer, debugger, ...).
+    # OFF: create the start script itom.bat / itomd.bat, that adds these directories to the PATH.
     get_filename_component(ITOM_APP_DIR "${CMAKE_CURRENT_BINARY_DIR}/.." ABSOLUTE)
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/../cmake/link_external_dlls.cmake.in
@@ -1150,7 +1153,7 @@ if(MSVC)
         @ONLY)
     add_custom_target(${target_name}_external_dlls
         COMMAND ${CMAKE_COMMAND} -DITOM_CONFIG=$<CONFIG> -P ${CMAKE_CURRENT_BINARY_DIR}/link_external_dlls.cmake
-        COMMENT "Link external DLLs next to qitom"
+        COMMENT "Provide external DLLs for qitom (ITOM_LINK_EXTERNAL_DLLS: ${ITOM_LINK_EXTERNAL_DLLS})"
         VERBATIM)
     add_dependencies(${target_name} ${target_name}_external_dlls)
 
