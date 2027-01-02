@@ -18,6 +18,14 @@ int main(int argc, char* argv[])
         qputenv("QT_QPA_PLATFORM", "offscreen");
     }
 
+#ifdef WIN32
+    // "offscreen" does not find any fonts on Windows and draws boxes instead of characters
+    if (!qEnvironmentVariableIsSet("QT_QPA_FONTDIR"))
+    {
+        qputenv("QT_QPA_FONTDIR", qgetenv("SystemRoot") + "/Fonts");
+    }
+#endif
+
     QApplication app(argc, argv);
 
     // every test gets a fresh settings file in a temporary directory

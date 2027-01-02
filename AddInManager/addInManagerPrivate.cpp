@@ -277,6 +277,50 @@ RetVal AddInManagerPrivate::registerPluginAsDeadPlugin(ito::AddInBase *addIn)
 
 
 //----------------------------------------------------------------------------------------------------------------------------------
+/** isAddInAlreadyLoaded
+*   @param [in] filename    absolute filename of the plugin library
+*   @return     true if a plugin library with the same filename has already been loaded from another folder
+*
+*   This is possible if there are several search paths for plugins. The first one is used, all others are
+*   marked as ignored in the plugin load status.
+*/
+bool AddInManagerPrivate::isAddInAlreadyLoaded(const QString &filename)
+{
+    const QString name = QFileInfo(filename).fileName();
+
+    foreach (const ito::PluginLoadStatus &status, m_pluginLoadStatus)
+    {
+        if (status.filename == filename || QFileInfo(status.filename).fileName().compare(name, Qt::CaseInsensitive) != 0)
+        {
+            continue;
+        }
+
+        bool loaded = true;
+
+        foreach (const auto &message, status.messages)
+        {
+            if (message.first & (plsfError | plsfIgnored | plsfRelDbg | plsfIncompatible))
+            {
+                loaded = false;
+                break;
+            }
+        }
+
+        if (loaded)
+        {
+            ito::PluginLoadStatus pls;
+            pls.filename = filename;
+            pls.messages.append(QPair<ito::PluginLoadStatusFlags, QString>(
+                plsfIgnored, tr("Library '%1' was ignored, since the plugin has already been loaded from '%2'.").arg(filename).arg(status.filename)));
+            m_pluginLoadStatus.append(pls);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
 /**
 *   @param filename
 *   @return RetVal
@@ -318,7 +362,7 @@ RetVal AddInManagerPrivate::loadAddIn(QString &filename)
         QFileInfo fileInfo(filename);
         QDir fileInfoDir = fileInfo.dir();
         fileInfoDir.cdUp();
-        if (language != "en_US" && fileInfoDir.absolutePath() == qApp->applicationDirPath() + "/plugins")
+        if (language != "en_US" && fileInfoDir.dirName() == "plugins")
         {
             QLocale localLanguage;
 
@@ -326,7 +370,7 @@ RetVal AddInManagerPrivate::loadAddIn(QString &filename)
             // In the last case, the default language of the operating system is used.
             if (language.compare("operatingsystem", Qt::CaseInsensitive) == 0)
             {
-                localLanguage = QLocale();
+                localLanguage = QLocale::system();
             }
             else
             {
@@ -353,8 +397,11 @@ RetVal AddInManagerPrivate::loadAddIn(QString &filename)
                     QCoreApplication::instance()->installTranslator(m_Translator.last());
                 }
             }
-            else
+            else if (
+                localLanguage.language() != QLocale::English &&
+                localLanguage.language() != QLocale::C)
             {
+                // English is the language of the source code: no translation file expected.
                 message = tr("Unable to find translation file.");
                 qDebug() << message;
                 pls.messages.append(QPair<ito::PluginLoadStatusFlags, QString>(plsfWarning, message));

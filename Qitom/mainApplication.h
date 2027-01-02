@@ -91,6 +91,7 @@ class MainApplication : public QObject
         QTranslator m_commonPlotTranslator;
         QTranslator m_widgetsTranslator;
         QTranslator m_addinmanagerTranslator;
+        QTranslator m_propertyEditorTranslator;
 
         QSplashScreen *m_pSplashScreen;
         QColor m_splashScreenTextColor;

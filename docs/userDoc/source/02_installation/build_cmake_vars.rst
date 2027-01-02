@@ -103,31 +103,40 @@ Environment Variables:
 
    Path to the fftw build folder (e.g. <FFTW_BuildFolder>).
 
-+-------------------+-------------------------------------------------------+
-| Env. Variable     | Description                                           |
-+===================+=======================================================+
-| **ITOM_SDK_ROOT** | |cmakelist_itom_sdk_root|                             |
-+-------------------+-------------------------------------------------------+
-| **QT_ROOT**       | |cmakelist_qt_root|                                   |
-+-------------------+-------------------------------------------------------+
-| **PYTHON_ROOT**   | |cmakelist_python_root|                               |
-+-------------------+-------------------------------------------------------+
-| **OPENCV_ROOT**   | |cmakelist_opencv_root|                               |
-+-------------------+-------------------------------------------------------+
-| **BOOST_ROOT**    | |cmakelist_boost_root|                                |
-+-------------------+-------------------------------------------------------+
-| **FLANN_ROOT**    | |cmakelist_flann_root|                                |
-+-------------------+-------------------------------------------------------+
-| **VTK_ROOT**      | |cmakelist_vtk_root|                                  |
-+-------------------+-------------------------------------------------------+
-| **EIGEN_ROOT**    | |cmakelist_eigen_root|                                |
-+-------------------+-------------------------------------------------------+
-| **PCL_ROOT**      | |cmakelist_pcl_root|                                  |
-+-------------------+-------------------------------------------------------+
-| **LIBUSB_ROOT**   | |cmakelist_libusb_root|                               |
-+-------------------+-------------------------------------------------------+
-| **FFTW_ROOT**     | |cmakelist_fftw_root|                                 |
-+-------------------+-------------------------------------------------------+
+.. |cmakelist_itom_3rdparty_path| replace::
+
+   Windows only, optional: directories of own 3rd party DLLs, separated by semicolons.
+   They are preferred to the external libraries of the build. Only considered by the start script
+   itom.bat / itomd.bat, that is created if **ITOM_LINK_EXTERNAL_DLLS** is OFF.
+   Not used in the default state (see :ref:`install-cmake-external-dlls`).
+
++------------------------+-------------------------------------------------------+
+| Env. Variable          | Description                                           |
++========================+=======================================================+
+| **ITOM_SDK_ROOT**      | |cmakelist_itom_sdk_root|                             |
++------------------------+-------------------------------------------------------+
+| **QT_ROOT**            | |cmakelist_qt_root|                                   |
++------------------------+-------------------------------------------------------+
+| **PYTHON_ROOT**        | |cmakelist_python_root|                               |
++------------------------+-------------------------------------------------------+
+| **OPENCV_ROOT**        | |cmakelist_opencv_root|                               |
++------------------------+-------------------------------------------------------+
+| **BOOST_ROOT**         | |cmakelist_boost_root|                                |
++------------------------+-------------------------------------------------------+
+| **FLANN_ROOT**         | |cmakelist_flann_root|                                |
++------------------------+-------------------------------------------------------+
+| **VTK_ROOT**           | |cmakelist_vtk_root|                                  |
++------------------------+-------------------------------------------------------+
+| **EIGEN_ROOT**         | |cmakelist_eigen_root|                                |
++------------------------+-------------------------------------------------------+
+| **PCL_ROOT**           | |cmakelist_pcl_root|                                  |
++------------------------+-------------------------------------------------------+
+| **LIBUSB_ROOT**        | |cmakelist_libusb_root|                               |
++------------------------+-------------------------------------------------------+
+| **FFTW_ROOT**          | |cmakelist_fftw_root|                                 |
++------------------------+-------------------------------------------------------+
+| **ITOM_3RDPARTY_PATH** | |cmakelist_itom_3rdparty_path|                        |
++------------------------+-------------------------------------------------------+
 
 Cmake Variables:
 ----------------
@@ -221,6 +230,13 @@ Cmake Variables:
    add the correct subfolder of its bin directory to the windows environment variables
    or copy the content to the executable directory of itom (where qitom.exe is finally located).
 
+.. |cmakelist_itom_link_external_dlls| replace::
+
+   Windows only. ON (default): the external libraries are copied into the directory of qitom.exe
+   (as hard links, if possible). OFF: the libraries are not copied, itom is started by the script itom.bat / itomd.bat.
+   Other libraries can then be used by the environment variable **ITOM_3RDPARTY_PATH**
+   (see :ref:`install-cmake-external-dlls`).
+
 .. note::
 
    The Qt version is not a CMake option: every itom release is built with exactly
@@ -256,4 +272,6 @@ Cmake Variables:
 | **CMAKE_BUILD_TYPE**       | |cmakelist_build_type|                     |
 +----------------------------+--------------------------------------------+
 | **VISUALLEAKDETECTOR_DIR** | |cmakelist_vld_dir|                        |
++----------------------------+--------------------------------------------+
+| **ITOM_LINK_EXTERNAL_DLLS**| |cmakelist_itom_link_external_dlls|        |
 +----------------------------+--------------------------------------------+

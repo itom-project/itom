@@ -211,6 +211,11 @@ p, li { white-space: pre-wrap; }
         <source>Line number (0 - 0, current: 0)</source>
         <translation>Zeilennummer (0 - 0, aktuell: 0)</translation>
     </message>
+    <message>
+        <location line="+13"/>
+        <source>Column (1 - 1, current: 1):</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DialogIconBrowser</name>
@@ -505,7 +510,7 @@ p, li { white-space: pre-wrap; }
         <translation></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+23"/>
         <source>Uninstall</source>
         <translation>Deinstallieren</translation>
     </message>
@@ -545,12 +550,22 @@ p, li { white-space: pre-wrap; }
         <translation>Nach Updates suchen</translation>
     </message>
     <message>
-        <location line="-64"/>
+        <location line="-77"/>
         <source>Filter Package Name...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+37"/>
+        <source>Check for updates and update all outdated packages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Update All...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+51"/>
         <source>Verify installed packages have compatible dependencies.</source>
         <translation>Kompatibilitätsabhängigkeiten installierter Pakete prüfen.</translation>
     </message>
@@ -1317,6 +1332,82 @@ li.checked::marker { content: &quot;\2612&quot;; }
     </message>
 </context>
 <context>
+    <name>EditorFileType</name>
+    <message>
+        <location filename="../helper/editorFileType.cpp" line="+219"/>
+        <source>Python</source>
+        <translation type="unfinished">Python</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>JSON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>YAML</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>XML / HTML</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>INI / Config</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Markdown / reStructuredText</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>CMake</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Batch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>All supported files (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+10"/>
+        <source>Python (*.py)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-9"/>
+        <location line="+17"/>
+        <source>Text files (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <location line="+17"/>
+        <source>All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>HelpTreeDockWidget</name>
     <message>
         <location filename="../ui/helpTreeDockWidget.ui" line="+20"/>
@@ -1766,7 +1857,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../python/pythonItom.cpp" line="+3471"/>
+        <location filename="../python/pythonItom.cpp" line="+3475"/>
         <source>Button must have a valid name.</source>
         <translation type="unfinished">Der Button muss einen gültigen Namen haben.</translation>
     </message>
@@ -2184,7 +2275,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="unfinished">Die Übersetzungsdatei &apos;%1&apos; kann nicht geladen werden. Diese Datei ist leer.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+15"/>
         <source>Unable to find translation file.</source>
         <translation type="unfinished">Übersetzungsdatei wurde nicht gefunden.</translation>
     </message>
@@ -2385,7 +2476,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
 </translation>
     </message>
     <message>
-        <location filename="../helper/IOHelper.cpp" line="+77"/>
+        <location filename="../helper/IOHelper.cpp" line="+78"/>
         <source>Itom Files</source>
         <translation type="unfinished">ITOM-Dateien</translation>
     </message>
@@ -2709,7 +2800,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="+423"/>
+        <location filename="../main.cpp" line="+424"/>
         <source>User Management</source>
         <translation type="unfinished">Benutzerverwaltung</translation>
     </message>
@@ -2719,7 +2810,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="unfinished">{Globaler Gültigkeitsbereich}</translation>
     </message>
     <message>
-        <location filename="../python/pythonJediRunner.cpp" line="+814"/>
+        <location filename="../python/pythonJediRunner.cpp" line="+827"/>
         <source>No reference or symbol found at cursor position</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2964,14 +3055,17 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location line="+7"/>
         <source>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;meta charset=&quot;utf-8&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;MS Shell Dlg 2&apos;; font-size:8.25pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;black --line-length 88 --quiet -&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation></translation>
+hr { height: 1px; border-width: 0; }
+li.unchecked::marker { content: &quot;\2610&quot;; }
+li.checked::marker { content: &quot;\2612&quot;; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Segoe UI&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-family:&apos;MS Shell Dlg 2&apos;; font-size:8pt;&quot;&gt;black --line-length 88 --quiet -&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>Exemplary default &lt;cmd&gt; for common modules:</source>
         <translation>Beispielhafte Standardwerte für &lt;cmd&gt; für beliebte Python-Module:</translation>
     </message>
@@ -3016,9 +3110,14 @@ p, li { white-space: pre-wrap; }
         <translation>isort --py 3 --profile black</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+29"/>
         <source>Run Test</source>
         <translation>Test ausführen</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Automatically format script on save (usually also before script execution)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3029,9 +3128,13 @@ p, li { white-space: pre-wrap; }
         <translation>Fenster</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Auto-completion enabled (requires Python packages jedi and parso)</source>
-        <translation>Autovervollständigung einschalten (hierfür sind die Python-Pakete jedi und parso notwendig)</translation>
+        <translation type="vanished">Autovervollständigung einschalten (hierfür sind die Python-Pakete jedi und parso notwendig)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Auto-completion enabled</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+42"/>
@@ -3064,7 +3167,12 @@ p, li { white-space: pre-wrap; }
         <translation>Tooltips anzeigen</translation>
     </message>
     <message>
-        <location line="-85"/>
+        <location line="+7"/>
+        <source>Completions are provided by the active language assistance backend (configured in Editor - General).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-92"/>
         <source>Threshold</source>
         <translation>Grenzwert</translation>
     </message>
@@ -3093,8 +3201,12 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <location line="+10"/>
+        <source>These features are provided by the active language assistance backend (configured in Editor - General). For Jedi, the Python packages jedi and parso are required.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>These features require the Python packages jedi and parso.</source>
-        <translation>Diese Features benötigen die Python-Pakete jedi und parso.</translation>
+        <translation type="vanished">Diese Features benötigen die Python-Pakete jedi und parso.</translation>
     </message>
     <message>
         <location line="-26"/>
@@ -3401,27 +3513,27 @@ Syntax, Style und weiteres wird geprüft  (hierfür wird das Python-Package &quo
 <context>
     <name>WidgetPropEditorGeneral</name>
     <message>
-        <location filename="../ui/widgetPropEditorGeneral.ui" line="+72"/>
+        <location filename="../ui/widgetPropEditorGeneral.ui" line="+129"/>
         <source>Indentation</source>
         <translation>Einzug</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Auto Indentation</source>
         <translation>Automatischer Einzug</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+14"/>
         <source>Show Indentation Guides</source>
         <translation>Einzugsmarker anzeigen</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-7"/>
         <source>Show Whitespace</source>
         <translation>Leerzeichen anzeigen</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+32"/>
         <source>Indentation Width</source>
         <translation>Einzugsgröße</translation>
     </message>
@@ -3439,7 +3551,7 @@ der einzelnen Zeilen an die aktuelle Cursor-Position anpassen.</translation>
         <translation>Modus für Zeilenende</translation>
     </message>
     <message>
-        <location line="-203"/>
+        <location line="-264"/>
         <source>Form</source>
         <translation>Fenster</translation>
     </message>
@@ -3464,18 +3576,43 @@ der einzelnen Zeilen an die aktuelle Cursor-Position anpassen.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+121"/>
         <source>Automatically strip trailing spaces in the current line after pressed return or enter</source>
         <translation>Leerzeichen und Tabs am Ende der aktuellen Zeile löschen sobald
 Return oder Enter gedrückt wurde.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-7"/>
         <source>Use Tabs for Indentation</source>
         <translation>Tabs als Einzug verwenden</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="-86"/>
+        <source>Language Assistance Backend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>ZubanLS (recommended)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Jedi (legacy fallback)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>ZubanLS executable path (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>ZubanLS runs as external language server process. If unavailable, itom automatically falls back to Jedi. Jedi requires the Python packages jedi and parso.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+104"/>
         <source>Cut, Copy, Paste Behaviour</source>
         <translation>Verhalten beim Kopieren, Ausschneiden und Einfügen</translation>
     </message>
@@ -3532,9 +3669,13 @@ Sie kann individuell überschrieben werden, wenn die automatische Ermittlung akt
         <translation type="unfinished">Fenster</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Go to definition and assignment enabled (requires Python packages jedi and parso)</source>
-        <translation type="unfinished">Gehe zu Definition und Zuweisung aktivieren (hierfür sind die Python-Pakete jedi und parso notwendig)</translation>
+        <translation type="obsolete">Gehe zu Definition und Zuweisung aktivieren (hierfür sind die Python-Pakete jedi und parso notwendig)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Go to definition and assignment enabled</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+9"/>
@@ -3583,8 +3724,12 @@ Sie kann individuell überschrieben werden, wenn die automatische Ermittlung akt
     </message>
     <message>
         <location line="+11"/>
+        <source>Press F12 to goto definition of word under the current cursor position. The result is provided by the active language assistance backend (configured in Editor - General). For Jedi, the Python packages jedi and parso are required.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Press F12 to goto definition of word under the current cursor position</source>
-        <translation type="unfinished">Mit F12 gelangt man zur Definition des sich unter dem aktuellen Cursor befindlichen Ausdrucks</translation>
+        <translation type="obsolete">Mit F12 gelangt man zur Definition des sich unter dem aktuellen Cursor befindlichen Ausdrucks</translation>
     </message>
 </context>
 <context>
@@ -3668,6 +3813,16 @@ Sie kann individuell überschrieben werden, wenn die automatische Ermittlung akt
         <location line="+7"/>
         <source>No Elide (the original names are shown, but arrows appear if too many tabs are opened)</source>
         <translation type="unfinished">Nicht (der volle Name wird angezeigt, bei zu vielen Sktips erscheinen Pfeile)</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Other Text Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>File suffixes (separated by space or comma) of text-like files, that can be opened in the script editor with a suffix specific syntax highlighting. Python files are always supported.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4160,6 +4315,21 @@ transparent anzeigen</translation>
         <location line="+5"/>
         <source>icon theme for dark background</source>
         <translation>Icon-Motiv für dunkle Hintergründe</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>refined classic icons, auto selection based on base color of stylesheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>refined classic icons for bright background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>refined classic icons for dark background</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+11"/>
@@ -4803,7 +4973,7 @@ Message: %1</source>
 <context>
     <name>ito::AbstractDockWidget</name>
     <message>
-        <location filename="../widgets/abstractDockWidget.cpp" line="+116"/>
+        <location filename="../widgets/abstractDockWidget.cpp" line="+117"/>
         <source>Stay On Top</source>
         <translation>Im Vordergrund anzeigen</translation>
     </message>
@@ -5062,7 +5232,7 @@ Message: %1</source>
 <context>
     <name>ito::CodeCompletionMode</name>
     <message>
-        <location filename="../codeEditor/modes/codeCompletion.cpp" line="+897"/>
+        <location filename="../codeEditor/modes/codeCompletion.cpp" line="+968"/>
         <source>...</source>
         <translation>...</translation>
     </message>
@@ -5088,7 +5258,7 @@ Message: %1</source>
 <context>
     <name>ito::ConsoleWidget</name>
     <message>
-        <location filename="../widgets/consoleWidget.cpp" line="+1141"/>
+        <location filename="../widgets/consoleWidget.cpp" line="+1146"/>
         <location line="+15"/>
         <source>Python is not available</source>
         <translation>Python ist nicht verfügbar</translation>
@@ -5100,7 +5270,7 @@ Message: %1</source>
         <translation>Skript wird ausgeführt</translation>
     </message>
     <message>
-        <location line="+1136"/>
+        <location line="+1171"/>
         <source>&amp;Undo</source>
         <translation>&amp;Rückgängig</translation>
     </message>
@@ -5348,15 +5518,15 @@ Message: %1</source>
 <context>
     <name>ito::DialogAboutQItom</name>
     <message>
-        <location filename="../ui/dialogAbout.cpp" line="+45"/>
+        <location filename="../ui/dialogAbout.cpp" line="+47"/>
         <location line="+82"/>
+        <location line="+18"/>
         <location line="+15"/>
-        <location line="+14"/>
         <source>Could not load file %1. Reason: %2.</source>
         <translation>Die Datei &apos;%1&apos; kann nicht geladen werden. Grund: %2.</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+94"/>
         <source>copy</source>
         <translation>Kopieren</translation>
     </message>
@@ -5390,6 +5560,11 @@ Message: %1</source>
         <location line="+1"/>
         <source>Character number (0 - %1, current: %2):</source>
         <translation>Zeichennummer (1 - %1, aktuell: %2):</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Column (1 - %1, current: %2):</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5496,7 +5671,7 @@ Message: %1</source>
 <context>
     <name>ito::DialogPipManager</name>
     <message>
-        <location filename="../ui/dialogPipManager.cpp" line="+123"/>
+        <location filename="../ui/dialogPipManager.cpp" line="+126"/>
         <source>Python initialization error</source>
         <translation>Inizialisierungsfehler von Python</translation>
     </message>
@@ -5506,7 +5681,7 @@ Message: %1</source>
         <translation type="unfinished">In der Ini-Datei des aktuellen itom-Benutzers wurde ein Proxy-Server ohne Passwort angelegt. Bitte unter den Pip-Einstellungen (siehe unten) den Proxy erneut angeben.</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+293"/>
         <source>Abort</source>
         <translation>Abbruch</translation>
     </message>
@@ -5516,7 +5691,28 @@ Message: %1</source>
         <translation>Der Pip-Prozess läuft bereits. Soll dieser abgebrochen werden?</translation>
     </message>
     <message>
-        <location line="+85"/>
+        <location line="+112"/>
+        <source>The following packages are installed in editable (development) mode and are not updated: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+9"/>
+        <source>Update all packages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>All packages are up to date.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Updates are available for %1 package(s). Do you want to update them now?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+83"/>
         <source>Pip Manager</source>
         <translation>Pip-Manager</translation>
     </message>
@@ -5541,7 +5737,7 @@ It is also possible to directly start the package manager by calling the itom ap
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+52"/>
         <location line="+7"/>
         <location line="+25"/>
         <location line="+7"/>
@@ -5698,12 +5894,12 @@ Message: %1</source>
 <context>
     <name>ito::DialogProperties</name>
     <message>
-        <location filename="../ui/dialogProperties.cpp" line="+65"/>
+        <location filename="../ui/dialogProperties.cpp" line="+64"/>
         <source>Properties</source>
         <translation>Optionen</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+125"/>
         <source>Editor</source>
         <translation>Editor</translation>
     </message>
@@ -6079,7 +6275,7 @@ Message: %1</source>
 <context>
     <name>ito::DialogReplace</name>
     <message>
-        <location filename="../ui/dialogReplace.cpp" line="+286"/>
+        <location filename="../ui/dialogReplace.cpp" line="+287"/>
         <source>Show Options</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6469,12 +6665,12 @@ Sind Sie sicher?</translation>
 <context>
     <name>ito::FileSystemDockWidget</name>
     <message>
-        <location filename="../widgets/fileSystemDockWidget.cpp" line="+120"/>
+        <location filename="../widgets/fileSystemDockWidget.cpp" line="+122"/>
         <source>Filter:</source>
         <translation>Filter:</translation>
     </message>
     <message>
-        <location line="+229"/>
+        <location line="+241"/>
         <source>F2</source>
         <translation></translation>
     </message>
@@ -6489,29 +6685,29 @@ Sind Sie sicher?</translation>
         <translation></translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+316"/>
         <source>Directory &apos;%1&apos; does not exist!</source>
         <translation>Verzeichnis &apos;%1&apos; existiert nicht!</translation>
     </message>
     <message>
-        <location line="-600"/>
+        <location line="-627"/>
         <source>Last used directories</source>
         <translation>Zuletzt verwendete Verzeichnisse</translation>
     </message>
     <message>
-        <location line="+282"/>
+        <location line="+294"/>
         <source>Rename</source>
         <translation>Umbenennen</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+657"/>
+        <location line="+697"/>
         <location line="+13"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location line="-668"/>
+        <location line="-708"/>
         <source>Cut</source>
         <translation>Ausschneiden</translation>
     </message>
@@ -6526,22 +6722,22 @@ Sind Sie sicher?</translation>
         <translation>Einfügen</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+45"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location line="-67"/>
+        <location line="-72"/>
         <source>Open New Folder</source>
         <translation>Neues Verzeichnis öffnen</translation>
     </message>
     <message>
-        <location line="-203"/>
+        <location line="-215"/>
         <source>file name filters (semicolon or space separated list)</source>
         <translation>Dateinamen der Filter (mit Semikolon oder Leerzeichen separierte Liste)</translation>
     </message>
     <message>
-        <location line="+205"/>
+        <location line="+217"/>
         <source>Change To Parent Folder</source>
         <translation>Zum übergeordneten Verzeichnis wechseln</translation>
     </message>
@@ -6581,17 +6777,17 @@ Sind Sie sicher?</translation>
         <translation>Neue Python-Datei erstellen</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+56"/>
         <source>File System</source>
         <translation>Dateisystem</translation>
     </message>
     <message>
-        <location line="+360"/>
+        <location line="+370"/>
         <source>Select base directory</source>
         <translation>Aktuelles Stammverzeichnis auswählen</translation>
     </message>
     <message>
-        <location line="+233"/>
+        <location line="+258"/>
         <source>the selected items</source>
         <translation>der ausgewählte Eintrag</translation>
     </message>
@@ -6954,18 +7150,18 @@ Sind Sie sicher?</translation>
 <context>
     <name>ito::IOHelper</name>
     <message>
-        <location filename="../helper/IOHelper.cpp" line="+92"/>
-        <location line="+898"/>
+        <location filename="../helper/IOHelper.cpp" line="+88"/>
+        <location line="+905"/>
         <source>Multiple plugins</source>
         <translation type="unfinished">Multiple Plugins</translation>
     </message>
     <message>
-        <location line="-898"/>
+        <location line="-905"/>
         <source>Multiple plugins provide methods to load the file of type &apos;%1&apos;. Please choose one.</source>
         <translation type="unfinished">Multiple Plugins unterstüzen Methoden um Dateien des Typs &apos;%1&apos; zu laden. Bitte einen auswählen.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+35"/>
         <source>File &apos;%1&apos; could not be opened with registered external application</source>
         <translation>Die Datei &apos;%1&apos; konnte nicht mit der verknüpften externen Anwendung geöffnet werden</translation>
     </message>
@@ -7055,23 +7251,23 @@ Sind Sie sicher?</translation>
         <translation>itom Datencontainer (*.idc)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+20"/>
         <source>Itom Data Collection (*.idc)</source>
         <translation>itom Datencontainer (*.idc)</translation>
     </message>
     <message>
-        <location line="-4"/>
-        <location line="+4"/>
+        <location line="-20"/>
+        <location line="+20"/>
         <source>Matlab Matrix (*.mat)</source>
         <translation>Matlab-Matrizen (*.mat)</translation>
     </message>
     <message>
-        <location line="-1079"/>
+        <location line="-1102"/>
         <source>File %1 does not exist</source>
         <translation>Die Datei &apos;%1&apos; existiert nicht</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+106"/>
         <source>Error</source>
         <translation>Fehler</translation>
     </message>
@@ -7197,63 +7393,38 @@ Sind Sie sicher?</translation>
         <translation>Eigene Schnittstellen (*.ui)</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+14"/>
+        <source>Text Files (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+104"/>
         <source>All Files (*.*)</source>
         <translation>Alle Dateien (*.*)</translation>
     </message>
     <message>
-        <location line="+227"/>
-        <location line="+32"/>
         <source>UTF-16BE (not recommended for Python scripts)</source>
-        <translation>UTF-16BE (nicht empfohlen für Python-Skripte)</translation>
+        <translation type="vanished">UTF-16BE (nicht empfohlen für Python-Skripte)</translation>
     </message>
     <message>
-        <location line="-24"/>
-        <location line="+32"/>
         <source>UTF-16LE (not recommended for Python scripts)</source>
-        <translation>UTF-16LE (nicht empfohlen für Python-Skripte)</translation>
+        <translation type="vanished">UTF-16LE (nicht empfohlen für Python-Skripte)</translation>
     </message>
     <message>
-        <location line="-24"/>
-        <location line="+32"/>
         <source>UTF-32BE (not recommended for Python scripts)</source>
-        <translation>UTF-32BE (nicht empfohlen für Python-Skripte)</translation>
+        <translation type="vanished">UTF-32BE (nicht empfohlen für Python-Skripte)</translation>
     </message>
     <message>
-        <location line="-24"/>
-        <location line="+32"/>
         <source>UTF-32LE (not recommended for Python scripts)</source>
-        <translation>UTF-32LE (nicht empfohlen für Python-Skripte)</translation>
+        <translation type="vanished">UTF-32LE (nicht empfohlen für Python-Skripte)</translation>
     </message>
     <message>
-        <location line="+10"/>
-        <source>UTF-16BE BOM</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>UTF-16LE BOM</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location line="+7"/>
         <source>UTF-32BE with BOM (not recommended for Python scripts)</source>
-        <translation>UTF-32BE mot BOM (nicht empfohlen für Python-Skripte)</translation>
+        <translation type="vanished">UTF-32BE mot BOM (nicht empfohlen für Python-Skripte)</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>UTF-32BE BOM</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location line="+7"/>
         <source>UTF-32LE with BOM (not recommended for Python scripts)</source>
-        <translation>UTF-32LE mit BOM (nicht empfohlen für Python-Skripte)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>UTF-32LE BOM</source>
-        <translation></translation>
+        <translation type="vanished">UTF-32LE mit BOM (nicht empfohlen für Python-Skripte)</translation>
     </message>
 </context>
 <context>
@@ -7296,6 +7467,19 @@ Sind Sie sicher?</translation>
     </message>
 </context>
 <context>
+    <name>ito::JediLanguageServer</name>
+    <message>
+        <location filename="../languageServer/jediLanguageServer.cpp" line="+52"/>
+        <source>The jedi runner is not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The python package jedi could not be loaded.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ito::LastCommandDockWidget</name>
     <message>
         <location filename="../widgets/lastCommandDockWidget.cpp" line="+199"/>
@@ -7306,47 +7490,47 @@ Sind Sie sicher?</translation>
 <context>
     <name>ito::MainApplication</name>
     <message>
-        <location filename="../mainApplication.cpp" line="+557"/>
+        <location filename="../mainApplication.cpp" line="+636"/>
         <source>load translations...</source>
         <translation>Übersetzungen werden geladen...</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+84"/>
         <source>load themes and styles...</source>
         <translation>Themen und Stile werden geladen...</translation>
     </message>
     <message>
-        <location line="+125"/>
+        <location line="+152"/>
         <source>load process organizer...</source>
         <translation>&apos;Process Organizer&apos; wird geladen...</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>scan and load plugins...</source>
         <translation>Plugins werden gescannt und geladen...</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+20"/>
         <source>start python...</source>
         <translation>Python wird gestartet...</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+58"/>
         <source>load main window...</source>
         <translation>Hauptfenster wird geladen...</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+33"/>
         <source>Incompatible designer plugins</source>
         <translation>Inkompatible Designer-Plugins</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+8"/>
         <source>load ui organizer...</source>
         <translation>&apos;UI Organizer&apos; wird geladen...</translation>
     </message>
     <message>
-        <location line="+335"/>
+        <location line="+387"/>
         <source>Don&apos;t ask again.</source>
         <translation>Nicht erneut nachfragen.</translation>
     </message>
@@ -7356,12 +7540,12 @@ Sind Sie sicher?</translation>
         <translation>Dieses Verhalten kann erneut im Eigenschaften-Dialog geändert werden.</translation>
     </message>
     <message>
-        <location line="-350"/>
+        <location line="-412"/>
         <source>scan and load designer widgets...</source>
         <translation>&apos;Designer Widgets&apos; werden gescannt und geladen...</translation>
     </message>
     <message>
-        <location line="-525"/>
+        <location line="-596"/>
         <source>Version %1</source>
         <translation>Version %1</translation>
     </message>
@@ -7376,29 +7560,29 @@ Sind Sie sicher?</translation>
         <translation>32 bit</translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+604"/>
         <source>The &apos;designer&apos; folder contains incompatible designer plugins. The load of itom or subsequent ui&apos;s might fail if these files are not removed or updated: 
 
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+31"/>
         <source>load script editor organizer...</source>
         <translation>&apos;Script Editor Organizer&apos; wird geladen...</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+114"/>
         <source>execute startup scripts...</source>
         <translation>Startskripts werden ausgeführt...</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+51"/>
         <source>scan and run scripts in autostart folder...</source>
         <translation>Skripts im Autostartordner werden gescannt und ausgeführt...</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+187"/>
         <source>Do you really want to exit the application?</source>
         <translation>Soll itom wirklich beendet werden?</translation>
     </message>
@@ -7406,12 +7590,12 @@ Sind Sie sicher?</translation>
 <context>
     <name>ito::MainWindow</name>
     <message>
-        <location filename="../widgets/mainWindow.cpp" line="+134"/>
+        <location filename="../widgets/mainWindow.cpp" line="+137"/>
         <source>itom</source>
         <translation>itom</translation>
     </message>
     <message>
-        <location line="+85"/>
+        <location line="+91"/>
         <source>Breakpoints</source>
         <translation>Haltepunkte</translation>
     </message>
@@ -7421,12 +7605,12 @@ Sind Sie sicher?</translation>
         <translation>Dateisystem</translation>
     </message>
     <message>
-        <location line="-71"/>
+        <location line="-77"/>
         <source>itom (x64)</source>
         <translation></translation>
     </message>
     <message>
-        <location line="+128"/>
+        <location line="+134"/>
         <source>Call Stack</source>
         <translation>Aufrufliste</translation>
     </message>
@@ -7446,7 +7630,7 @@ Sind Sie sicher?</translation>
         <translation></translation>
     </message>
     <message>
-        <location line="+522"/>
+        <location line="+631"/>
         <source>Ln %1, Col %2, %3 </source>
         <translation>Zeile %1, Spalte %2, %3 </translation>
     </message>
@@ -7461,7 +7645,17 @@ Sind Sie sicher?</translation>
         <translation type="unfinished">Protokoll speichern...</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+22"/>
+        <source>Reset Layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Restores the default position and visibility of all toolboxes and toolbars.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+43"/>
         <source>Continue</source>
         <translation>Fortsetzen</translation>
     </message>
@@ -7516,7 +7710,7 @@ Sind Sie sicher?</translation>
         <translation>Plots</translation>
     </message>
     <message>
-        <location line="+222"/>
+        <location line="+232"/>
         <source>No Opened Scripts</source>
         <translation>Kein geöffnetes Skript</translation>
     </message>
@@ -7526,7 +7720,7 @@ Sind Sie sicher?</translation>
         <translation>Python wird ausgeführt</translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="+155"/>
         <source>Open File</source>
         <translation>Datei öffnen</translation>
     </message>
@@ -7581,12 +7775,12 @@ Sind Sie sicher?</translation>
         <translation>Ein benutzerdefiniertes Menu mit dem Handle &apos;%1&apos; konnte nicht gefunden werden</translation>
     </message>
     <message>
-        <location line="+231"/>
+        <location line="+233"/>
         <source>There is no python code associated with this action.</source>
         <translation>Für diese Komponente wurde kein Python-Code hinterlegt.</translation>
     </message>
     <message>
-        <location line="-1730"/>
+        <location line="-1748"/>
         <source>New Script...</source>
         <translation>Neues Skript...</translation>
     </message>
@@ -7616,12 +7810,12 @@ Sind Sie sicher?</translation>
         <translation>Über itom...</translation>
     </message>
     <message>
-        <location line="-758"/>
+        <location line="-867"/>
         <source>Command History</source>
         <translation>Befehlsliste</translation>
     </message>
     <message>
-        <location line="+768"/>
+        <location line="+877"/>
         <source>Loaded Plugins...</source>
         <translation>Geladene Plugins...</translation>
     </message>
@@ -7641,7 +7835,7 @@ Sind Sie sicher?</translation>
         <translation>Alle ausgedockten Plots anzeigen</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+9"/>
         <source>Minimize All Floatable Figures</source>
         <translation>Alle ausgedockten Plots minimieren</translation>
     </message>
@@ -7721,18 +7915,18 @@ Sind Sie sicher?</translation>
         <translation>Module neuladen</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>No Entries</source>
         <translation>Kein Eintrag</translation>
     </message>
     <message>
         <location line="+37"/>
-        <location line="+123"/>
+        <location line="+132"/>
         <source>Instance of UiOrganizer not available</source>
         <translation>Die Instanz des UiOrganizers ist nicht verfügbar</translation>
     </message>
     <message>
-        <location line="-107"/>
+        <location line="-116"/>
         <source>No Figures Available</source>
         <translation>Kein Plot verfügbar</translation>
     </message>
@@ -7742,27 +7936,27 @@ Sind Sie sicher?</translation>
         <translation>Toolboxen</translation>
     </message>
     <message>
-        <location line="-172"/>
+        <location line="-173"/>
         <source>Script</source>
         <translation>Skript</translation>
     </message>
     <message>
-        <location line="+899"/>
+        <location line="+910"/>
         <source>The button (%1) could not be found.</source>
         <translation>Der Button (%1) konnte nicht gefunden werden.</translation>
     </message>
     <message>
-        <location line="+653"/>
+        <location line="+655"/>
         <source>The UI designer (Qt designer) could not be started (%1).</source>
         <translation>Der UI-Designer (QT-Designer) konnte nicht geöffnet werden (%1).</translation>
     </message>
     <message>
-        <location line="-1529"/>
+        <location line="-1542"/>
         <source>Help</source>
         <translation>Hilfe</translation>
     </message>
     <message>
-        <location line="-967"/>
+        <location line="-1081"/>
         <source>Bookmarks</source>
         <translation>Lesezeichen</translation>
     </message>
@@ -7772,13 +7966,13 @@ Sind Sie sicher?</translation>
         <translation>Pugin-Hilfeansicht</translation>
     </message>
     <message>
-        <location line="+160"/>
+        <location line="+169"/>
         <source>Python could not be started. itom cannot be used in the desired way. 
 Start itom again with the argument &apos;log&apos; and look-up the error message in the file itomlog.txt.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+576"/>
+        <location line="+681"/>
         <source>Plugin Help Viewer...</source>
         <translation>Pugin-Hilfeansicht...</translation>
     </message>
@@ -7803,7 +7997,7 @@ Start itom again with the argument &apos;log&apos; and look-up the error message
         <translation></translation>
     </message>
     <message>
-        <location line="+431"/>
+        <location line="+441"/>
         <source>User: %1   </source>
         <translation>Benutzer: %1   </translation>
     </message>
@@ -7818,7 +8012,7 @@ Start itom again with the argument &apos;log&apos; and look-up the error message
         <translation>Fertig</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+219"/>
         <source>The file &apos;%s&apos; is not a valid help collection file or does not exist.</source>
         <translation>Die Datei &apos;%s&apos; ist keine gültige &quot;help collection&quot;-Datei oder existiert nicht.</translation>
     </message>
@@ -7893,7 +8087,7 @@ Start itom again with the argument &apos;log&apos; and look-up the error message
         <translation>Aktuelles Verzeichnis: %1</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+31"/>
         <source>Python is not available. This action cannot be executed.</source>
         <translation>Python ist nicht verfügbar. Diese Anwendung kann nicht ausgeführt werden.</translation>
     </message>
@@ -8144,7 +8338,7 @@ Start itom again with the argument &apos;log&apos; and look-up the error message
 <context>
     <name>ito::PipManager</name>
     <message>
-        <location filename="../models/pipManager.cpp" line="+55"/>
+        <location filename="../models/pipManager.cpp" line="+62"/>
         <source>Name</source>
         <translation></translation>
     </message>
@@ -8184,7 +8378,7 @@ Start itom again with the argument &apos;log&apos; and look-up the error message
         <translation>Lizenz</translation>
     </message>
     <message>
-        <location line="+179"/>
+        <location line="+192"/>
         <source>The itom subdirectory of Python &apos;%s&apos; is not existing.
 Please change setting in the property dialog of itom.</source>
         <translation type="unfinished">Das itom-Unterverzeichnis von Python &apos;%s&apos; existiert nicht.
@@ -8232,7 +8426,7 @@ or correct the base directory in the preferences dialog of itom.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+129"/>
+        <location line="+162"/>
         <source>up to date</source>
         <translation>aktuell</translation>
     </message>
@@ -8247,7 +8441,7 @@ or correct the base directory in the preferences dialog of itom.</source>
         <translation>unbekannt</translation>
     </message>
     <message>
-        <location line="+439"/>
+        <location line="+452"/>
         <source>Could not start python pip
 </source>
         <translation>Python-Pip kann nicht gestartet werden</translation>
@@ -8279,21 +8473,27 @@ or correct the base directory in the preferences dialog of itom.</source>
 </source>
         <translation>Python-Pip ist bei der Ausführung abgestürzt</translation>
     </message>
+    <message>
+        <location line="+302"/>
+        <source>Could not get the package details via packageDetails.py. Use pip show instead.
+</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ito::PyCodeFormatter</name>
     <message>
-        <location filename="../codeEditor/pyCodeFormatter.cpp" line="+208"/>
+        <location filename="../codeEditor/pyCodeFormatter.cpp" line="+231"/>
         <source>The code formatter is running...</source>
         <translation>Die Code-Formatierung wird ausgeführt...</translation>
     </message>
     <message>
-        <location line="-30"/>
+        <location line="-38"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location line="-56"/>
+        <location line="-60"/>
         <source>Run isort to sort import statements...</source>
         <translation>isort ausführen um import Befehle zu sortieren...</translation>
     </message>
@@ -8308,7 +8508,7 @@ or correct the base directory in the preferences dialog of itom.</source>
         <translation>Pfad zur Python-Anwendung nicht verfügbar</translation>
     </message>
     <message>
-        <location line="+148"/>
+        <location line="+164"/>
         <source>The code formatter could not be started. Maybe you do not have enough user rights.</source>
         <translation>Die automatische Code Formatierung konnte nicht gestartet werden. Vielleicht sind nicht ausreichend Benutzerrechte vorhanden.</translation>
     </message>
@@ -8323,7 +8523,7 @@ or correct the base directory in the preferences dialog of itom.</source>
         <translation>Der aktive Code-Formatierungs-Prozess wurde mit einem Fehler beendet (Code: %1).</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+81"/>
         <source>The imports sorting could not be started. Maybe you do not have enough user rights.</source>
         <translation>Das Sortieren der import Befehle konnte nicht gestartet werden. Möglicherweise fehlen ausreichende Nutzerrechte.</translation>
     </message>
@@ -8351,7 +8551,7 @@ or correct the base directory in the preferences dialog of itom.</source>
 <context>
     <name>ito::PyCodeReferenceRenamer</name>
     <message>
-        <location filename="../codeEditor/pyCodeReferenceRenamer.cpp" line="+62"/>
+        <location filename="../codeEditor/pyCodeReferenceRenamer.cpp" line="+64"/>
         <source>Rename reference</source>
         <translation type="unfinished">Bezug umbenennen</translation>
     </message>
@@ -8381,12 +8581,27 @@ or correct the base directory in the preferences dialog of itom.</source>
         <translation type="unfinished">Folgende Verweise werden geändert:</translation>
     </message>
     <message>
-        <location line="+99"/>
         <source>Python module Jedi is not available or could not be loaded. The rename feature will be disabled.</source>
-        <translation type="unfinished">Das Pythonmodul Jedi ist nicht verfügbar oder konnte nicht geladen werden. Die Umbenennungsfunktion wurde deaktiviert.</translation>
+        <translation type="obsolete">Das Pythonmodul Jedi ist nicht verfügbar oder konnte nicht geladen werden. Die Umbenennungsfunktion wurde deaktiviert.</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+72"/>
+        <location line="+89"/>
+        <source>No language server (Jedi or ZubanLS) is available. The rename feature will be disabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-80"/>
+        <source>Rename</source>
+        <translation type="unfinished">Umbenennen</translation>
+    </message>
+    <message>
+        <location line="+69"/>
+        <source>The language server is not ready. The rename feature is currently not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+50"/>
         <source>Rename error</source>
         <translation type="unfinished">Umbenennungsfehler</translation>
     </message>
@@ -8439,7 +8654,7 @@ Soll dennoch fortgesetzt werden?</translation>
 <context>
     <name>ito::PyGotoAssignmentMode</name>
     <message>
-        <location filename="../codeEditor/modes/pyGotoAssignment.cpp" line="+82"/>
+        <location filename="../codeEditor/modes/pyGotoAssignment.cpp" line="+85"/>
         <source>Go To Definition</source>
         <translation>Gehe zu Definition</translation>
     </message>
@@ -8461,18 +8676,18 @@ Soll dennoch fortgesetzt werden?</translation>
     </message>
     <message>
         <location line="+124"/>
-        <location line="+203"/>
+        <location line="+259"/>
         <source>No definition found</source>
         <translation type="unfinished">Es wurde keine Definition gefunden</translation>
     </message>
     <message>
-        <location line="-203"/>
-        <location line="+203"/>
+        <location line="-259"/>
+        <location line="+259"/>
         <source>No definition could be found.</source>
         <translation type="unfinished">Es wurde keine Definition gefunden.</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+87"/>
         <source>Choose a definition</source>
         <translation type="unfinished">Eine Definition auswählen</translation>
     </message>
@@ -8495,7 +8710,7 @@ Soll dennoch fortgesetzt werden?</translation>
 <context>
     <name>ito::PythonEngine</name>
     <message>
-        <location filename="../python/pythonEngine.cpp" line="+1409"/>
+        <location filename="../python/pythonEngine.cpp" line="+1421"/>
         <source>Python not initialized</source>
         <translation type="unfinished">Python ist nicht inizialisiert</translation>
     </message>
@@ -8533,19 +8748,19 @@ Soll dennoch fortgesetzt werden?</translation>
         <translation type="unfinished">Fehler beim Löschen aller Haltepunkte im ITO-Debugger.</translation>
     </message>
     <message>
-        <location line="+3029"/>
+        <location line="+2981"/>
         <source>It is not allowed to save a variable in modes pyStateRunning, pyStateDebugging or pyStateDebuggingWaitingButBusy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+111"/>
-        <location line="+1058"/>
+        <location line="+1080"/>
         <location line="+108"/>
         <source>It is not allowed to pickle a variable in modes pyStateRunning, pyStateDebugging or pyStateDebuggingWaitingButBusy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1132"/>
+        <location line="-1154"/>
         <location line="+33"/>
         <source>Could not save dataObject since it is not available.</source>
         <translation type="unfinished"></translation>
@@ -8578,7 +8793,7 @@ Soll dennoch fortgesetzt werden?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-5610"/>
+        <location line="-5562"/>
         <source>Settings value Python::pyHome has not been set as Python Home directory since it does not exist:  %s</source>
         <translation type="unfinished">Der unter &apos;Python::pyHome&apos; eingestellte Wert wurde nicht als Python-Verzeichnis gesetzt, da dieses Verzeichnis nicht existiert: %s</translation>
     </message>
@@ -8666,7 +8881,7 @@ Soll dennoch fortgesetzt werden?</translation>
         <translation type="unfinished">Datei konnte nicht im &quot;ReadOnly&quot;-Modus geöffnet werden</translation>
     </message>
     <message>
-        <location line="+872"/>
+        <location line="+818"/>
         <source>Adding breakpoint to file &apos;%s&apos;, line %i failed in Python debugger (invalid breakpoint id).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8712,7 +8927,7 @@ Soll dennoch fortgesetzt werden?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2371"/>
+        <location line="+2377"/>
         <source>Variables cannot be saved since dictionary is not available</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8762,7 +8977,7 @@ Soll dennoch fortgesetzt werden?</translation>
         <translation type="unfinished">Das Objekt &apos;%1&apos; existiert nicht im Workspace.</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+175"/>
         <source>Variable name &apos;%1&apos; already exists in dictionary</source>
         <translation type="unfinished">Der Variablenname &apos;%1&apos; existiert bereis im Dictionary</translation>
     </message>
@@ -8773,9 +8988,9 @@ Soll dennoch fortgesetzt werden?</translation>
         <translation type="unfinished">Es ist nicht möglich Python-Module anzufordern während Python ausgeführt wird</translation>
     </message>
     <message>
-        <location line="-288"/>
-        <location line="+21"/>
-        <location line="+208"/>
+        <location line="-310"/>
+        <location line="+32"/>
+        <location line="+219"/>
         <location line="+75"/>
         <source>The script itomFunctions.py is not available</source>
         <translation type="unfinished">Das Skript &apos;itomFunctions.py&apos; ist nicht verfügbar</translation>
@@ -8829,12 +9044,12 @@ Soll dennoch fortgesetzt werden?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1573"/>
+        <location line="-1595"/>
         <source>Given value is empty. No save to matlab possible.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-5177"/>
+        <location line="-5129"/>
         <source>The itom subdirectory of Python &apos;%s&apos; does not exist.
 Please change setting in the property dialog of itom.</source>
         <translation type="unfinished"></translation>
@@ -8911,7 +9126,7 @@ Numpy load error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+349"/>
+        <location line="+295"/>
         <location line="+10"/>
         <source>Adding breakpoint to file &apos;%1&apos;, line %2 failed in Python debugger.</source>
         <translation type="unfinished"></translation>
@@ -8922,7 +9137,7 @@ Numpy load error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2682"/>
+        <location line="+2688"/>
         <source>could not save dataObject since it is not available.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8938,7 +9153,7 @@ Numpy load error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+164"/>
         <source>It is not allowed to register an AddIn-instance in modes pyStateRunning, pyStateDebugging or pyStateDebuggingWaitingButBusy</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9019,7 +9234,7 @@ Numpy load error: %1</source>
 <context>
     <name>ito::PythonJediRunner</name>
     <message>
-        <location filename="../python/pythonJediRunner.cpp" line="-695"/>
+        <location filename="../python/pythonJediRunner.cpp" line="-708"/>
         <source>Auto completion, calltips, goto definition... not possible, since the package &apos;jedi&apos; could not be loaded (Python packages &apos;jedi&apos; and &apos;parso&apos; are required for this feature).</source>
         <translation>Auto-Vervollständigung, Aufrufhinweise, Gehe zu Definitionen... nicht möglich, da das Paket &apos;jedi&apos; nicht geladen werden konnte (Die Python Pakete &apos;jedi&apos; und &apos;parso&apos; werden für diese Features benötigt).</translation>
     </message>
@@ -9027,12 +9242,12 @@ Numpy load error: %1</source>
 <context>
     <name>ito::ScriptDockWidget</name>
     <message>
-        <location filename="../widgets/scriptDockWidget.cpp" line="+1035"/>
+        <location filename="../widgets/scriptDockWidget.cpp" line="+1064"/>
         <source>The following files have been changed and should be safed:</source>
         <translation>Folgende Dateien wurden geändert und sollten gespeichert werden:</translation>
     </message>
     <message>
-        <location line="+759"/>
+        <location line="+915"/>
         <source>Ctrl+R</source>
         <comment>QShortcut</comment>
         <translation></translation>
@@ -9092,14 +9307,14 @@ Numpy load error: %1</source>
         <translation>Symbolleiste Lesezeichen und Navigation</translation>
     </message>
     <message>
-        <location line="+810"/>
+        <location line="+801"/>
         <location line="+89"/>
         <location line="+4"/>
         <source>Find And Replace</source>
         <translation>Suchen und Ersetzen</translation>
     </message>
     <message>
-        <location line="-1129"/>
+        <location line="-1120"/>
         <source>Ctrl+H</source>
         <comment>QShortcut</comment>
         <translation></translation>
@@ -9111,39 +9326,48 @@ Numpy load error: %1</source>
         <translation></translation>
     </message>
     <message>
-        <location line="-891"/>
-        <location line="+12"/>
+        <location line="-1051"/>
+        <location line="+16"/>
         <source>Open Script</source>
         <translation>Skript öffnen</translation>
     </message>
     <message>
-        <location line="-12"/>
+        <location line="-20"/>
         <source>The file &apos;%1&apos; could not be found.</source>
         <translation>Die Datei &apos;%1&apos; wurde nicht gefunden.</translation>
     </message>
     <message>
-        <location line="+12"/>
         <source>The file &apos;%1&apos; is not a python script.</source>
-        <translation>Die Datei &apos;%1&apos;  ist kein Python-Skript.</translation>
+        <translation type="vanished">Die Datei &apos;%1&apos;  ist kein Python-Skript.</translation>
     </message>
     <message>
-        <location line="+913"/>
+        <location line="+1089"/>
         <source>Ctrl+B</source>
         <comment>QShortcut</comment>
         <translation></translation>
     </message>
     <message>
-        <location line="-953"/>
+        <location line="-1115"/>
         <source>File Open</source>
         <translation>Datei öffnen</translation>
     </message>
     <message>
-        <location line="+445"/>
+        <location line="+41"/>
+        <source>The file &apos;%1&apos; is neither a python script nor a supported text file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+494"/>
+        <source>, large file (reduced features)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Ln %1, Col %2, %3 </source>
         <translation>Zeile %1, Spalte %2, %3 </translation>
     </message>
     <message>
-        <location line="+350"/>
+        <location line="+417"/>
         <source>Move Left</source>
         <translation>Nach Links verschieben</translation>
     </message>
@@ -9349,7 +9573,7 @@ Numpy load error: %1</source>
         <location line="+1"/>
         <source>Shift+F9</source>
         <comment>QShortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Umschalt+F9</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9479,7 +9703,7 @@ Numpy load error: %1</source>
         <translation>Symbolleiste Skript</translation>
     </message>
     <message>
-        <location line="+821"/>
+        <location line="+812"/>
         <source>No or no more occurrence of &apos;%1&apos; found</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9512,7 +9736,7 @@ Numpy load error: %1</source>
         <translation>Skript-Editor</translation>
     </message>
     <message>
-        <location line="+117"/>
+        <location line="+130"/>
         <source>The following files have been changed and should be safed:</source>
         <translation>Folgende Dateien wurden geändert und sollten gespeichert werden:</translation>
     </message>
@@ -9522,7 +9746,7 @@ Numpy load error: %1</source>
         <translation>Auswahl für das nächste Mal merken (Einstellung kann bei den Optionen geändert werden)</translation>
     </message>
     <message>
-        <location line="+625"/>
+        <location line="+814"/>
         <source>goto bookmark</source>
         <translation>Gehe zu Lesezeichen</translation>
     </message>
@@ -9566,7 +9790,7 @@ Numpy load error: %1</source>
 <context>
     <name>ito::ScriptEditorWidget</name>
     <message>
-        <location filename="../widgets/scriptEditorWidget.cpp" line="+3242"/>
+        <location filename="../widgets/scriptEditorWidget.cpp" line="+2966"/>
         <source>Print</source>
         <translation>Drucken</translation>
     </message>
@@ -9576,7 +9800,7 @@ Numpy load error: %1</source>
         <translation>Es gibt nichts zu drucken</translation>
     </message>
     <message>
-        <location line="-2591"/>
+        <location line="-2249"/>
         <source>Cut</source>
         <translation>Ausschneiden</translation>
     </message>
@@ -9696,13 +9920,13 @@ Numpy load error: %1</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+733"/>
+        <location line="+835"/>
         <location line="+43"/>
         <source>Run Code Cell</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-773"/>
+        <location line="-875"/>
         <source>Ctrl+F9</source>
         <comment>QShortcut</comment>
         <translation type="unfinished"></translation>
@@ -9716,7 +9940,7 @@ Numpy load error: %1</source>
         <location line="+3"/>
         <source>Shift+F9</source>
         <comment>QShortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Umschalt+F9</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -9788,7 +10012,22 @@ Numpy load error: %1</source>
         <translation>Strg+D</translation>
     </message>
     <message>
-        <location line="+889"/>
+        <location line="+5"/>
+        <source>&amp;Line Endings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Unix (LF)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Windows (CRLF)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+998"/>
         <source>Missing auto code format command</source>
         <translation>Fehlender Befehl</translation>
     </message>
@@ -9798,15 +10037,15 @@ Numpy load error: %1</source>
         <translation>Im Eigenschaftendialog von itom wurde kein Befehl für die automatische Code-Formatierung angegeben. Bitte dort einen Befehl einfügen.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+46"/>
         <source>The code formatting could not be started:
 %1</source>
         <translation>Die Code-Formatierung konnte nicht gestartet werden:
 %1</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+364"/>
+        <location line="-103"/>
+        <location line="+104"/>
         <source>
 
 Should this feature be deactivated? This can be changed again in the property dialog of itom.</source>
@@ -9815,13 +10054,13 @@ Should this feature be deactivated? This can be changed again in the property di
 Soll dieses Feature deaktiviert werden? Dies kann später erneut im Eigenschaftendialog von itom geändert werden.</translation>
     </message>
     <message>
-        <location line="-357"/>
-        <location line="+23"/>
+        <location line="+7"/>
+        <location line="+24"/>
         <source>Error starting auto code format</source>
         <translation>Fehler beim Start der automatischen Code-Formatierung</translation>
     </message>
     <message>
-        <location line="+333"/>
+        <location line="-136"/>
         <source>The code formatting failed:
 %1</source>
         <translation>Die automatische Code-Formatierung ist fehlgeschlagen:
@@ -9829,24 +10068,24 @@ Soll dieses Feature deaktiviert werden? Dies kann später erneut im Eigenschafte
     </message>
     <message>
         <location line="+8"/>
-        <location line="+23"/>
+        <location line="+24"/>
         <source>Auto code format error</source>
         <translation>Fehler bei der automatischen Code-Formatierung</translation>
     </message>
     <message>
-        <location line="+1532"/>
+        <location filename="../widgets/scriptEditorWidget_file.cpp" line="+595"/>
         <source>The file &apos;%1&apos; has been modified by another program.</source>
         <translation>Die Datei &apos;%1&apos; wurde durch ein anderes Programm geändert.</translation>
     </message>
     <message>
-        <location line="-1458"/>
-        <location line="+143"/>
-        <location line="+120"/>
+        <location line="-396"/>
+        <location line="+155"/>
+        <location line="+119"/>
         <source>Unsaved Changes</source>
         <translation>Ungespeicherte Änderungen</translation>
     </message>
     <message>
-        <location line="-969"/>
+        <location filename="../widgets/scriptEditorWidget.cpp" line="-203"/>
         <source>For running a code cell, no text must be selected.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9856,7 +10095,7 @@ Soll dieses Feature deaktiviert werden? Dies kann später erneut im Eigenschafte
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+252"/>
+        <location line="+324"/>
         <source>Error during renaming</source>
         <translation type="unfinished">Fehler beim Umbenennen</translation>
     </message>
@@ -9866,13 +10105,13 @@ Soll dieses Feature deaktiviert werden? Dies kann später erneut im Eigenschafte
         <translation type="unfinished">Allgemeiner Fehler beim Umbenennen</translation>
     </message>
     <message>
-        <location line="+406"/>
-        <location line="+263"/>
+        <location filename="../widgets/scriptEditorWidget_file.cpp" line="-273"/>
+        <location line="+274"/>
         <source>There are unsaved changes in the current document. Do you want to save it first?</source>
         <translation>Es gibt noch ungespeicherte Änderungen im aktuellen Dokument. Sollen diese zuerst gespeichert werden?</translation>
     </message>
     <message>
-        <location line="-240"/>
+        <location line="-248"/>
         <source>Error while opening file</source>
         <translation>Fehler beim Öffnen der Datei</translation>
     </message>
@@ -9882,62 +10121,56 @@ Soll dieses Feature deaktiviert werden? Dies kann später erneut im Eigenschafte
         <translation>Die Datei %1 konnte nicht geladen werden</translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="+128"/>
         <source>There are unsaved changes in the document &apos;%1&apos;. Do you want to save it first?</source>
         <translation>Im Dokument &apos;%1&apos; gibt es noch ungespeicherte Änderungen. Sollen diese zuerst gespeichert werden?</translation>
     </message>
     <message>
-        <location line="+21"/>
-        <location line="+136"/>
+        <location line="+29"/>
         <source>Error while accessing file</source>
         <translation>Fehler beim Zugriff auf die Datei</translation>
     </message>
     <message>
-        <location line="-135"/>
-        <location line="+136"/>
+        <location line="+1"/>
         <source>File %1 could not be accessed</source>
         <translation>Auf die Datei %1 konnte nicht zugegriffen werden</translation>
     </message>
     <message>
-        <location line="-116"/>
-        <location line="+136"/>
+        <location line="+17"/>
         <source>Inconsistent encoding</source>
         <translation>Inkonsistente Zeichenkettenkodierung</translation>
     </message>
     <message>
-        <location line="-135"/>
-        <location line="+136"/>
+        <location line="+1"/>
         <source>The coding tag %1 does not correspond to the file encoding %2. Use %1 as new file encoding?</source>
         <translation>Der Hinweis %1 für die Zeichenkettenkodierung passt nicht zum Encoding der Datei %2. Soll %1 als neue Zeichenkettenkodierung genutzt werden?</translation>
     </message>
     <message>
-        <location line="-115"/>
-        <location line="+16"/>
-        <location line="+120"/>
-        <location line="+16"/>
+        <location line="+21"/>
         <source>Unsupported encoding</source>
         <translation>Nicht unterstützte Zeichenkettenkodierung</translation>
     </message>
     <message>
-        <location line="-151"/>
-        <location line="+16"/>
-        <location line="+120"/>
-        <location line="+16"/>
-        <source>The encoding %s is unsupported on this computer. Switch to the default encoding UTF-8</source>
-        <translation>Die Zeichenkettenkodierung %s wird auf diesem PC nicht unterstützt. Es wird die Standard-Kodierung UTF-8 genutzt</translation>
+        <location line="+1"/>
+        <source>The encoding %1 is unsupported on this computer. Switch to the default encoding UTF-8</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-76"/>
+        <source>The encoding %s is unsupported on this computer. Switch to the default encoding UTF-8</source>
+        <translation type="vanished">Die Zeichenkettenkodierung %s wird auf diesem PC nicht unterstützt. Es wird die Standard-Kodierung UTF-8 genutzt</translation>
+    </message>
+    <message>
+        <location line="+70"/>
         <source>Save As...</source>
         <translation>Speichern unter...</translation>
     </message>
     <message>
-        <location line="+793"/>
+        <location filename="../widgets/scriptEditorWidget.cpp" line="+967"/>
         <source>Unnamed</source>
         <translation>Unbenannt</translation>
     </message>
     <message>
-        <location line="+324"/>
+        <location filename="../widgets/scriptEditorWidget_file.cpp" line="+66"/>
         <source>The file &apos;%1&apos; does not exist any more.</source>
         <translation>Die Datei &apos;%1&apos; existiert nicht mehr.</translation>
     </message>
@@ -9947,12 +10180,12 @@ Soll dieses Feature deaktiviert werden? Dies kann später erneut im Eigenschafte
         <translation>Diese Datei im Editor belassen?</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+34"/>
         <source>Do you want to reload it?</source>
         <translation>Soll diese neu geladen werden?</translation>
     </message>
     <message>
-        <location filename="../widgets/scriptEditorWidget.h" line="+116"/>
+        <location filename="../widgets/scriptEditorWidget.h" line="+121"/>
         <source>Untitled%1</source>
         <translation>Unbenannt%1</translation>
     </message>
@@ -10506,7 +10739,7 @@ Soll dieses Feature deaktiviert werden? Dies kann später erneut im Eigenschafte
 <context>
     <name>ito::WidgetPropEditorAutoCodeFormat</name>
     <message>
-        <location filename="../ui/widgetPropEditorAutoCodeFormat.cpp" line="+118"/>
+        <location filename="../ui/widgetPropEditorAutoCodeFormat.cpp" line="+122"/>
         <location line="+42"/>
         <source>Test failed</source>
         <translation>Test fehlgeschlagen</translation>
@@ -10575,7 +10808,7 @@ konnte nicht formatiert werden. Grund:
 <context>
     <name>ito::WidgetPropEditorScripts</name>
     <message>
-        <location filename="../ui/widgetPropEditorScripts.cpp" line="+156"/>
+        <location filename="../ui/widgetPropEditorScripts.cpp" line="+171"/>
         <source>Line color:</source>
         <translation>Linienfarbe:</translation>
     </message>
@@ -10588,7 +10821,7 @@ konnte nicht formatiert werden. Grund:
 <context>
     <name>ito::WidgetPropEditorStyles</name>
     <message>
-        <location filename="../ui/widgetPropEditorStyles.cpp" line="+90"/>
+        <location filename="../ui/widgetPropEditorStyles.cpp" line="+91"/>
         <source>Paper color</source>
         <translation>Papierfarbe</translation>
     </message>
@@ -10643,19 +10876,19 @@ konnte nicht formatiert werden. Grund:
         <translation>Hintergrundfarbe aller Wörter, die identisch zu dem aktuell ausgewählten Wort sind</translation>
     </message>
     <message>
-        <location line="+177"/>
+        <location line="+178"/>
         <location line="+78"/>
         <source>Sample Text</source>
         <translation>Beispieltext</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+3"/>
         <location line="+18"/>
         <source></source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
-        <location line="-12"/>
+        <location line="-10"/>
         <location line="+5"/>
         <source>color: %1; background-color: %2;</source>
         <translation>Farbe: %1, Hintergrundfarbe: %2;</translation>
@@ -10963,12 +11196,13 @@ konnte nicht formatiert werden. Grund:
 <context>
     <name>ito::WordHoverTooltipMode</name>
     <message>
-        <location filename="../codeEditor/modes/wordHoverTooltip.cpp" line="+229"/>
+        <location filename="../codeEditor/modes/wordHoverTooltip.cpp" line="+233"/>
         <source>Loading...</source>
         <translation>Laden...</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+144"/>
+        <location line="+47"/>
         <source>...</source>
         <translation>...</translation>
     </message>

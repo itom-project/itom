@@ -68,11 +68,12 @@ child of the **actuators** group.
     :align: center
 
 Every entry in this toolbox corresponds to one library file (Windows: \*.dll, Linux: \*.so),
-located in any subfolder of the **plugins** subfolder of your |itom| installation path. If the
+located in any subfolder of the **plugins** subfolder of your |itom| installation path or of an
+additional :ref:`plugin search path <plugins-search-paths>`. If the
 library could be loaded, you can connect to one or multiple instances of its represented
 hardware (e.g. you can connect to various motors of the same type that are connected to the computer).
 If you don't find the desired library in the :ref:`plugins toolbox <gui-plugins>`, you either don't
-have the library in the plugins subfolder or the library could not be loaded. This can have various
+have the library in one of these plugins subfolders or the library could not be loaded. This can have various
 reasons. See the **loaded plugins...** dialog in the menu **file** to check why the plugin could
 not be loaded.
 

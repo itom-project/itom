@@ -45,7 +45,32 @@
 #include <qmimedata.h>
 #include <qfileiconprovider.h>
 
+#include <cmath>
+
 namespace ito {
+
+namespace {
+
+//! relative luminance of a color (WCAG 2), 0: black, 1: white
+double relativeLuminance(const QColor& color)
+{
+    auto linear = [](double c) {
+        return c <= 0.03928 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);
+    };
+
+    return 0.2126 * linear(color.redF()) + 0.7152 * linear(color.greenF()) +
+        0.0722 * linear(color.blueF());
+}
+
+//! contrast ratio of two colors (WCAG 2), 1: no contrast, 21: black on white
+double contrastRatio(const QColor& first, const QColor& second)
+{
+    const double l1 = relativeLuminance(first);
+    const double l2 = relativeLuminance(second);
+    return (qMax(l1, l2) + 0.05) / (qMin(l1, l2) + 0.05);
+}
+
+} // namespace
 
 
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -59,7 +84,7 @@ FileSystemDockWidget::FileSystemDockWidget(const QString &title, const QString &
     m_pActRenameItem(nullptr), m_pActDeleteItems(nullptr), m_pActCutItems(nullptr),
     m_pActCopyItems(nullptr), m_pActPasteItems(nullptr), m_pActNewDir(nullptr),
     m_pActNewPyFile(nullptr), m_pViewList(nullptr), m_pViewDetails(nullptr), m_lastMovedShowDirAction(nullptr),
-    m_linkColor(Qt::blue), m_historyStack(), m_forwardStack()
+    m_linkColor(), m_historyStack(), m_forwardStack()
 {
     QAction* act = nullptr;
     QString actCheckedStr = "";
@@ -333,6 +358,45 @@ void FileSystemDockWidget::setLinkColor(const QColor &color)
         {
             m_pPathEdit->setHtml(getHtmlTag(m_baseDirectory));
         }
+    }
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+QColor FileSystemDockWidget::effectiveLinkColor() const
+{
+    if (m_linkColor.isValid())
+    {
+        return m_linkColor; // set by the style sheet
+    }
+
+    // No style sheet: use the link color of the palette. It follows the color scheme of the
+    // operating system (e.g. dark mode of Windows). A fixed blue is not readable on a dark
+    // background. If the link color of the palette is also hard to read on the background,
+    // the normal text color is used.
+    // The palette of this widget is used (not the one of the path edit): in changeEvent,
+    // the child widgets still have their old palette.
+    const QPalette pal = palette();
+    const QColor background = pal.color(QPalette::Base);
+    const QColor link = pal.color(QPalette::Link);
+
+    if (contrastRatio(link, background) >= 3.0)
+    {
+        return link;
+    }
+
+    return pal.color(QPalette::Text);
+}
+
+//----------------------------------------------------------------------------------------------------------------------------------
+void FileSystemDockWidget::changeEvent(QEvent* event)
+{
+    AbstractDockWidget::changeEvent(event);
+
+    if (event->type() == QEvent::PaletteChange && !m_linkColor.isValid() && m_pPathEdit &&
+        !m_baseDirectory.isEmpty())
+    {
+        // e.g. the color scheme of the operating system changed between light and dark
+        m_pPathEdit->setHtml(getHtmlTag(m_baseDirectory));
     }
 }
 
@@ -1487,7 +1551,7 @@ QString FileSystemDockWidget::getHtmlTag(const QString &tag)
 p, li { white-space: pre-wrap; }\n\
 a { color: %1; }\n\
 </style></head><body style=' font-family:'MS Shell Dlg 2'; font-size:8.25pt; font-weight:400; font-style:normal;'>\n\
-<p style=' margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;'><span style=' font-size:8pt;'>").arg(m_linkColor.name());
+<p style=' margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;'><span style=' font-size:8pt;'>").arg(effectiveLinkColor().name());
     for (int x = 0; x < tagList.size(); x++)
     {
         if (x > 0)

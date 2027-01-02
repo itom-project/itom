@@ -21,6 +21,7 @@
 *********************************************************************** */
 
 #include "../python/pythonEngineInc.h"
+#include "pluginSearchPaths.h"
 #include "../python/pythonEngine.h"
 
 #if ITOM_POINTCLOUDLIBRARY > 0
@@ -766,15 +767,7 @@ end:
                 process = po->getProcess("designer", false, existingProcess, true);
                 //create new process for designer, since sending data to existing one failed
                 QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-                QString appPath = QDir::cleanPath(QCoreApplication::applicationDirPath());
-                env.insert("QT_PLUGIN_PATH", appPath);
-
-#ifdef WIN32
-                QString pathEnv = env.value("Path");
-                pathEnv.prepend(appPath + ";");
-                env.insert("Path", pathEnv);
-#endif
-
+                PluginSearchPaths::prepareDesignerEnvironment(env);
                 process->setProcessEnvironment(env);
 
                 if (errorSlotMemberOfParent != nullptr)
@@ -794,19 +787,7 @@ end:
         else
         {
             QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-            QString appPath = QDir::cleanPath(QCoreApplication::applicationDirPath());
-            env.insert("QT_PLUGIN_PATH", appPath);
-
-#ifndef WIN32
-            QString pathEnv = env.value("PATH");
-            pathEnv.prepend(appPath + ":");
-            env.insert("PATH", pathEnv);
-#else
-            QString pathEnv = env.value("Path");
-            pathEnv.prepend(appPath + ";");
-            env.insert("Path", pathEnv);
-#endif
-
+            PluginSearchPaths::prepareDesignerEnvironment(env);
             process->setProcessEnvironment(env);
 
             if (errorSlotMemberOfParent != nullptr)

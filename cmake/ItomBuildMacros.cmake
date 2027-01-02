@@ -912,7 +912,8 @@ macro(itom_qt_create_translation outputFiles tsFiles target languages)
     #CMAKE_MATCH_1 is the xml version number
     #CMAKE_MATCH_2 is the TS version tag
     #CMAKE_MATCH_3 is the language string
-    set(TS_REGEXP "^<\\?xml version=\"([0-9\\.]+)\".*<!DOCTYPE TS>.*<TS version=\"([0-9\\.]+)\" language=\"([a-zA-Z_]+)\">.*")
+    #further attributes of the TS tag (e.g. sourcelanguage) are allowed
+    set(TS_REGEXP "^<\\?xml version=\"([0-9\\.]+)\".*<!DOCTYPE TS>.*<TS version=\"([0-9\\.]+)\"[^>]* language=\"([a-zA-Z_]+)\"[^>]*>.*")
 
     foreach( _lang ${${languages}})
         set(_tsFile ${CMAKE_CURRENT_SOURCE_DIR}/translation/${target}_${_lang}.ts)
@@ -926,7 +927,8 @@ macro(itom_qt_create_translation outputFiles tsFiles target languages)
             string(REGEX MATCH "${TS_REGEXP}" RES "${TS_CONTENT}")
             if("${TS_CONTENT}" MATCHES "${TS_REGEXP}")
                 set(TS_LANGID ${CMAKE_MATCH_3})
-                if("${TS_LANGID}" STREQUAL "${_lang}")
+                #the language tag can be more specific than the filename suffix (e.g. de_DE in a *_de.ts file)
+                if("${TS_LANGID}" STREQUAL "${_lang}" OR "${TS_LANGID}" MATCHES "^${_lang}_")
                     message(STATUS "- Consider existing ts-file: ${_abs_tsFile} for language '${_lang}'")
                 else()
                     message(WARNING "- The existing ts-file ${_abs_tsFile} does not contain the required language '${_lang}', but '${TS_LANGID}'. \
@@ -947,7 +949,8 @@ macro(itom_qt_create_translation outputFiles tsFiles target languages)
             message(STATUS "- Create new ts-file (lupdate process): ${_abs_tsFile} for language ${_lang}")
             set(TS_CONTENT "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!DOCTYPE TS>\n<TS version=\"1.0\" language=\"${_lang}\">\n</TS>\n")
             file(WRITE "${_abs_tsFile}" ${TS_CONTENT})
-
+            #the new file must also be updated by lupdate (without a 2nd configure run)
+            list(APPEND _my_tsfiles ${_abs_tsFile})
         endif()
     endforeach()
 

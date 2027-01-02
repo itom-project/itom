@@ -161,7 +161,7 @@ TEST(EditorPerformanceTest, repaintOfLongLines)
 {
     PerformanceEditor pe(false);
     double ms = pe.paintMs();
-    EXPECT_LT(ms, 100) << "repaint took " << ms << " ms (was 170 ms before the fix)";
+    EXPECT_LT(ms, 100 * TimeLimitFactor) << "repaint took " << ms << " ms (was 170 ms before the fix)";
 }
 
 //-------------------------------------------------------------------------------------
@@ -169,7 +169,7 @@ TEST(EditorPerformanceTest, repaintOfLongLinesWithVisibleWhitespaces)
 {
     PerformanceEditor pe(true);
     double ms = pe.paintMs();
-    EXPECT_LT(ms, 150) << "repaint took " << ms << " ms (was 400 ms before the fix)";
+    EXPECT_LT(ms, 150 * TimeLimitFactor) << "repaint took " << ms << " ms (was 400 ms before the fix)";
 }
 
 //-------------------------------------------------------------------------------------
@@ -177,7 +177,7 @@ TEST(EditorPerformanceTest, typingInLongLines)
 {
     PerformanceEditor pe(false);
     double ms = pe.keyMs();
-    EXPECT_LT(ms, 150) << "one typed character took " << ms << " ms (was 180 ms before the fix)";
+    EXPECT_LT(ms, 150 * TimeLimitFactor) << "one typed character took " << ms << " ms (was 180 ms before the fix)";
 }
 
 //-------------------------------------------------------------------------------------
@@ -200,6 +200,6 @@ TEST(EditorPerformanceTest, cursorOntoFrequentWord)
     pump(300);
     double clear = t.elapsed() - 350;
 
-    EXPECT_LT(highlight, 500) << "highlighting took " << highlight << " ms (was > 3000 ms)";
-    EXPECT_LT(clear, 500) << "clearing took " << clear << " ms";
+    EXPECT_LT(highlight, 500 * TimeLimitFactor) << "highlighting took " << highlight << " ms (was > 3000 ms)";
+    EXPECT_LT(clear, 500 * TimeLimitFactor) << "clearing took " << clear << " ms";
 }

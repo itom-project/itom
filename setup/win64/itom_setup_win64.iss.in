@@ -213,7 +213,6 @@ Source: "{#SourceDirItomBuild}\plugins\dataobjectarithmetic\*.*"; DestDir: "{app
 Source: "{#SourceDirItomBuild}\plugins\DataObjectIO\*.*"; DestDir: "{app}\plugins\DataObjectIO"; Flags: ignoreversion recursesubdirs
 Source: "{#SourceDirItomBuild}\plugins\DIC\*.*"; DestDir: "{app}\plugins\DIC"; Flags: ignoreversion recursesubdirs
 Source: "{#SourceDirItomBuild}\plugins\dispWindow\*.*"; DestDir: "{app}\plugins\dispWindow"; Flags: ignoreversion recursesubdirs
-Source: "{#SourceDirItomBuild}\plugins\DslrRemote\*.*"; DestDir: "{app}\plugins\DslrRemote"; Flags: ignoreversion recursesubdirs
 Source: "{#SourceDirItomBuild}\plugins\DslrRemote2\*.*"; DestDir: "{app}\plugins\DslrRemote2"; Flags: ignoreversion recursesubdirs
 Source: "{#SourceDirItomBuild}\plugins\DummyGrabber\*.*"; DestDir: "{app}\plugins\DummyGrabber"; Flags: ignoreversion recursesubdirs
 Source: "{#SourceDirItomBuild}\plugins\DummyMotor\*.*"; DestDir: "{app}\plugins\DummyMotor"; Flags: ignoreversion recursesubdirs
@@ -332,6 +331,8 @@ Source: "{#SourceDirItomBuild}\lib\libiomp5md.dll"; DestDir: "{app}\lib"; Flags:
 #endif
 
 Source: "{#SourceDirItomBuild}\lib\libjximc.dll"; DestDir: "{app}\lib"; Flags: ignoreversion
+Source: "{#SourceDirItomBuild}\lib\libptp2.dll"; DestDir: "{app}\lib"; Flags: ignoreversion
+Source: "{#SourceDirItomBuild}\lib\libusb-1.0.dll"; DestDir: "{app}\lib"; Flags: ignoreversion
 Source: "{#SourceDirItomBuild}\lib\libximc.dll"; DestDir: "{app}\lib"; Flags: ignoreversion
 Source: "{#SourceDirItomBuild}\lib\Log_MD_VC141_v3_4.dll"; DestDir: "{app}\lib"; Flags: ignoreversion
 Source: "{#SourceDirItomBuild}\lib\log4cpp_MD_VC141_v3_4.dll"; DestDir: "{app}\lib"; Flags: ignoreversion

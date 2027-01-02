@@ -75,6 +75,14 @@ else()
     itom_find_package_qt(ON Core Widgets UiTools PrintSupport Network Sql Xml OpenGL Svg Designer LinguistTools)
 endif()
 
+# Prefer the Python installation given by Python_ROOT_DIR over a newer Python
+# version found elsewhere (registry, PATH). The cmake policy version of this
+# file is below 3.15, hence CMP0094 is not NEW and FindPython would search for
+# the newest version in all locations (Python_FIND_STRATEGY = VERSION).
+if(NOT DEFINED Python_FIND_STRATEGY)
+    set(Python_FIND_STRATEGY LOCATION)
+endif()
+
 find_package(Python 3.7 REQUIRED COMPONENTS Interpreter Development NumPy)
 
 if (${Python_VERSION} VERSION_LESS "3.5.0")
@@ -98,7 +106,7 @@ if(BUILD_WITH_PCL)
     endif(WIN32)
     add_definitions(-DUSEPCL -D_USEPCL)
 
-    # actually we need this only to configure the itom.bat including vtk, otherwise
+    # actually we need this only to link the DLLs of vtk next to qitom.exe, otherwise
     # eventually pcl-tools plugin will not be loaded
     find_package(VTK QUIET)
 endif(BUILD_WITH_PCL)
@@ -290,6 +298,7 @@ set(qitom_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/charsetEncoding.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/lineEnding.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/editorFileType.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/helper/pluginSearchPaths.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/versionHelper.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helpViewer/helpViewer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/helpViewer/qtHelpUrlSchemeHandler.h
@@ -401,6 +410,7 @@ set(qitom_HEADERS
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropHelpDock.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPalettes.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsAlgorithms.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsSearchPaths.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsActuators.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonGeneral.h
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonStartup.h
@@ -517,7 +527,6 @@ set(qitom_UI
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetFindWord.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetInfoBox.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropConsoleGeneral.ui
-    ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropConsoleGeneral.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropConsoleLastCommand.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropConsoleWrap.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropEditorAutoCompletion.ui
@@ -537,6 +546,7 @@ set(qitom_UI
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropHelpDock.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPalettes.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsAlgorithms.ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsSearchPaths.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsActuators.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonGeneral.ui
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonStartup.ui
@@ -564,6 +574,7 @@ set(qitom_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/charsetEncoding.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/lineEnding.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/editorFileType.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/helper/pluginSearchPaths.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/versionHelper.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helper/qpropertyHelper.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/helpViewer/helpViewer.cpp
@@ -666,6 +677,7 @@ set(qitom_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropHelpDock.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPalettes.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsAlgorithms.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsSearchPaths.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPluginsActuators.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonGeneral.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/widgetPropPythonStartup.cpp
@@ -1071,10 +1083,12 @@ if(MSVC)
     file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/../symbols/dll )
 endif()
 
-#ADD a batch file for itom-release
+#Link the DLLs of the external dependencies next to qitom.exe
 if(MSVC)
-    # Directory of the OpenCV DLLs for itom.bat / itomd.bat: taken from the location
-    # of opencv_core, since it depends on the OpenCV version (OpenCV 4: next to the
+    option(ITOM_LINK_EXTERNAL_DLLS "Link (or copy) the DLLs of the external dependencies next to qitom.exe. If OFF, itom has to be started by itom.bat / itomd.bat, and other DLLs can be used via the environment variable ITOM_3RDPARTY_PATH." ON)
+
+    # Directory of the OpenCV DLLs: taken from the location of opencv_core,
+    # since it depends on the OpenCV version (OpenCV 4: next to the
     # config in x64/vcNN; OpenCV 5: config in lib/cmake/opencv5, DLLs in x64/vcNN/bin).
     set(ITOM_OPENCV_BIN_DIR "${OpenCV_DIR}/../bin")
     if(TARGET opencv_core)
@@ -1085,15 +1099,15 @@ if(MSVC)
         unset(_itom_opencv_core_dll)
     endif()
 
-    # PATH of itom.bat / itomd.bat (ITOM_LAUNCHER_PATH_RELEASE / _DEBUG):
+    # Directories of the external DLLs (ITOM_EXTERNAL_DLL_DIRS_RELEASE / _DEBUG):
     # - ENABLE_ITOM_EXTERNAL: all directories of the external installation of this
     #   platform (EXTERNAL_INSTALL_PREFIX = itomProject/3rdParty/<platform>, with the
     #   externals in <name>-<version>) that contain
     #   DLLs, i.e. also the runtime dependencies of PCL (Boost, lz4 of FLANN, qhull,
     #   libusb), VTK, GLEW, GenICam, ...
     # - otherwise: the directories of the individual dependencies as before.
-    set(ITOM_LAUNCHER_PATH_RELEASE "${QT_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_RELEASE};${VTK_DIR}/../../../bin")
-    set(ITOM_LAUNCHER_PATH_DEBUG "${QT_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_DEBUG};${VTK_DIR}/../../../bin")
+    set(ITOM_EXTERNAL_DLL_DIRS_RELEASE "${QT_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_RELEASE};${VTK_DIR}/../../../bin")
+    set(ITOM_EXTERNAL_DLL_DIRS_DEBUG "${QT_BINARY_DIR};${ITOM_OPENCV_BIN_DIR};${PCL_DIR}/../bin;${Python_ROOT_DIR};${Boost_LIBRARY_DIR_DEBUG};${VTK_DIR}/../../../bin")
     if(ENABLE_ITOM_EXTERNAL)
         set(_itom_external_install "${EXTERNAL_INSTALL_PREFIX}")
         if(EXTERNAL_INSTALL_PREFIX AND IS_DIRECTORY "${_itom_external_install}")
@@ -1116,21 +1130,32 @@ if(MSVC)
             list(REMOVE_DUPLICATES _itom_external_dirs)
             list(SORT _itom_external_dirs)
             if(_itom_external_dirs)
-                set(ITOM_LAUNCHER_PATH_RELEASE "${_itom_external_dirs}")
-                set(ITOM_LAUNCHER_PATH_DEBUG "${_itom_external_dirs}")
+                set(ITOM_EXTERNAL_DLL_DIRS_RELEASE "${_itom_external_dirs}")
+                set(ITOM_EXTERNAL_DLL_DIRS_DEBUG "${_itom_external_dirs}")
             endif()
             unset(_itom_external_dlls)
             unset(_itom_external_dirs)
             unset(_dll)
             unset(_dir)
         else()
-            message(WARNING "itom.bat: external installation directory not found (${_itom_external_install}); using the individual dependency directories.")
+            message(WARNING "External DLLs: external installation directory not found (${_itom_external_install}); using the individual dependency directories.")
         endif()
         unset(_itom_external_install)
     endif()
 
-    configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itom.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itom.bat )
-    configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itomd.bat.in ${CMAKE_CURRENT_BINARY_DIR}/../itomd.bat )
+    # ITOM_LINK_EXTERNAL_DLLS = ON (default): link the DLLs of these directories next to
+    # qitom.exe, such that itom can be started directly (Explorer, debugger, ...).
+    # OFF: create the start script itom.bat / itomd.bat, that adds these directories to the PATH.
+    get_filename_component(ITOM_APP_DIR "${CMAKE_CURRENT_BINARY_DIR}/.." ABSOLUTE)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../cmake/link_external_dlls.cmake.in
+        ${CMAKE_CURRENT_BINARY_DIR}/link_external_dlls.cmake
+        @ONLY)
+    add_custom_target(${target_name}_external_dlls
+        COMMAND ${CMAKE_COMMAND} -DITOM_CONFIG=$<CONFIG> -P ${CMAKE_CURRENT_BINARY_DIR}/link_external_dlls.cmake
+        COMMENT "Provide external DLLs for qitom (ITOM_LINK_EXTERNAL_DLLS: ${ITOM_LINK_EXTERNAL_DLLS})"
+        VERBATIM)
+    add_dependencies(${target_name} ${target_name}_external_dlls)
 
     # configuration file for the Google Test Adapter as Visual Studio Extension
     configure_file( ${CMAKE_CURRENT_SOURCE_DIR}/../itom.gta.runsettings.in ${CMAKE_CURRENT_BINARY_DIR}/../itom.gta.runsettings )

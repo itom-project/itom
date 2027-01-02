@@ -457,6 +457,8 @@ void CodeEditor::drawLongLineClipped(
     subLayout.setCacheEnabled(false);
     subLayout.beginLayout();
     QTextLine subLine = subLayout.createLine();
+    // same height as the original line (e.g. of full width selections)
+    subLine.setLeadingIncluded(line.leadingIncluded());
     subLine.setPosition(QPointF(0.0, line.y()));
     subLayout.endLayout();
 

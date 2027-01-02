@@ -10,9 +10,10 @@ Plots in itom are single libraries, programmed in C++ and based on the concept o
 These designer plugins have the possibility to appear as widgets in the **Qt Designer**, if it is opened via itom
 and can therefore be integrated in user-defined user interfaces.
 
-itom designer plugins are located in the **designer** subfolder of itom. This folder will also be added as additional
-search directory, if the Qt Designer application is started from itom (only in this case). Then the Qt designer also
-scans this directory for compatible libraries, implemented the Qt designer plugin interface and - in the case of success -
+itom designer plugins are located in the **designer** subfolder of itom or in the **designer** subfolder
+of an additional :ref:`plugin search path <plugins-search-paths>`. These folders will also be added as additional
+search directories, if the Qt Designer application is started from itom (only in this case). Then the Qt designer also
+scans these directories for compatible libraries, implemented the Qt designer plugin interface and - in the case of success -
 makes the contained widgets available in the list of available widgets.
 
 

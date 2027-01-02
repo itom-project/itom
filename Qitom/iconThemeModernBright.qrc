@@ -52,6 +52,7 @@
     <qresource prefix="/plugins">
         <file alias="icons/pluginFilter.svg">iconThemeModern/bright/plugins/icons__pluginFilter.svg</file>
         <file alias="icons/plugin.svg">iconThemeModern/bright/plugins/icons__plugin.svg</file>
+        <file alias="icons/plugin-path.svg">iconThemeModern/bright/plugins/icons__plugin-path.svg</file>
         <file alias="icons/pluginActuator.svg">iconThemeModern/bright/plugins/icons__pluginActuator.svg</file>
         <file alias="icons/pluginGrabber.svg">iconThemeModern/bright/plugins/icons__pluginGrabber.svg</file>
         <file alias="icons/pluginRawIO.svg">iconThemeModern/bright/plugins/icons__pluginRawIO.svg</file>

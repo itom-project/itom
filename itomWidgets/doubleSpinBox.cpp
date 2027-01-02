@@ -393,21 +393,25 @@ double DoubleSpinBoxPrivate
   state = QValidator::Acceptable;
   decimals = 0;
 
+  // the text is created with the locale of the internal spin box, see textFromValue
+  const QLocale locale = this->SpinBox->locale();
+  const QString decimalPoint(locale.decimalPoint());
+
   double value = min;
-  const int dec = text.indexOf(q->locale().decimalPoint());
+  const int dec = text.indexOf(decimalPoint);
 
   bool ok = false;
-  value = q->locale().toDouble(text, &ok);
+  value = locale.toDouble(text, &ok);
 
   // could be in an intermediate state
   if (!ok  && state == QValidator::Acceptable)
     {
     if (text.isEmpty() ||
-        text == "." ||
+        text == decimalPoint ||
         text == "-" ||
         text == "+" ||
-        text == "-." ||
-        text == "+.")
+        text == "-" + decimalPoint ||
+        text == "+" + decimalPoint)
       {
       state = QValidator::Intermediate;
       }
@@ -418,14 +422,14 @@ double DoubleSpinBoxPrivate
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
       QChar groupSeparator;
 
-      if (q->locale().groupSeparator().size() == 1)
+      if (locale.groupSeparator().size() == 1)
       {
-          groupSeparator = q->locale().groupSeparator()[0];
+          groupSeparator = locale.groupSeparator()[0];
       }
       // else: group separator does not necessarily fit into a QChar (https://bugreports.qt.io/browse/QTBUG-69324)
       // but CTK only support group separators if they fit into a QChar
 #else
-      QChar groupSeparator = q->locale().groupSeparator();
+      QChar groupSeparator = locale.groupSeparator();
 #endif
       if (groupSeparator.isPrint())
       {
@@ -433,7 +437,7 @@ double DoubleSpinBoxPrivate
       int lastGroupSeparator = start;
       for (int digit = start; digit >= 0; --digit)
         {
-        if (text.at(digit) == q->locale().groupSeparator())
+        if (text.at(digit) == locale.groupSeparator())
           {
           if (digit != lastGroupSeparator - 3)
             {
@@ -446,7 +450,7 @@ double DoubleSpinBoxPrivate
         }
       }
     // try again without the group separators
-    value = q->locale().toDouble(text, &ok);
+    value = locale.toDouble(text, &ok);
     }
   // test the decimalPoint
   if (!ok && state == QValidator::Acceptable)
@@ -454,11 +458,11 @@ double DoubleSpinBoxPrivate
     // duplicate decimal points probably means the user typed another decimal points,
     // move the cursor pos to the right then
     if (dec + 1 < text.size() &&
-        text.at(dec + 1) == q->locale().decimalPoint() &&
+        text.at(dec + 1) == decimalPoint &&
         posInValue == dec + 1)
       {
       text.remove(dec + 1, 1);
-      value = q->locale().toDouble(text, &ok);
+      value = locale.toDouble(text, &ok);
       }
     }
   if (ok && state != QValidator::Invalid)
@@ -476,13 +480,13 @@ double DoubleSpinBoxPrivate
             {
             text.remove(posInValue, extraDecimals);
             decimals = q->decimals();
-            value = q->locale().toDouble(text, &ok);
+            value = locale.toDouble(text, &ok);
             }
           else if (!(this->DOption & DoubleSpinBox::InsertDecimals))
             {
             text.remove(text.size() - extraDecimals, extraDecimals);
             decimals = q->decimals();
-            value = q->locale().toDouble(text, &ok);
+            value = locale.toDouble(text, &ok);
             }
           }
         }

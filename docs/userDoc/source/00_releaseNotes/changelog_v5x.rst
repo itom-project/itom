@@ -12,6 +12,7 @@ Itom-Project
 ------------
 
 * Added external git submodule
+* Setup created with CMake (cpack): the folders lib, licenses and translation were missing. Default installation folder is now the same as in the Inno Setup script (e.g. itom (x64) 5.0.0dev).
 
 External
 --------
@@ -21,6 +22,8 @@ External
   This is referred as ExternalProject and aims to overcome in particular the binary
   dependencies on Windows Platforms and should enable homogeneous versions and code dependencies
   across all platforms.
+* Added **libptp2** 1.2.0 (GPL, control of digital cameras via PTP), which is used by the plugin DslrRemote2 (CMake option ``EXTERNAL_WITH_LIBPTP2``).
+* Windows: Boost, VTK and PCL are built in Release and Debug. Fix: the designer plugin vtk3dVisualizer crashed in Debug builds of itom, since the Release version of VTK loaded a second, Release version of Qt.
 
 itom
 ----
@@ -40,11 +43,20 @@ itom
 * Script editor: the "Go To" dialog (Ctrl+G) accepts a column in addition to the line number.
 * New unittest ``unittest_codeeditor`` (GoogleTest) for the file type registry and the syntax highlighting of the text-like files.
 * Fix: itom crashed at startup if the clipboard has no mime data (e.g. with the Qt platform plugin ``offscreen``).
+* Fix: script editor: the highlighted current line had a wrong height for very long lines, if the font has an additional line spacing.
+* DataObject: the results of comparisons (e.g. ``obj1 < obj2`` or ``obj > 5``) and matrix multiplications keep the tags and the axis and value meta information of the first operand, as it has already been the case for the other arithmetic operators.
+* Fix: widget ``DoubleSpinBox``: a decimal comma at the beginning of the typed value was ignored, if a comma is the decimal separator (e.g. ``,5`` resulted in 5 instead of 0.5).
 * Script editor windows can be docked and undocked by drag and drop. Tabs can be dragged to other script windows, to the edges of the main window or outside of itom. Undocked script windows can be docked by releasing them above the edges of the main window. See :ref:`gui-editor-dock-drag-drop`.
 * The CMake find module ``FindLAPACKE.cmake`` was removed, since LAPACKE is not used anymore (see plugin **FittingFilters**).
+* Windows: the build links the DLLs of the external dependencies next to ``qitom.exe`` / ``qitomd.exe`` and creates a ``qt.conf``. itom can therefore be started and debugged directly from the build directory.
+* Windows: new CMake option ``ITOM_LINK_EXTERNAL_DLLS``. By default (``ON``), the external libraries are copied (linked) into the folder of ``qitom.exe`` as described above. If it is ``OFF``, they are not copied and the build creates the start script ``itom.bat`` / ``itomd.bat`` instead. Folders with other 3rd party DLLs can then be set by the environment variable ``ITOM_3RDPARTY_PATH``; they are preferred to the libraries of the build. See :ref:`install-cmake-external-dlls`.
+* Plugins and designer plugins can be loaded from additional folders, that are defined in the property dialog (section Plugins, page Search Paths). See :ref:`gui-propertydialog-plugin-search-paths`. The build of itomProject uses this to load plugins and designer plugins from their own build folders instead of copying them into the itom folder (Windows and Linux).
 
 Plugins
 -------
 
+* DslrRemote: the plugin was removed from the plugins repository and moved to the `archive repository <https://github.com/itom-project/archive>`_. It is no longer supported and no longer part of the itom setup. Use the plugin **DslrRemote2** instead.
+* DslrRemote2: the license was changed from LGPL to GPL (version 3 or later), since the plugin uses the library libptp2 and code of its program ptpcam, which are licensed under the GPL. The sources of libptp2 are not part of the plugin any more, libptp2 is now built by the ``external`` submodule.
+* PclTools: point clouds in the ply format, that were saved by itom, can be loaded again (filter loadPointCloud).
 * FittingFilters: removed the optional, but never activated dependency to LAPACKE. The polynomial fits always solve the system of linear equations with the solve-command of OpenCV.
 * PclTools (version 2.0.0, incompatible change): the output parameter ``inliers`` of the fit filters (``pclFitModel``, ``pclFitModelDObj``, ``pclFitPlane``, ``pclFitLine``, ``pclFitCircle2D``, ``pclFitCircle3D``, ``pclFitSphere``, ``pclFitCylinder``, ``pclFitCone``) now contains the indices of the inliers in the input point cloud (as returned by PCL) instead of their number. The number of inliers is ``len(inliers)``.

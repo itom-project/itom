@@ -21,6 +21,7 @@
 *********************************************************************** */
 
 #include "helpSystem.h"
+#include "../helper/pluginSearchPaths.h"
 
 #include <qfileinfo.h>
 #include <qfile.h>
@@ -235,6 +236,8 @@ RetVal HelpSystem::scanPluginQhpFiles(quint16 &checksum)
     {
         baseFolders << appPath.filePath("plugins");
     }
+
+    baseFolders << PluginSearchPaths::subfolders("plugins");
 
     checksum = 0;
 
@@ -562,7 +565,19 @@ RetVal HelpSystem::buildPluginHelp(quint16 checksum)
     }
 
     pluginDir = QDir(QCoreApplication::applicationDirPath());
-    if (!pluginDir.cd("plugins"))
+    QFileInfoList pluginFolders;
+
+    if (pluginDir.cd("plugins"))
+    {
+        pluginFolders << pluginDir.entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
+    }
+
+    foreach (const QString &folder, PluginSearchPaths::subfolders("plugins"))
+    {
+        pluginFolders << QDir(folder).entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
+    }
+
+    if (pluginFolders.isEmpty())
     {
         retval += ito::RetVal(ito::retWarning,0,QObject::tr("No plugin directory available. No plugin documentation will be built.").toLatin1().data());
     }
@@ -574,8 +589,8 @@ RetVal HelpSystem::buildPluginHelp(quint16 checksum)
         QDir thisPluginBuildDir;
         QString warnings;
 
-        //scan all folders in pluginDir and check if they have a docs subfolder containing a qhp-file
-        foreach(QFileInfo info, pluginDir.entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot))
+        //scan all plugin folders and check if they have a docs subfolder containing a qhp-file
+        foreach(QFileInfo info, pluginFolders)
         {
             if (info.isDir())
             {

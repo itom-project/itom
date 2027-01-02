@@ -4,18 +4,18 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="726"/>
+        <location filename="../addInManagerPrivate.cpp" line="729"/>
         <source>Widget &apos;%1&apos; rejected since widget with the same name already exists in global plugin widget list</source>
         <translation type="unfinished">Das Widget &apos;%1&apos; wurde abgelehnt, da es in der globalen Plugin-Widget-Liste bereits ein Widget mit dem selben Namen gibt</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="756"/>
+        <location filename="../addInManagerPrivate.cpp" line="759"/>
         <source>Widget %1 loaded</source>
         <translation type="unfinished">Widget %1 geladen</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="452"/>
-        <location filename="../addInManager.cpp" line="532"/>
+        <location filename="../addInManager.cpp" line="454"/>
+        <location filename="../addInManager.cpp" line="534"/>
         <source>plugin not found</source>
         <translation type="unfinished">Das Plugin wurde nicht gefunden</translation>
     </message>
@@ -588,71 +588,71 @@
 <context>
     <name>ito::AddInManager</name>
     <message>
-        <location filename="../addInManager.cpp" line="317"/>
+        <location filename="../addInManager.cpp" line="319"/>
         <source>Directory &apos;%1&apos; could not be found</source>
         <translation>Das Verzeichnis &apos;%1&apos; wurde nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="322"/>
+        <location filename="../addInManager.cpp" line="324"/>
         <source>Plugins folder could not be found</source>
         <translation>Der Plugin-Ordner wurde nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="427"/>
+        <location filename="../addInManager.cpp" line="429"/>
         <source>Invalid plugin type. Only typeDataIO, typeActuator or typeAlgo are allowed.</source>
         <translation>Ungültiger Plugin-Typ. Nur typeDataIO, typeActuator oder typeAlgo sind erlaubt.</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="432"/>
+        <location filename="../addInManager.cpp" line="434"/>
         <source>Plugin &apos;%1&apos; not found in list of given type</source>
         <translation>Das Plugin &apos;%1&apos; wurde in der Liste des angegebenen Typs nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="503"/>
-        <location filename="../addInManager.cpp" line="600"/>
+        <location filename="../addInManager.cpp" line="505"/>
+        <location filename="../addInManager.cpp" line="602"/>
         <source>Caught exception during getPluginInfo of: %1</source>
         <translation>Beim Aufruf von &apos;getPluginInfo&apos; wurde eine Ausnahme empfangen: %1</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="637"/>
-        <location filename="../addInManager.cpp" line="674"/>
-        <location filename="../addInManager.cpp" line="710"/>
+        <location filename="../addInManager.cpp" line="639"/>
+        <location filename="../addInManager.cpp" line="676"/>
+        <location filename="../addInManager.cpp" line="712"/>
         <source>Caught exception during initAddIn of: %1</source>
         <translation>Beim Aufruf von &apos;initAddIn&apos; wurde eine Ausnahme empfangen: %1</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="735"/>
+        <location filename="../addInManager.cpp" line="737"/>
         <source>Caught exception during closeAddIn of: %1</source>
         <translation>Beim Aufruf von &apos;closeAddIn&apos; wurde ein Ausnahme empfangen: %1</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="1022"/>
+        <location filename="../addInManager.cpp" line="1024"/>
         <source>AddInManager already has an instance of mainWindow, ignoring new window</source>
         <translation>Der AddInManager hat bereits eine Instanz des MainWindows. Ein neues Fenster wird ignoriert</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="1052"/>
+        <location filename="../addInManager.cpp" line="1054"/>
         <source>Reference counter not zero. Only unused plugins can be reloaded.</source>
         <translation>Der Referenzzähler ist nicht Null. Nur ungenutzte Plugins können neugeladen werden.</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="1104"/>
+        <location filename="../addInManager.cpp" line="1106"/>
         <source>No configuration dialog available</source>
         <translation>Es ist kein Konfigurationsdialog verfügbar</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="1109"/>
-        <location filename="../addInManager.cpp" line="1175"/>
+        <location filename="../addInManager.cpp" line="1111"/>
+        <location filename="../addInManager.cpp" line="1177"/>
         <source>No suitable qapplication / window could be detected, not loading dockWidget</source>
         <translation>Es wurde keine entsprechende QApplication/Window erkannt. Das DockWidget wird nicht geladen</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="1165"/>
+        <location filename="../addInManager.cpp" line="1167"/>
         <source>No toolbox available</source>
         <translation>Keine Toolbox verfügbar</translation>
     </message>
     <message>
-        <location filename="../addInManager.cpp" line="1170"/>
+        <location filename="../addInManager.cpp" line="1172"/>
         <source>Plugin not available</source>
         <translation>Das Plugin ist nicht verfügbar</translation>
     </message>
@@ -675,177 +675,183 @@
         <translation>Nicht möglich die Übersetzungsdatei &apos;%1&apos; zu laden. Die Datei ist leer.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="358"/>
+        <location filename="../addInManagerPrivate.cpp" line="361"/>
         <source>Unable to find translation file.</source>
         <translation>Die Übersetzungsdatei wurde nicht gefunden.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="426"/>
+        <location filename="../addInManagerPrivate.cpp" line="429"/>
         <source>Plugin with filename &apos;%1&apos; is unknown.</source>
         <translation>Das Plugin unter dem Dateinamen &apos;%1&apos; ist unbekannt.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="449"/>
+        <location filename="../addInManagerPrivate.cpp" line="452"/>
         <source>AddIn &apos;%1&apos; fits to the obsolete interface %2. The AddIn interface of this version of &apos;itom&apos; is %3.</source>
         <translation>Das AddIn &apos;%1&apos; benötigt das veraltete AddIn-Interface %2. Die aktuelle Interface-Version dieses itoms ist %3.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="456"/>
+        <location filename="../addInManagerPrivate.cpp" line="459"/>
         <source>AddIn &apos;%1&apos; fits to a new addIn-interface, which is not supported by this version of itom. The AddIn interface of this version of &apos;itom&apos; is %2.</source>
         <translation>Das AddIn &apos;%1&apos; benötigt ein neueres AddIn-Interface, welches mit dieser itom-Version nicht unterstützt wird. Die aktuelle Interface-Version dieses itoms ist %2.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="461"/>
+        <location filename="../addInManagerPrivate.cpp" line="464"/>
         <source>AddIn &apos;%1&apos; does not fit to the general interface AddInInterfaceBase</source>
         <translation>Das AddIn &apos;%1&apos; passt nicht zur Basis-Schnittstelle &apos;AddInInterfaceBase&apos;</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="466"/>
+        <location filename="../addInManagerPrivate.cpp" line="469"/>
         <source>AddIn &apos;%1&apos; is not derived from class QObject.</source>
         <translation>Das AddIn &apos;%1&apos; ist keine Ableitung der Klasse QObject.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="480"/>
+        <location filename="../addInManagerPrivate.cpp" line="483"/>
         <source>The file &apos;%1&apos; is not a valid Qt plugin.</source>
         <translation>Die Datei &apos;%1&apos; ist kein gültiges Qt-Plugin.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="484"/>
+        <location filename="../addInManagerPrivate.cpp" line="487"/>
         <source>Library &apos;%1&apos; was ignored. Message: %2</source>
         <translation>Die Bibliothek &apos;%1&apos; wurde ignoriert. Meldung: %2</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="499"/>
-        <location filename="../addInManagerPrivate.cpp" line="508"/>
+        <location filename="../addInManagerPrivate.cpp" line="502"/>
+        <location filename="../addInManagerPrivate.cpp" line="511"/>
         <source>AddIn &apos;%1&apos; could not be loaded. Error message: %2</source>
         <translation>Das AddIn &apos;%1&apos; konnte nicht geladen werden. Fehlermeldung: %2</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="545"/>
+        <location filename="../addInManagerPrivate.cpp" line="548"/>
         <source>%1 (DataIO) loaded</source>
         <translation>%1 (DataIO) geladen</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="550"/>
+        <location filename="../addInManagerPrivate.cpp" line="553"/>
         <source>Plugin %1 (DataIO) already exists. Duplicate rejected.</source>
         <translation>Das Plugin %1 (DataIO) existiert bereits. Das Duplikat wurde zurückgewiesen.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="566"/>
+        <location filename="../addInManagerPrivate.cpp" line="569"/>
         <source>%1 (Actuator) loaded</source>
         <translation>%1 (Motor) geladen</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="571"/>
+        <location filename="../addInManagerPrivate.cpp" line="574"/>
         <source>Plugin %1 (Actuator) already exists. Duplicate rejected.</source>
         <translation>Das Plugin %1 (Motor) existiert bereits. Das Duplikat wurde zurückgewiesen.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="595"/>
+        <location filename="../addInManagerPrivate.cpp" line="598"/>
         <source>Error initializing plugin: %1</source>
         <translation>Fehler beim Initialisieren des Plugins: %1</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="675"/>
+        <location filename="../addInManagerPrivate.cpp" line="678"/>
         <source>Filter %1 loaded</source>
         <translation>Der Filter &apos;%1&apos; wurde geladen</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="688"/>
+        <location filename="../addInManagerPrivate.cpp" line="691"/>
         <source>Filter &apos;%1&apos; rejected. The filter parameters could not be loaded: %2</source>
         <translation>Der Filter %1 wurde zurückgewiesen. Der Filterparameter konnte nicht geladen werden: %2</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="692"/>
+        <location filename="../addInManagerPrivate.cpp" line="695"/>
         <source>Filter &apos;%1&apos; rejected. The filter parameters could not be loaded.</source>
         <translation>Der Filter %1 wurde zurückgewiesen. Der Filterparameter konnte nicht geladen werden.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="703"/>
+        <location filename="../addInManagerPrivate.cpp" line="706"/>
         <source>Filter &apos;%1&apos; rejected. It does not correspond to the algorithm interface: %2</source>
         <translation>Der Filter %1 wurde zurückgewiesen. Er passt nicht zu dem Algorithmus-Interface: %2</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="707"/>
+        <location filename="../addInManagerPrivate.cpp" line="710"/>
         <source>Filter &apos;%1&apos; rejected. It does not correspond to the algorithm interface.</source>
         <translation>Der Filter %1 wurde zurückgewiese. Er passt nicht zu dem Algorithmus-Interface.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="763"/>
+        <location filename="../addInManagerPrivate.cpp" line="766"/>
         <source>Widget &apos;%1&apos; rejected. It does not correspond to the algorithm interface: %2</source>
         <translation>Das Widget &apos;%1&apos; wurde zurückgewiesen. Er passt nicht zu dem Algorithmus-Interface: %2</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="767"/>
+        <location filename="../addInManagerPrivate.cpp" line="770"/>
         <source>Widget &apos;%1&apos; rejected. It does not correspond to the algorithm interface.</source>
         <translation>Das Widget &apos;%1&apos; wurde zurückgewiesen. Er passt nicht zu dem Algorithmus-Interface.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="812"/>
-        <location filename="../addInManagerPrivate.cpp" line="912"/>
+        <location filename="../addInManagerPrivate.cpp" line="815"/>
+        <location filename="../addInManagerPrivate.cpp" line="919"/>
+        <source>Invalid plugin index</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../addInManagerPrivate.cpp" line="819"/>
+        <location filename="../addInManagerPrivate.cpp" line="923"/>
         <source>Wrong plugin name</source>
         <translation>Falscher Plugin-Name</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="820"/>
-        <location filename="../addInManagerPrivate.cpp" line="931"/>
+        <location filename="../addInManagerPrivate.cpp" line="827"/>
+        <location filename="../addInManagerPrivate.cpp" line="942"/>
         <source>Plugin instance is invalid (NULL)</source>
         <translation>Die Plugin-Instanz ist ungültig (NULL)</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="829"/>
-        <location filename="../addInManagerPrivate.cpp" line="941"/>
+        <location filename="../addInManagerPrivate.cpp" line="836"/>
+        <location filename="../addInManagerPrivate.cpp" line="952"/>
         <source>Reference counter of plugin has to be initialized with zero. This is not the case for this plugin (Please contact the plugin developer).</source>
         <translation>Der Referenzzähler des Plugins muss mit Null initialisiert werden. Das ist für dieses Plugin nicht der Fall (Bitte den Plugin-Entwickler kontaktieren!).</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="947"/>
+        <location filename="../addInManagerPrivate.cpp" line="958"/>
         <source>Base plugin or appropriate plugin type not indicated for this plugin.</source>
         <translation>Das Base-Plugin oder der entsprechende Plugin-Typ diese Plugins ist nicht angegeben.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="978"/>
+        <location filename="../addInManagerPrivate.cpp" line="989"/>
         <source>Timeout while initializing dataIO</source>
         <translation>Zeitüberschreitung beim Initialisieren des DataIOs</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="1094"/>
-        <location filename="../addInManagerPrivate.cpp" line="1133"/>
+        <location filename="../addInManagerPrivate.cpp" line="1105"/>
+        <location filename="../addInManagerPrivate.cpp" line="1144"/>
         <source>Timeout while pulling plugin back to main thread.</source>
         <translation>Zeitüberschreitung beim Zurücksetzen des Plugins in den Hauptthread.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="1101"/>
-        <location filename="../addInManagerPrivate.cpp" line="1139"/>
+        <location filename="../addInManagerPrivate.cpp" line="1112"/>
+        <location filename="../addInManagerPrivate.cpp" line="1150"/>
         <source>Error invoking method &apos;moveBackToApplicationThread&apos; of plugin.</source>
         <translation>Fehler beim Aufruf der Methode &apos;moveBackToApplicationThread&apos; des Plugins.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="1113"/>
+        <location filename="../addInManagerPrivate.cpp" line="1124"/>
         <source>Timeout while closing plugin</source>
         <translation>Zeitüberschreitung beim Schließen des Plugins</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="618"/>
+        <location filename="../addInManagerPrivate.cpp" line="621"/>
         <source>Filter &apos;%1&apos; rejected since a filter with the same name already exists in global filter list.
 </source>
         <translation>Der Filter %1 wurde zurückgewiesen, da bereits ein Filter des gleichen Namens in der globalen Filterliste existiert.
 </translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="405"/>
+        <location filename="../addInManagerPrivate.cpp" line="408"/>
         <source>Plugin with filename &apos;%1&apos; is a dataIO type, but no subtype is given in the type flag.</source>
         <translation>Das Plugin mti dem Dateinamen &apos;%1&apos; hat den dataIO Type gesetzt, aber es wurde kein Untertyp angegeben.</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="523"/>
+        <location filename="../addInManagerPrivate.cpp" line="526"/>
         <source>Caught an exception when loading the plugin &apos;%1&apos;
 Reason: %2</source>
         <translation type="unfinished">Beim Laden des Plugins &apos;%1&apos; trat ein Exception auf
 Grund: %2</translation>
     </message>
     <message>
-        <location filename="../addInManagerPrivate.cpp" line="527"/>
+        <location filename="../addInManagerPrivate.cpp" line="530"/>
         <source>Caught an exception when loading the plugin &apos;%1&apos;</source>
         <translation type="unfinished">Beim Laden des Plugins &apos;%1&apos; trat ein Exception auf</translation>
     </message>

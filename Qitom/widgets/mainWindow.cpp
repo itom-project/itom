@@ -44,6 +44,7 @@
 #include "scriptDockWidget.h"
 
 #include "../helper/guiHelper.h"
+#include "../helper/pluginSearchPaths.h"
 #include "../helper/versionHelper.h"
 
 #include <qapplication.h>
@@ -2823,18 +2824,7 @@ void MainWindow::mnuShowDesigner()
         else
         {
             QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-            QString appPath = QDir::cleanPath(QCoreApplication::applicationDirPath());
-            env.insert("QT_PLUGIN_PATH", appPath);
-
-#ifndef WIN32
-            QString pathEnv = env.value("PATH");
-            pathEnv.prepend(appPath + ":");
-            env.insert("PATH", pathEnv);
-#else
-            QString pathEnv = env.value("path");
-            pathEnv.prepend(appPath + ";");
-            env.insert("path", pathEnv);
-#endif
+            PluginSearchPaths::prepareDesignerEnvironment(env);
 
 #ifdef __APPLE__
             env.insert("PATH", env.value("PATH") + ":" + env.value("HOME") + "/Applications");

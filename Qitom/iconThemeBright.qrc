@@ -52,6 +52,7 @@
     <qresource prefix="/plugins">
         <file alias="icons/pluginFilter.svg">icons/pluginFilter.svg</file>
         <file>icons/plugin.svg</file>
+        <file>icons/plugin-path.svg</file>
         <file>icons/pluginActuator.svg</file>
         <file>icons/pluginGrabber.svg</file>
         <file>icons/pluginRawIO.svg</file>

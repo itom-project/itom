@@ -10,6 +10,8 @@
 #include "gtest/gtest.h"
 #include <memory>
 #include <qcoreapplication.h>
+#include <qdir.h>
+#include <qfile.h>
 #include <qfileinfo.h>
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 9, 0))
 #include <qoperatingsystemversion.h>
@@ -131,6 +133,21 @@ TEST(AddInManagerTest, General)
     retval += addInMgrInst->scanAddInDir(addInPath + QString("/plugins"));
     // if (retval.containsError())
     //    goto EXIT;
+
+    // The build of itomProject keeps the plugins in their own folders, which are listed in this
+    // file (see ito::PluginSearchPaths). Only the plugin of this test is loaded from there.
+    QFile searchPaths(addInPath + QString("/pluginSearchPaths.txt"));
+    if (searchPaths.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        foreach (const QString& line, QString::fromUtf8(searchPaths.readAll()).split('\n'))
+        {
+            QString folder = line.trimmed() + QString("/plugins/DummyMotor");
+            if (!line.trimmed().isEmpty() && QDir(folder).exists())
+            {
+                retval += addInMgrInst->scanAddInDir(folder);
+            }
+        }
+    }
 
     // initializing dummy motor
     int pluginNum;

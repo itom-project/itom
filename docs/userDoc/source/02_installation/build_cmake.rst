@@ -155,6 +155,49 @@ These are the steps you need to execute if you want to generate and build |itom|
     *CMakeLists.txt* files and update the project files using CMake as
     described above.
 
+.. _install-cmake-external-dlls:
+
+DLLs of the external dependencies (Windows)
+-----------------------------------------------
+
+To start |itom|, Windows has to find the DLLs of the external dependencies (Qt, OpenCV, PCL, VTK, Python...).
+
+**By default, the external libraries are copied into the directory of qitom.exe** (as hard links, that need no
+additional disk space, or as real copies if the dependencies are located on another drive). |itom| can then be started and
+debugged directly by **qitom.exe** (Debug: **qitomd.exe**). There is nothing else to configure.
+
+Windows searches the directory of the executable before the directories of the **PATH** environment variable.
+In the default state, it is therefore not possible to use other libraries by changing the **PATH**.
+If you want to use other 3rd party libraries without building |itom| again:
+
+1. Set the CMake option **ITOM_LINK_EXTERNAL_DLLS** to **OFF** (default: **ON**), close |itom| and build it. The build removes
+   the external DLLs and the file *qt.conf* from the directory of **qitom.exe** and creates the start script
+   **itom.bat** (Debug: **itomd.bat**) there.
+2. Set the environment variable **ITOM_3RDPARTY_PATH** to the directories of your own DLLs, separated by semicolons.
+3. Start |itom| with the start script:
+
+.. code-block:: bat
+
+    set "ITOM_3RDPARTY_PATH=D:\my_opencv\bin;D:\my_vtk\bin"
+    itom.bat
+
+The directories in **ITOM_3RDPARTY_PATH** are searched first. DLLs, that are not found there, are taken from the
+dependencies that have been used for the build. The variable is optional: without it, the start script only uses the
+dependencies of the build.
+
+.. note::
+
+    * **ITOM_3RDPARTY_PATH** is only considered by the start script and has no effect in the default state
+      (**ITOM_LINK_EXTERNAL_DLLS** = **ON**).
+    * If **ITOM_LINK_EXTERNAL_DLLS** is **OFF**, **qitom.exe** cannot be started directly, unless the directories
+      of the DLLs are contained in the **PATH**. This also holds for the debugger and the unittests.
+    * Your DLLs must have the same file names and must be binary compatible to the libraries used for the build
+      (version, compiler, Debug or Release). |itom| has to be built again for another version, e.g. of OpenCV,
+      whose version number is part of the file name.
+    * Replace Qt only as a whole, since all Qt libraries and Qt plugins must have the same version.
+    * Python does not consider the **PATH** for DLLs that are required by Python packages.
+    * To return to the default state, set **ITOM_LINK_EXTERNAL_DLLS** to **ON** and build |itom| again. The start script is removed then.
+
 Generating any plugin or designer-plugin using CMake
 -----------------------------------------------------
 

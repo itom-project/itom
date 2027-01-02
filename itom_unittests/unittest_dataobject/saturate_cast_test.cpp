@@ -200,6 +200,30 @@ TYPED_TEST(SaturateTestFloat, saturate_cast_Test1)
                                   //!< must return maximum limit for float32 data type.
 }
 
+//! checks saturate_cast from infinity and NaN to a fixed point type
+/*!
+    The conversion is done by cvRound of OpenCV. Newer versions (they define CV__FLT2INT_MAX_F)
+    saturate values out of the range of int. The largest float32 below 2^31 is 2147483520, therefore
+    the result for int32 is not exactly the maximum. The result for NaN is not specified by these
+    versions and depends on the platform. Older versions return the minimum of int in all cases.
+*/
+template <typename _Tp> void checkSaturateCastOfSpecialValues()
+{
+    const ito::float32 inf = std::numeric_limits<ito::float32>::infinity();
+
+#ifdef CV__FLT2INT_MAX_F
+    const _Tp expectedMax = cv::saturate_cast<_Tp>(2147483520);
+    EXPECT_GE(cv::saturate_cast<_Tp>(inf), expectedMax);
+    EXPECT_EQ(cv::saturate_cast<_Tp>(-inf), std::numeric_limits<_Tp>::min());
+#else
+    const ito::float32 sigNan = std::numeric_limits<ito::float32>::signaling_NaN();
+    const ito::float32 qNan = std::numeric_limits<ito::float32>::quiet_NaN();
+    EXPECT_EQ(cv::saturate_cast<_Tp>(inf), std::numeric_limits<_Tp>::min());
+    EXPECT_EQ(cv::saturate_cast<_Tp>(sigNan), std::numeric_limits<_Tp>::min());
+    EXPECT_EQ(cv::saturate_cast<_Tp>(qNan), std::numeric_limits<_Tp>::min());
+#endif
+}
+
 //! SaturateTestFloat_Int
 /*!
     This test checks the functionality of saturate_cast<type>(...) method while converting from floating point data
@@ -221,18 +245,6 @@ TYPED_TEST(SaturateTestFloat_Int, saturate_cast_Test)
     ito::float32 float_var5 = 4.1;
     ito::float32 float_var6 = 4.9;
     ito::float32 float_var7 = 5.0;
-    ito::float32 float32_inf =
-        std::numeric_limits<ito::float32>::infinity(); //!< a float32 variable with a special value infinity()
-    ito::float64 float64_inf =
-        std::numeric_limits<ito::float64>::infinity(); //!< a float64 point variable with a special value infinity()
-    ito::float32 float32_sigNan =
-        std::numeric_limits<ito::float32>::signaling_NaN(); //!< a float32 variable with a special value signaling_NaN()
-    ito::float32 float32_qNan =
-        std::numeric_limits<ito::float32>::quiet_NaN(); //!< a float32 variable with a special value quiet_NaN()
-    ito::float64 float64_sigNan =
-        std::numeric_limits<ito::float64>::signaling_NaN(); //!< a float64 variable with a special value signaling_NaN()
-    ito::float64 float64_qNan =
-        std::numeric_limits<ito::float64>::quiet_NaN(); //!< a float64 variable with a special value quiet_NaN()
 
     EXPECT_EQ(cv::saturate_cast<TypeParam>(float_var1),
               -5); //!< conversion from floating point value -5.0 ( using saturate_cast(...) method )to signed fixed
@@ -255,17 +267,7 @@ TYPED_TEST(SaturateTestFloat_Int, saturate_cast_Test)
     EXPECT_EQ(cv::saturate_cast<TypeParam>(float_var7),
               5); //!< conversion from floating point value 5.0 ( using saturate_cast(...) method )to signed fixed type
                   //!< value should return 5.
-    TypeParam Param_test1 = cv::saturate_cast<TypeParam>(float32_inf);
-    TypeParam Param_max1 = std::numeric_limits<TypeParam>::min();
-    EXPECT_EQ(Param_max1, Param_test1); // Testing if saturate_cast() is returning max value of that datatype
-
-    TypeParam Param_test2 = cv::saturate_cast<TypeParam>(float32_sigNan);
-    TypeParam Param_max2 = std::numeric_limits<TypeParam>::min();
-    EXPECT_EQ(Param_max2, Param_test2); // Testing if saturate_cast() is returning max value of that datatype
-
-    TypeParam Param_test3 = cv::saturate_cast<TypeParam>(float32_qNan);
-    TypeParam Param_max3 = std::numeric_limits<TypeParam>::min();
-    EXPECT_EQ(Param_max3, Param_test3); // Testing if saturate_cast() is returning max value of that datatype
+    checkSaturateCastOfSpecialValues<TypeParam>();
 }
 
 //! SaturateTestRGBA_compatible_cast
@@ -406,19 +408,6 @@ TYPED_TEST(SaturateTestFloat_UInt, saturate_cast_Test)
     ito::float32 float_var9 = 65538.0f; //!< declaring float32 type variable with value greater than maximum value for
                                         //!< uint16 type variable for test purpose
 
-    ito::float32 float32_inf =
-        std::numeric_limits<ito::float32>::infinity(); //!< a float32 variable with a special value infinity()
-    ito::float64 float64_inf =
-        std::numeric_limits<ito::float64>::infinity(); //!< a float64 point variable with a special value infinity()
-    ito::float32 float32_sigNan =
-        std::numeric_limits<ito::float32>::signaling_NaN(); //!< a float32 variable with a special value signaling_NaN()
-    ito::float32 float32_qNan =
-        std::numeric_limits<ito::float32>::quiet_NaN(); //!< a float32 variable with a special value quiet_NaN()
-    ito::float64 float64_sigNan =
-        std::numeric_limits<ito::float64>::signaling_NaN(); //!< a float64 variable with a special value signaling_NaN()
-    ito::float64 float64_qNan =
-        std::numeric_limits<ito::float64>::quiet_NaN(); //!< a float64 variable with a special value quiet_NaN()
-
     EXPECT_EQ(cv::saturate_cast<TypeParam>(float_var1),
               0); //!< conversion from floating point value -5.0 ( using saturate_cast(...) method )to unsigned fixed
                   //!< type value should return 0.
@@ -451,26 +440,7 @@ TYPED_TEST(SaturateTestFloat_UInt, saturate_cast_Test)
                                                         //!< under test must return maximum limit value of that fixed
                                                         //!< point data type under test
 
-    TypeParam Param_test1 =
-        cv::saturate_cast<TypeParam>(float32_inf); //!< converting special value infinity() variable into unsigned fixed
-                                                   //!< point type variable using saturate_cast(...) method.
-    TypeParam Param_max1 =
-        std::numeric_limits<TypeParam>::min(); //!< Expected maximum value of the data type under test.
-    EXPECT_EQ(Param_max1, Param_test1);        // Testing if saturate_cast() is returning max value of that datatype
-
-    TypeParam Param_test2 = cv::saturate_cast<TypeParam>(
-        float32_sigNan); //!< converting special value signaling_NaN() variable into unsigned fixed point type variable
-                         //!< using saturate_cast(...) method.
-    TypeParam Param_max2 =
-        std::numeric_limits<TypeParam>::min(); //!< Expected maximum value of the data type under test.
-    EXPECT_EQ(Param_max2, Param_test2);        // Testing if saturate_cast() is returning max value of that datatype
-
-    TypeParam Param_test3 =
-        cv::saturate_cast<TypeParam>(float32_qNan); //!< converting special value quiet_NaN() variable into unsigned
-                                                    //!< fixed point type variable using saturate_cast(...) method.
-    TypeParam Param_max3 =
-        std::numeric_limits<TypeParam>::min(); //!< Expected maximum value of the data type under test.
-    EXPECT_EQ(Param_max3, Param_test3);        // Testing if saturate_cast() is returning max value of that datatype
+    checkSaturateCastOfSpecialValues<TypeParam>();
 }
 
 //! SaturateTestCmplx_NonCmplx

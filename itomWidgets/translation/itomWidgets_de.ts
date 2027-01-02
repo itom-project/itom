@@ -2,6 +2,19 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de">
 <context>
+    <name>CheckableComboBox</name>
+    <message>
+        <location filename="../checkableComboBox.cpp" line="394"/>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../checkableComboBox.cpp" line="399"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DataObjectDelegate</name>
     <message>
         <location filename="../dataObjectDelegate.cpp" line="169"/>
@@ -714,12 +727,12 @@
         <translation type="unfinished">Mittelwert: %1%2%3%4</translation>
     </message>
     <message>
-        <location filename="../factories/dataObjectMetaWidgetFactory.cpp" line="75"/>
+        <location filename="../factories/dataObjectMetaWidgetFactory.cpp" line="74"/>
         <source>itom widget to show the dataObject meta information.</source>
         <translation type="unfinished">itom-Widget zur Ansicht der Metainformationen des DataObjects.</translation>
     </message>
     <message>
-        <location filename="../factories/dataObjectTableFactory.cpp" line="75"/>
+        <location filename="../factories/dataObjectTableFactory.cpp" line="74"/>
         <source>itom widget to interpret a dataObject as a table.</source>
         <translation type="unfinished">itom-Widget zur Ansicht des DataObjects in Tabellenform.</translation>
     </message>

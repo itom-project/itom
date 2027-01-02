@@ -119,8 +119,8 @@ TEST(SymbolMatcherTest, longLinesStayFast)
     qint64 withoutBrackets = t.restart();
 
     EXPECT_EQ(ed->extraSelections().size(), 0);
-    EXPECT_LT(withBrackets, 2000) << withBrackets << " ms for 20 cursor moves";
-    EXPECT_LT(withoutBrackets, 1000) << withoutBrackets << " ms for 20 cursor moves";
+    EXPECT_LT(withBrackets, 2000 * TimeLimitFactor) << withBrackets << " ms for 20 cursor moves";
+    EXPECT_LT(withoutBrackets, 1000 * TimeLimitFactor) << withoutBrackets << " ms for 20 cursor moves";
 }
 
 //-------------------------------------------------------------------------------------

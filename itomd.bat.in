@@ -1,4 +1,0 @@
-@echo off
-PATH=@ITOM_LAUNCHER_PATH_DEBUG@;%PATH%
-start qitomd.exe
-exit

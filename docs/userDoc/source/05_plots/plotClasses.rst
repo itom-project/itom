@@ -22,7 +22,7 @@ of itom.
     :align: center
 
 The list **Installed Figure and Plot Plugins** list all plot plugins (library files within the folder **designer** of the itom build or
-installation directory). Every row stands for one detected plot plugin with the following meaning:
+installation directory or of an additional :ref:`plugin search path <plugins-search-paths>`). Every row stands for one detected plot plugin with the following meaning:
 
 * class name: This is the class name of the plot which can be used for instance in the commands :py:meth:`~itom.plot` or :py:meth:`~itom.liveImage` to select
    this plot plugin for visualizing the required data (if the plot plugin supports the given input data)
